@@ -1,6 +1,6 @@
 {
   "name": "proanchat-desktop",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Proanchat Desktop App for Windows with automatic updates",
   "main": "main.js",
   "scripts": {
