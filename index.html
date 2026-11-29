@@ -1067,6 +1067,36 @@
     .callpanel.tall .vtile { max-height: 40vh; }
     .incall { color: var(--green); font-size: 13px; font-weight: 600; margin-left: 12px; }
 
+    /* Stage Channels */
+    .st-bar { display: flex; align-items: center; gap: 12px; padding: 14px 24px; background: linear-gradient(180deg, #16171d, #0f1014); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .st-live { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #23a55928; border: 1px solid #23a55966; color: #4ade80; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .st-live.idle { background: #ffffff12; border-color: #ffffff24; color: var(--mute); }
+    .st-live i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: block; }
+    .st-topic-wrap { flex: 1; min-width: 180px; }
+    .st-topic-wrap b { display: block; font-size: 15px; color: #fff; }
+    .st-topic-wrap small { display: block; font-size: 12px; color: var(--mute); margin-top: 2px; }
+    .st-bar-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .st-banner { margin: 14px 24px 0; padding: 12px 16px; border-radius: 12px; background: linear-gradient(135deg, #23a55928, #5865f220); border: 1px solid #23a55966; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .st-sec { padding: 14px 24px 4px; }
+    .st-sec-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); }
+    .st-mod-acts { position: absolute; left: 10px; top: 10px; z-index: 4; display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
+    .vtile:hover .st-mod-acts { opacity: 1; }
+    .st-mod-btn { border: 0; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700; background: #000c; color: #fff; cursor: pointer; backdrop-filter: blur(4px); }
+    .st-mod-btn:hover { background: var(--accent); }
+    .st-mod-btn.dg:hover { background: var(--red); }
+    .st-reqs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+    .st-req-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: #17171d; border: 1px solid var(--border); }
+    .st-req-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+    .st-aud { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding-bottom: 16px; }
+    .st-aud-card { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #141419; border: 1px solid #ffffff12; min-width: 0; }
+    .st-aud-card.raised { border-color: #f0b23288; background: #f0b23214; }
+    .st-aud-meta { flex: 1; min-width: 0; }
+    .st-aud-meta span { display: block; font-size: 13px; font-weight: 600; color: #e4e4e7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .st-aud-meta small { display: block; font-size: 11px; color: var(--mute); }
+    .st-empty { margin: 16px 24px; padding: 28px 20px; border-radius: 14px; background: #131318; border: 1px dashed #ffffff22; text-align: center; color: var(--mute); }
+    .cbtn.hand-on { background: #f0b23238; color: #fcd34d; }
+    .cbtn.pill { width: auto; padding: 0 14px; gap: 6px; font-size: 13px; font-weight: 600; }
+
     /* Custom icon set */
     .ico { display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.22em; flex: none; color: #fff; }
     .ico svg { width: 100%; height: 100%; display: block; }
@@ -2318,7 +2348,7 @@
     let catList = [];        // channel category names (for the sidebar)
     let collapsed = {};      // which categories are folded up
     const ICON = { text: '#', announcement: '📢', rules: '📜', voice: '🔊', forum: '💬', stage: '🎙️' };
-    const KINDS = [['text', '# Text: anyone can post'], ['announcement', '📢 Announcement: only the owner posts'], ['rules', '📜 Rules: only the owner posts'], ['voice', '🔊 Voice'], ['forum', '💬 Forum']];
+    const KINDS = [['text', '# Text: anyone can post'], ['announcement', '📢 Announcement: only the owner posts'], ['rules', '📜 Rules: only the owner posts'], ['voice', '🔊 Voice'], ['stage', '🎙️ Stage: host events, panels & Q&As'], ['forum', '💬 Forum']];
     const MAX_UPLOAD = 1024 * 1024 * 1024; // 1 GB here; your Supabase project has its own limit too
     let rt = null;           // realtime subscription (new messages)
     let pr = null;           // presence subscription (who is online)
@@ -2433,7 +2463,8 @@
       audit: [],
       catOrder: [],
       chanOrder: [],
-      order_ts: 0
+      order_ts: 0,
+      stageTopics: {}
     });
     const hasIconImg = u => Boolean(u && (/^(?:https?:\/\/|data:image\/|\/|blob:)/i.test(String(u).trim()) || String(u).trim().length > 10));
 
@@ -2459,6 +2490,7 @@
       m.onboarding = { ...base.onboarding, ...(remote.onboarding || {}), ...(local.onboarding || {}) };
       m.webpage = { ...base.webpage, ...(remote.webpage || {}), ...(local.webpage || {}) };
       m.apps = { ...base.apps, ...(remote.apps || {}), ...(local.apps || {}) };
+      m.stageTopics = { ...base.stageTopics, ...(remote.stageTopics || {}), ...(local.stageTopics || {}) };
       if (!Array.isArray(m.traits) || m.traits.length < 5) m.traits = [...(m.traits || []), ...base.traits].slice(0, 5);
       return m;
     }
@@ -3972,7 +4004,7 @@
       if (unreadChans[id]) { delete unreadChans[id]; updateTabBadge(); renderRail(); }
       if (rt) { supabaseClient.removeChannel(rt); rt = null; }
       renderSide();
-      if (curCh.kind === 'voice') { msgs = []; return renderChat(); }
+      if (curCh.kind === 'voice' || curCh.kind === 'stage') { msgs = []; return renderChat(); }
       if (curCh.kind === 'forum') await loadThreads(); else await loadMessages();
       const tbl = { schema: 'public', table: 'messages' };
       rt = supabaseClient.channel('msg-' + id)
@@ -5680,8 +5712,16 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         ${mine ? `<h3>My Themes</h3><div class="tsws">${mine}</div>` : ''}`;
     }
     // ---------- Voice engine v2: audio, camera and screen share (WebRTC "perfect negotiation") ----------
-    const vlobby = {}; // who is in each voice channel of this server (for the sidebar)
-    const meta = () => ({ name: me.username, muted: vc.muted, deaf: vc.deaf, cam: !!vc.cam, screen: !!vc.screen });
+    const vlobby = {}; // who is in each voice / stage channel of this server (for the sidebar)
+    const meta = () => ({
+      name: me.username,
+      muted: vc.muted,
+      deaf: vc.deaf,
+      cam: !!vc.cam,
+      screen: !!vc.screen,
+      stageRole: vc.isStage ? (vc.stageRole || 'audience') : 'speaker',
+      handRaised: !!(vc.isStage && vc.handRaised)
+    });
     const lobbyTrack = () => { const l = vc && vlobby[vc.room]; if (l) l.ch.track(meta()); };
     const IC = {
       mic: 'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z',
@@ -5707,30 +5747,51 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       if (typeof audio.setSinkId === 'function') audio.setSinkId(S.audioOut || '').catch(() => {});
     }
 
-    async function joinVoice(room, label) {
+    async function joinVoice(room, label, opts = {}) {
       stopRingtone(room);
       vcFocus = null;
       if (vc) await leaveVoice();
-      label = label || (channels.find(c => c.id === room)?.name ? '#' + channels.find(c => c.id === room).name : dmWith ? 'Call with ' + dmWith.username : 'Call');
-      let rawStream;
-      try { rawStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints() }); }
-      catch (e) {
-        try { rawStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-        catch (e2) { toast('Allow microphone access to join voice.'); return false; }
+      const ch = channels.find(c => c.id === room);
+      const isStage = Boolean(opts.stage || ch?.kind === 'stage');
+      let stageRole = isStage ? (opts.role || (can('manage_channels') ? 'speaker' : 'audience')) : 'speaker';
+      label = label || (ch?.name ? (isStage ? '🎙️ ' : '#') + ch.name : dmWith ? 'Call with ' + dmWith.username : 'Call');
+      let rawStream = null;
+      if (!isStage || stageRole === 'speaker') {
+        try { rawStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints() }); }
+        catch (e) {
+          try { rawStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+          catch (e2) {
+            if (!isStage) { toast('Allow microphone access to join voice.'); return false; }
+            stageRole = 'audience';
+            toast('Microphone unavailable — joined Stage as Audience.');
+          }
+        }
       }
       const actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume().catch(() => {});
       const gain = actx.createGain();
       gain.gain.value = (S.inVol ?? 100) / 100;
       const dest = actx.createMediaStreamDestination();
-      const micSrc = actx.createMediaStreamSource(rawStream);
-      micSrc.connect(gain);
+      let micSrc = null;
+      if (rawStream) {
+        micSrc = actx.createMediaStreamSource(rawStream);
+        micSrc.connect(gain);
+      }
       gain.connect(dest);
       const stream = dest.stream;
+      const muted = isStage && stageRole !== 'speaker';
+      if (muted) stream.getAudioTracks().forEach(t => { t.enabled = false; });
       const sig = supabaseClient.channel('voice-' + room, { config: { presence: { key: me.id } } });
-      vc = { room, label, rawStream, stream, actx, gain, dest, micSrc, sig, peers: {}, muted: false, deaf: false, cam: null, screen: null, vels: {}, meters: {}, speaking: new Set() };
+      vc = {
+        room, label, isStage, stageRole, handRaised: false, stageInvited: false,
+        rawStream, stream, actx, gain, dest, micSrc, sig,
+        peers: {}, muted, deaf: false, cam: null, screen: null,
+        vels: {}, meters: {}, speaking: new Set()
+      };
       sig.on('presence', { event: 'sync' }, voiceSync)
         .on('broadcast', { event: 'rtc' }, ({ payload }) => onSignal(payload))
         .on('broadcast', { event: 'sfx' }, ({ payload }) => playSfx(payload))
+        .on('broadcast', { event: 'stage_ctrl' }, ({ payload }) => onStageCtrl(payload))
         .subscribe(s => { if (s === 'SUBSCRIBED') { sig.track(meta()); lobbyTrack(); } });
       startMeters();
       renderMe(); renderSide(); renderChat(true);
@@ -5818,8 +5879,11 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
 
     function voiceToggle(kind) {
       if (!vc) return;
+      if (kind === 'muted' && vc.isStage && vc.stageRole !== 'speaker') {
+        return toast('Raise your hand to speak on stage first.');
+      }
       vc[kind] = !vc[kind];
-      if (kind === 'deaf') vc.muted = vc.deaf; // deafening also mutes your mic
+      if (kind === 'deaf') vc.muted = vc.deaf ? true : (vc.isStage && vc.stageRole !== 'speaker' ? true : false);
       if (vc.rawStream) vc.rawStream.getAudioTracks().forEach(t => { t.enabled = !vc.muted; });
       vc.stream.getAudioTracks().forEach(t => { t.enabled = !vc.muted; });
       Object.values(vc.peers).forEach(p => { p.audio.muted = vc.deaf; });
@@ -5828,19 +5892,23 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
     }
 
     // Live device switching while in a call or VC
-    async function refreshMicStream() {
+    async function refreshMicStream(silent = false) {
       if (!vc) return;
       try {
         const next = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints() });
         next.getAudioTracks().forEach(t => { t.enabled = !vc.muted; });
-        try { vc.micSrc.disconnect(); } catch (e) {}
+        try { if (vc.micSrc) vc.micSrc.disconnect(); } catch (e) {}
         if (vc.rawStream) vc.rawStream.getTracks().forEach(t => t.stop());
         vc.rawStream = next;
         vc.micSrc = vc.actx.createMediaStreamSource(next);
         vc.micSrc.connect(vc.gain);
         if (vc.actx.state === 'suspended') vc.actx.resume();
-        toast('Microphone updated');
-      } catch (e) { toast('Could not switch microphone: ' + e.message); }
+        if (!silent) toast('Microphone updated');
+        return true;
+      } catch (e) {
+        if (!silent) toast('Could not switch microphone: ' + e.message);
+        return false;
+      }
     }
 
     async function switchAudioIn(id) { S.audioIn = id; saveS(); await refreshMicStream(); }
@@ -5943,6 +6011,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
 
     async function toggleCam() {
       if (!vc) return;
+      if (vc.isStage && vc.stageRole !== 'speaker') return toast('Only stage speakers can turn on their camera.');
       if (vc.cam) return stopVideo('cam');
       try { vc.cam = await navigator.mediaDevices.getUserMedia({ video: { ...vqc(), ...(S.videoIn ? { deviceId: { exact: S.videoIn } } : {}) } }); }
       catch (e) {
@@ -5954,6 +6023,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
 
     async function toggleScreen() {
       if (!vc) return;
+      if (vc.isStage && vc.stageRole !== 'speaker') return toast('Only stage speakers can share their screen.');
       if (vc.screen) return stopVideo('screen');
       try { vc.screen = await navigator.mediaDevices.getDisplayMedia({ video: vqc(), audio: true }); }
       catch (e) { return; }
@@ -6005,9 +6075,9 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       });
     }
 
-    // Who is in each voice channel, shown under the channel name in the sidebar
+    // Who is in each voice / stage channel, shown under the channel name in the sidebar
     function watchVoice() {
-      const ids = channels.filter(c => c.kind === 'voice').map(c => c.id);
+      const ids = channels.filter(c => c.kind === 'voice' || c.kind === 'stage').map(c => c.id);
       Object.keys(vlobby).forEach(id => { if (!ids.includes(id)) { supabaseClient.removeChannel(vlobby[id].ch); delete vlobby[id]; } });
       ids.forEach(id => {
         if (vlobby[id]) return;
@@ -6023,17 +6093,190 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
     }
 
     function vusersHtml(c) {
-      if (c.kind !== 'voice') return '';
+      if (c.kind !== 'voice' && c.kind !== 'stage') return '';
       return (vlobby[c.id]?.users || []).map(u => {
         const p = members.find(m => m.id === u.uid) || (u.uid === me.id ? me : { username: u.name || '?' });
-        return `<div class="vu" data-vt="${u.uid}">${avatarHtml(p, 22)}<span>${escapeHtml(p.username)}</span>${u.deaf ? '🙉' : u.muted ? '🔇' : ''}${u.cam ? '📷' : ''}${u.screen ? '🖥️' : ''}</div>`;
+        const stageTag = c.kind === 'stage' ? (u.stageRole === 'speaker' ? '🎙️' : (u.handRaised ? '✋' : '')) : '';
+        return `<div class="vu" data-vt="${u.uid}">${avatarHtml(p, 22)}<span>${escapeHtml(p.username)}</span>${stageTag}${u.deaf ? '🙉' : u.muted && (c.kind !== 'stage' || u.stageRole === 'speaker') ? '🔇' : ''}${u.cam ? '📷' : ''}${u.screen ? '🖥️' : ''}</div>`;
       }).join('');
+    }
+
+    // ---------- Stage channel controls & live moderation ----------
+    function toggleRaiseHand() {
+      if (!vc || !vc.isStage || vc.stageRole !== 'audience') return;
+      vc.handRaised = !vc.handRaised;
+      vc.stageInvited = false;
+      vc.sig.track(meta()); lobbyTrack();
+      renderChat(true);
+    }
+
+    async function becomeStageSpeaker() {
+      if (!vc || !vc.isStage) return;
+      if (!can('manage_channels') && !vc.stageInvited) return toast('Only Stage moderators can invite you to speak.');
+      if (!vc.rawStream) {
+        let ok = await refreshMicStream(true);
+        if (!ok) {
+          try {
+            const raw = await navigator.mediaDevices.getUserMedia({ audio: true });
+            raw.getAudioTracks().forEach(t => { t.enabled = true; });
+            vc.rawStream = raw;
+            vc.micSrc = vc.actx.createMediaStreamSource(raw);
+            vc.micSrc.connect(vc.gain);
+            if (vc.actx.state === 'suspended') vc.actx.resume();
+            ok = true;
+          } catch (e) {
+            return toast('Allow microphone access to speak on stage.');
+          }
+        }
+      }
+      vc.stageRole = 'speaker';
+      vc.handRaised = false;
+      vc.stageInvited = false;
+      vc.muted = false;
+      vc.deaf = false;
+      if (vc.rawStream) vc.rawStream.getAudioTracks().forEach(t => { t.enabled = true; });
+      vc.stream.getAudioTracks().forEach(t => { t.enabled = true; });
+      Object.values(vc.peers).forEach(p => { p.audio.muted = false; });
+      vc.sig.track(meta()); lobbyTrack();
+      renderMe(); renderSide(); renderChat(true);
+    }
+
+    function stepDownToAudience() {
+      if (!vc || !vc.isStage) return;
+      if (vc.cam) stopVideo('cam');
+      if (vc.screen) stopVideo('screen');
+      try { if (vc.micSrc) vc.micSrc.disconnect(); } catch (e) {}
+      if (vc.rawStream) vc.rawStream.getTracks().forEach(t => t.stop());
+      vc.rawStream = null;
+      vc.micSrc = null;
+      vc.stageRole = 'audience';
+      vc.handRaised = false;
+      vc.stageInvited = false;
+      vc.muted = true;
+      vc.stream.getAudioTracks().forEach(t => { t.enabled = false; });
+      vc.sig.track(meta()); lobbyTrack();
+      renderMe(); renderSide(); renderChat(true);
+    }
+
+    function declineStageInvite() {
+      if (!vc || !vc.isStage) return;
+      vc.stageInvited = false;
+      vc.handRaised = false;
+      vc.sig.track(meta()); lobbyTrack();
+      renderChat(true);
+    }
+
+    function stageBroadcast(payload) {
+      if (!vc || !vc.sig) return;
+      vc.sig.send({ type: 'broadcast', event: 'stage_ctrl', payload });
+    }
+
+    function stageInviteSpeaker(uid) {
+      if (!vc || !vc.isStage || !can('manage_channels')) return;
+      if (uid === me.id) return becomeStageSpeaker();
+      stageBroadcast({ to: uid, action: 'invite', by: me.username });
+      toast('Invited to speak on stage');
+    }
+
+    function stageDismissHand(uid) {
+      if (!vc || !vc.isStage || !can('manage_channels')) return;
+      stageBroadcast({ to: uid, action: 'dismiss_hand', by: me.username });
+    }
+
+    function stageMoveToAudience(uid) {
+      if (!vc || !vc.isStage || !can('manage_channels')) return;
+      if (uid === me.id) return stepDownToAudience();
+      stageBroadcast({ to: uid, action: 'to_audience', by: me.username });
+    }
+
+    function stageMuteSpeaker(uid) {
+      if (!vc || !vc.isStage || !can('manage_channels')) return;
+      if (uid === me.id) { if (!vc.muted) voiceToggle('muted'); return; }
+      stageBroadcast({ to: uid, action: 'mute', by: me.username });
+    }
+
+    function stageEndEvent() {
+      if (!vc || !vc.isStage || !can('manage_channels')) return;
+      stageBroadcast({ action: 'end_stage', by: me.username });
+      leaveVoice();
+      toast('Stage ended');
+    }
+
+    function onStageCtrl(p) {
+      if (!vc || !vc.isStage) return;
+      if (p.to && p.to !== me.id) return;
+      if (p.action === 'invite') {
+        if (vc.stageRole === 'speaker') return;
+        vc.stageInvited = true;
+        beep();
+        toast((p.by || 'A moderator') + ' invited you to speak on stage!');
+        renderChat(true);
+      } else if (p.action === 'dismiss_hand') {
+        vc.handRaised = false;
+        vc.sig.track(meta()); lobbyTrack();
+        renderChat(true);
+      } else if (p.action === 'to_audience') {
+        if (vc.stageRole === 'speaker') {
+          stepDownToAudience();
+          toast((p.by || 'A moderator') + ' moved you to the audience.');
+        }
+      } else if (p.action === 'mute') {
+        if (vc.stageRole === 'speaker' && !vc.muted) {
+          voiceToggle('muted');
+          toast((p.by || 'A moderator') + ' muted your microphone.');
+        }
+      } else if (p.action === 'end_stage') {
+        leaveVoice();
+        toast((p.by || 'A moderator') + ' ended the Stage.');
+      } else if (p.action === 'topic' && cur) {
+        const topics = { ...(srvMeta(cur).stageTopics || {}), [vc.room]: p.topic || '' };
+        S.srvMeta = { ...(S.srvMeta || {}), [cur.id]: { ...srvMeta(cur), stageTopics: topics } };
+        saveS();
+        renderChat(true);
+      }
+    }
+
+    function openStageTopicModal(chId) {
+      if (!cur || !can('manage_channels')) return;
+      const curTopic = srvMeta(cur).stageTopics?.[chId] || '';
+      modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button>
+        <h2>Stage Topic</h2>
+        <p>Set a topic so everyone knows what this event, panel, or Q&amp;A is about.</p>
+        <label class="f">Topic</label>
+        <input class="t" id="st-top" maxlength="100" placeholder="e.g. Community Q&A & Roadmap" value="${escapeHtml(curTopic)}">
+        <div class="row">
+          <button class="b g" onclick="closeM()">Cancel</button>
+          <button class="b" onclick="saveStageTopic('${chId}')">Save Topic</button>
+        </div>`);
+      setTimeout(() => { const el = $('#st-top'); if (el) el.focus(); }, 40);
+    }
+
+    async function saveStageTopic(chId) {
+      if (!cur || !can('manage_channels')) return;
+      const topic = ($('#st-top')?.value || '').trim();
+      const stageTopics = { ...(srvMeta(cur).stageTopics || {}), [chId]: topic };
+      await saveSrvMeta({ stageTopics });
+      if (vc && vc.room === chId) stageBroadcast({ action: 'topic', topic });
+      closeM();
+      renderChat(true);
+      toast(topic ? 'Stage topic updated' : 'Stage topic cleared');
     }
 
     // ---------- Voice and call screens ----------
     function ctlHtml() {
       const b = (cls, title, code, svg) => `<button class="cbtn ${cls}" title="${title}" onclick="${code}">${svg}</button>`;
       const sp = (cls, title, code, svg, mode) => `<div class="csplit"><button class="cbtn ${cls}" title="${title}" onclick="${code}">${svg}</button><button class="cchev" title="Choose device" onclick="openVcPop(event,'${mode}')">▾</button></div>`;
+      if (vc?.isStage) {
+        if (vc.stageRole === 'speaker') {
+          return `<div class="vctl"><div class="cgroup">${sp(vc.muted ? 'off' : '', vc.muted ? 'Unmute' : 'Mute', "voiceToggle('muted')", icon('mic', vc.muted), 'mic')}${sp(vc.cam ? 'on' : '', vc.cam ? 'Turn off camera' : 'Turn on camera', 'toggleCam()', icon('cam', !vc.cam, 18), 'cam')}</div>`
+            + `<div class="cgroup">${b(vc.screen ? 'on' : '', vc.screen ? 'Stop sharing' : 'Share your screen', 'toggleScreen()', icon('screen'))}${sp(vc.deaf ? 'off' : '', vc.deaf ? 'Undeafen' : 'Deafen', "voiceToggle('deaf')", icon('head', vc.deaf), 'spk')}</div>`
+            + `<div class="cgroup">${b('', 'Soundboard', 'soundboard()', '🔊')}<button class="cbtn pill" title="Move back to audience" onclick="stepDownToAudience()">⬇ Move to Audience</button></div>`
+            + `${b('end', 'Leave Stage', 'leaveVoice()', icon('end'))}</div>`;
+        }
+        return `<div class="vctl"><div class="cgroup"><button class="cbtn pill ${vc.handRaised ? 'hand-on' : ''}" title="${vc.handRaised ? 'Lower hand' : 'Request to speak on stage'}" onclick="toggleRaiseHand()">✋ ${vc.handRaised ? 'Hand Raised' : 'Raise Hand'}</button>${can('manage_channels') ? `<button class="cbtn pill on" title="Step up to speak" onclick="becomeStageSpeaker()">🎙️ Speak</button>` : ''}</div>`
+          + `<div class="cgroup">${sp(vc.deaf ? 'off' : '', vc.deaf ? 'Undeafen' : 'Deafen', "voiceToggle('deaf')", icon('head', vc.deaf), 'spk')}</div>`
+          + `<button class="cbtn end pill" title="Leave Quietly" onclick="leaveVoice()">${icon('end', false, 18)} Leave Quietly</button></div>`;
+      }
       return `<div class="vctl"><div class="cgroup">${sp(vc.muted ? 'off' : '', vc.muted ? 'Unmute' : 'Mute', "voiceToggle('muted')", icon('mic', vc.muted), 'mic')}${sp(vc.cam ? 'on' : '', vc.cam ? 'Turn off camera' : 'Turn on camera', 'toggleCam()', icon('cam', !vc.cam), 'cam')}</div>`
         + `<div class="cgroup">${b(vc.screen ? 'on' : '', vc.screen ? 'Stop sharing' : 'Share your screen', 'toggleScreen()', icon('screen'))}${sp(vc.deaf ? 'off' : '', vc.deaf ? 'Undeafen' : 'Deafen', "voiceToggle('deaf')", icon('head', vc.deaf), 'spk')}</div>`
         + `<div class="cgroup">${b('', 'Soundboard', 'soundboard()', '🔊')}</div>`
@@ -6047,21 +6290,28 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       renderChat(true);
     }
 
-    function buildVoiceEntries() {
+    function buildVoiceEntries(opts = {}) {
       const entries = [], st = vc.sig.presenceState();
+      const stageMod = opts.stageMod;
       Object.entries(st).forEach(([uid, a]) => {
         if (uid.startsWith('ring-')) return;
-        const m = a[0] || {}, p = personOf(uid, m);
+        const rawM = a[0] || {};
+        const m = uid === me.id ? { ...rawM, ...meta() } : rawM;
+        if (vc.isStage && (m.stageRole || 'audience') !== 'speaker') return;
+        const p = personOf(uid, m);
         const hasCam = m.cam && (uid === me.id ? vc.cam : vc.peers[uid]?.videos.cam);
         const hasScr = m.screen && (uid === me.id ? vc.screen : vc.peers[uid]?.videos.screen);
         const mainKey = hasCam ? `${uid}:cam` : `${uid}:av`;
+        const modOverlay = (stageMod && uid !== me.id)
+          ? `<div class="st-mod-acts">${!m.muted ? `<button class="st-mod-btn" onclick="event.stopPropagation();stageMuteSpeaker('${uid}')" title="Mute speaker">🔇 Mute</button>` : ''}<button class="st-mod-btn dg" onclick="event.stopPropagation();stageMoveToAudience('${uid}')" title="Move to audience">⬇ Audience</button></div>`
+          : '';
         entries.push({
           key: mainKey,
           uid, p, m,
           isVideo: !!hasCam,
           isWide: false,
           label: `${escapeHtml(p.username)}${m.deaf ? ' 🙉' : m.muted ? ' 🔇' : ''}`,
-          html: (enlarged) => `<div class="vtile clickable ${enlarged ? 'enlarged' : ''}" data-vt="${uid}" onclick="toggleVcFocus('${mainKey}')" title="${enlarged ? 'Click to shrink' : 'Click to enlarge'}">${hasCam ? `<div class="vslot" data-k="${uid}:cam"></div>` : `<div class="vav">${avatarHtml(p, enlarged ? 132 : 92)}</div>`}<span class="vzoom-pill">${enlarged ? '⤡ Shrink' : '⤢ Enlarge'}</span><div class="vname">${escapeHtml(p.username)}${m.deaf ? ' 🙉' : m.muted ? ' 🔇' : ''}</div></div>`
+          html: (enlarged) => `<div class="vtile clickable ${enlarged ? 'enlarged' : ''}" data-vt="${uid}" onclick="toggleVcFocus('${mainKey}')" title="${enlarged ? 'Click to shrink' : 'Click to enlarge'}">${modOverlay}${hasCam ? `<div class="vslot" data-k="${uid}:cam"></div>` : `<div class="vav">${avatarHtml(p, enlarged ? 132 : 92)}</div>`}<span class="vzoom-pill">${enlarged ? '⤡ Shrink' : '⤢ Enlarge'}</span><div class="vname">${vc.isStage ? '🎙️ ' : ''}${escapeHtml(p.username)}${m.deaf ? ' 🙉' : m.muted ? ' 🔇' : ''}</div></div>`
         });
         if (hasScr) {
           const scrKey = `${uid}:screen`;
@@ -6105,6 +6355,87 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       return `<div class="vstage ${focusHtml ? 'focused' : ''}">${focusHtml || `<div class="vgrid">${entries.map(e => e.html(false)).join('')}</div>`}<div class="vfoot"><button class="b g" onclick="serverMenu()">Invite to Voice</button>${ctlHtml()}</div></div>`;
     }
 
+    function stageRoomHtml() {
+      const isMod = can('manage_channels');
+      const topic = (srvMeta(cur).stageTopics?.[curCh.id] || '').trim();
+      const joined = vc && vc.room === curCh.id;
+
+      if (!joined) {
+        const users = vlobby[curCh.id]?.users || [];
+        const speakers = users.filter(u => (u.stageRole || 'speaker') === 'speaker');
+        const audCount = users.length - speakers.length;
+        return `<div class="vstage">
+          <div class="st-bar">
+            <span class="st-live ${users.length ? '' : 'idle'}"><i></i>${users.length ? 'Live' : 'Stage'}</span>
+            <div class="st-topic-wrap">
+              <b>${escapeHtml(topic || curCh.name)}</b>
+              <small>${speakers.length} ${speakers.length === 1 ? 'speaker' : 'speakers'} · ${audCount} in audience</small>
+            </div>
+            ${isMod ? `<div class="st-bar-acts"><button class="b g" onclick="openStageTopicModal('${curCh.id}')">✏ Set Topic</button></div>` : ''}
+          </div>
+          ${speakers.length
+            ? `<div class="vgrid">${speakers.map(u => `<div class="vtile"><div class="vav">${avatarHtml(personOf(u.uid, u), 80)}</div><div class="vname">🎙️ ${escapeHtml(personOf(u.uid, u).username)}</div></div>`).join('')}</div>`
+            : `<div class="st-empty"><h3 style="margin:0 0 6px;color:#fff">🎙️ ${escapeHtml(curCh.name)}</h3><p style="margin:0">${topic ? escapeHtml(topic) : 'Host live talks, panels, podcasts, and community Q&As.'}</p></div>`}
+          <div class="vjoin" style="padding-top:16px">
+            <h2>${users.length ? 'Stage is Live' : 'Ready to start the Stage'}</h2>
+            <p>${users.length ? `${users.length} ${users.length === 1 ? 'person' : 'people'} here right now.` : 'Listeners join muted in the audience and can raise their hand to speak.'}</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+              ${isMod ? `<button class="b" onclick="joinVoice('${curCh.id}',null,{stage:true,role:'speaker'})">🎙️ Start / Join as Speaker</button>` : ''}
+              <button class="b ${isMod ? 'g' : ''}" onclick="joinVoice('${curCh.id}',null,{stage:true,role:'audience'})">🎧 Join as Audience</button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      const st = vc.sig.presenceState();
+      const allUsers = Object.entries(st)
+        .filter(([uid]) => !uid.startsWith('ring-'))
+        .map(([uid, a]) => {
+          const rawM = a[0] || {};
+          const m = uid === me.id ? { ...rawM, ...meta() } : rawM;
+          return { uid, m, p: personOf(uid, m) };
+        });
+      const audience = allUsers.filter(x => (x.m.stageRole || 'audience') !== 'speaker');
+      const raised = audience.filter(x => x.m.handRaised);
+      const entries = buildVoiceEntries({ stageMod: isMod });
+      const focusHtml = vcFocus ? focusedStageHtml(entries) : null;
+
+      return `<div class="vstage ${focusHtml ? 'focused' : ''}">
+        <div class="st-bar">
+          <span class="st-live"><i></i>Live Stage</span>
+          <div class="st-topic-wrap">
+            <b>${escapeHtml(topic || curCh.name)}</b>
+            <small>${entries.length ? allUsers.length - audience.length : 0} on stage · ${audience.length} listening</small>
+          </div>
+          <div class="st-bar-acts">
+            ${isMod ? `<button class="b g" onclick="openStageTopicModal('${curCh.id}')">✏ ${topic ? 'Edit Topic' : 'Set Topic'}</button>` : ''}
+            <button class="b g" onclick="serverMenu()">🔗 Invite</button>
+            ${isMod ? `<button class="b r" onclick="stageEndEvent()">End Stage</button>` : ''}
+          </div>
+        </div>
+        ${vc.stageInvited && vc.stageRole !== 'speaker' ? `<div class="st-banner"><div><b>🎙️ You have been invited to speak on stage!</b><small style="display:block;color:var(--mute)">Accept to turn on your microphone and join the speakers.</small></div><div style="display:flex;gap:8px"><button class="b" onclick="becomeStageSpeaker()">Accept &amp; Speak</button><button class="b g" onclick="declineStageInvite()">Stay in Audience</button></div></div>` : ''}
+        ${focusHtml ? focusHtml : `
+          <div class="st-sec">
+            <div class="st-sec-hd"><span>Speakers — ${allUsers.length - audience.length}</span></div>
+          </div>
+          ${entries.length
+            ? `<div class="vgrid" style="flex:0 0 auto;padding-top:4px">${entries.map(e => e.html(false)).join('')}</div>`
+            : `<div class="st-empty"><b>No speakers on stage right now</b><p style="margin:6px 0 0">${isMod ? 'Step up to speak or invite someone from the audience.' : 'Waiting for a moderator or speaker to take the stage.'}</p>${isMod ? `<div style="margin-top:12px"><button class="b" onclick="becomeStageSpeaker()">🎙️ Step Up to Speak</button></div>` : ''}</div>`}
+          ${isMod && raised.length ? `<div class="st-sec">
+            <div class="st-sec-hd"><span>✋ Requests to Speak — ${raised.length}</span></div>
+            <div class="st-reqs">${raised.map(x => `<div class="st-req-row">${avatarHtml(x.p, 30)}<b>${escapeHtml(x.p.username)}</b><button class="b" style="padding:5px 12px;font-size:12px" onclick="stageInviteSpeaker('${x.uid}')">Invite to Stage</button><button class="b g" style="padding:5px 10px;font-size:12px" onclick="stageDismissHand('${x.uid}')">Dismiss</button></div>`).join('')}</div>
+          </div>` : ''}
+          <div class="st-sec" style="flex:1">
+            <div class="st-sec-hd"><span>Audience — ${audience.length}</span></div>
+            ${audience.length
+              ? `<div class="st-aud">${audience.map(x => `<div class="st-aud-card ${x.m.handRaised ? 'raised' : ''}">${avatarHtml(x.p, 32)}<div class="st-aud-meta"><span>${escapeHtml(x.p.username)}</span><small>${x.m.handRaised ? '✋ Wants to speak' : x.m.deaf ? '🙉 Deafened' : '🎧 Listening'}</small></div>${isMod ? `<button class="ib" title="Invite to speak" onclick="stageInviteSpeaker('${x.uid}')">🎙️</button>` : ''}</div>`).join('')}</div>`
+              : `<p class="ts" style="margin:0 0 14px">No audience members right now.</p>`}
+          </div>
+        `}
+        <div class="vfoot">${ctlHtml()}</div>
+      </div>`;
+    }
+
     function callPanelHtml() {
       const entries = buildVoiceEntries();
       const hasVideo = entries.some(e => e.isVideo);
@@ -6116,8 +6447,12 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const labels = { online: 'Online', idle: 'Idle', dnd: 'Do not disturb', invisible: 'Invisible' };
       const actText = (S.activity?.showCurrent !== false && S.games?.active) ? `Playing ${S.games.active}` : labels[S.status];
       const sp = (cls, title, code, svg, mode) => `<div class="vsplit"><button class="vb ${cls}" title="${title}" onclick="${code}">${svg}</button><button class="vchev" title="Device settings" onclick="openVcPop(event,'${mode}')">▾</button></div>`;
-      if ($('#vbar')) $('#vbar').innerHTML = vc ? `<div class="vtop"><div style="flex:1;min-width:0"><b style="color:var(--green);font-size:13px">Voice Connected</b><small>${escapeHtml(vc.label)}</small></div><button class="ib" title="Disconnect" onclick="leaveVoice()">${icon('end', false, 20)}</button></div>
-        <div class="vbtns">${sp(vc.cam ? 'on' : '', 'Camera', 'toggleCam()', icon('cam', !vc.cam, 18), 'cam')}<button class="vb ${vc.screen ? 'on' : ''}" title="Share your screen" onclick="toggleScreen()">${icon('screen', false, 18)}</button>${sp(vc.muted ? 'off' : '', 'Mute', "voiceToggle('muted')", icon('mic', vc.muted, 18), 'mic')}${sp(vc.deaf ? 'off' : '', 'Deafen', "voiceToggle('deaf')", icon('head', vc.deaf, 18), 'spk')}</div>` : '';
+      const isAud = vc?.isStage && vc.stageRole !== 'speaker';
+      if ($('#vbar')) $('#vbar').innerHTML = vc ? `<div class="vtop"><div style="flex:1;min-width:0"><b style="color:var(--green);font-size:13px">${vc.isStage ? (isAud ? 'Stage · Audience' : 'Stage · Speaker') : 'Voice Connected'}</b><small>${escapeHtml(vc.label)}</small></div><button class="ib" title="Disconnect" onclick="leaveVoice()">${icon('end', false, 20)}</button></div>
+        <div class="vbtns">${isAud
+          ? `<button class="vb ${vc.handRaised ? 'on' : ''}" title="${vc.handRaised ? 'Lower hand' : 'Raise hand to speak'}" onclick="toggleRaiseHand()">✋</button>${sp(vc.deaf ? 'off' : '', 'Deafen', "voiceToggle('deaf')", icon('head', vc.deaf, 18), 'spk')}`
+          : `${sp(vc.cam ? 'on' : '', 'Camera', 'toggleCam()', icon('cam', !vc.cam, 18), 'cam')}<button class="vb ${vc.screen ? 'on' : ''}" title="Share your screen" onclick="toggleScreen()">${icon('screen', false, 18)}</button>${sp(vc.muted ? 'off' : '', 'Mute', "voiceToggle('muted')", icon('mic', vc.muted, 18), 'mic')}${sp(vc.deaf ? 'off' : '', 'Deafen', "voiceToggle('deaf')", icon('head', vc.deaf, 18), 'spk')}`
+        }</div>` : '';
       $('#me').innerHTML = `<div class="dot" oncontextmenu="memCtx(event,'${me.id}')">${avatarHtml(me, 32)}<i class="${S.status === 'invisible' ? 'off' : S.status}"></i></div><div class="nm" oncontextmenu="memCtx(event,'${me.id}')"><span ${isFounder(me) ? 'data-f' : ''}>${escapeHtml(me.username)}</span><small>${escapeHtml(actText)}</small></div><button class="ib" title="User settings" onclick="settings()">⚙</button>`;
     }
     // ---------- Custom icon set: Proanchat's own icons replace the stock emoji in the interface ----------
@@ -6429,7 +6764,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       else if (curThread) ch.innerHTML = `${navBtn}<button class="ib" onclick="closeThread()">‹ Back</button> <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(curThread.title)}</span>${wrapRight(`${pwaBtn}${memBtn}`)}`;
       else ch.innerHTML = `${navBtn}<span style="color:var(--mute);font-size:22px">${ICON[kind] || '#'}</span> <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(curCh?.name || '')}</span>${curCh?.topic ? `<span class="topic">${escapeHtml(curCh.topic)}</span>` : ''}${wrapRight(`${pwaBtn}${memBtn}`)}`;
       comp.style.display = composer ? '' : 'none';
-      el.classList.toggle('stage', kind === 'voice');
+      el.classList.toggle('stage', kind === 'voice' || kind === 'stage');
       const inDmCall = isDM && vc && vc.room === dmRoom(dmWith.id);
       const callHtml = inDmCall ? callPanelHtml() : '';
       const callExpanded = inDmCall && !!vcFocus;
@@ -6440,6 +6775,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       mountVideos();
       if (callExpanded) return;
       if (kind === 'voice') { el.innerHTML = voiceRoomHtml(); mountVideos(); return; }
+      if (kind === 'stage') { el.innerHTML = stageRoomHtml(); mountVideos(); return; }
       if (kind === 'forum' && !curThread) { el.innerHTML = forumHtml(); return; }
       $('#inp').disabled = !!locked;
       $('#inp').placeholder = locked ? 'Only the server owner can post in this channel' : isDM ? `Message @${dmWith.username}` : curThread ? 'Reply to this post' : `Message ${ICON[kind] || '#'}${curCh?.name || ''}`;
@@ -7190,16 +7526,16 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       ['voice', '🔊', 'Voice', 'Hang out together with voice chat'],
       ['forum', '💬', 'Forum', 'Create a space for organised discussions'],
       ['announcement', '📢', 'Announcement', 'Important updates for people in and out of the server'],
-      ['stage', '🎙️', 'Stage', 'Host events, panels and Q&As for an audience', 1]];
+      ['stage', '🎙️', 'Stage', 'Host events, panels and Q&As for an audience']];
 
     function channelModal(cat = '') {
       if (!cur) return;
       const where = cat || 'Text channels';
       modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button><h2>Create Channel</h2><p style="margin:0">in ${escapeHtml(where)}</p>
         <span class="f2">Channel Type</span>
-        ${NEWKINDS.map(([v, ic, t, d, off], i) => `<label class="kind ${off ? 'off' : ''}"><input type="radio" name="ck" value="${v}" ${i === 0 ? 'checked' : ''} ${off ? 'disabled' : ''}><span class="ki">${ic}</span><span><b>${t}</b>${off ? '<em>Coming soon</em>' : ''}<small>${d}</small></span></label>`).join('')}
+        ${NEWKINDS.map(([v, ic, t, d, off], i) => `<label class="kind ${off ? 'off' : ''}"><input type="radio" name="ck" value="${v}" ${i === 0 ? 'checked' : ''} ${off ? 'disabled' : ''} onchange="const p=$('#ck-pfx');if(p)p.textContent=this.value==='voice'?'🔊':this.value==='stage'?'🎙️':'#'"><span class="ki">${ic}</span><span><b>${t}</b>${off ? '<em>Coming soon</em>' : ''}<small>${d}</small></span></label>`).join('')}
         <span class="f2">Channel Name</span>
-        <div class="nm2"><span>#</span><input id="cn" placeholder="new-channel" oninput="this.value=this.value.toLowerCase().replace(/ +/g,'-');$('#cgo').disabled=!this.value.trim()"></div>
+        <div class="nm2"><span id="ck-pfx">#</span><input id="cn" placeholder="new-channel" oninput="this.value=this.value.toLowerCase().replace(/ +/g,'-');$('#cgo').disabled=!this.value.trim()"></div>
         <input type="hidden" id="cc" value="${escapeHtml(where)}">
         <div class="lockrow"><div><b>🔒 Private Channel</b><small>Only you and the roles you choose will be able to view this channel.</small></div><input type="checkbox" class="tg" id="cpv" onchange="$('#crl').style.display=this.checked?'block':'none'"></div><div id="crl" style="display:none">${roleChecks([])}</div>
         <div class="err" id="merr"></div>
@@ -7238,11 +7574,12 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const row = { id: uuid(), server_id: cur.id, name, kind: document.querySelector('input[name=ck]:checked').value, category, private: $('#cpv').checked || !!cats.find(c => c.name === category)?.private };
       // no .select() here: asking the database to send the new row back needs an extra permission check
       const { error } = await supabaseClient.from('channels').insert(row);
-      if (error) return $('#merr').textContent = error.message + ' (If this mentions row-level security, run fix-channels.sql in Supabase.)';
+      if (error) return $('#merr').textContent = error.message + (error.message.includes('kind') ? ' (Run: ALTER TABLE channels DROP CONSTRAINT IF EXISTS channels_kind_check; in Supabase.)' : ' (If this mentions row-level security, run fix-channels.sql in Supabase.)');
       const data = { ...row, topic: '', created_at: new Date().toISOString() };
       const rids = [...document.querySelectorAll('.rolechk:checked')].map(i => i.value);
       if (row.private && rids.length) await supabaseClient.from('channel_roles').insert(rids.map(role_id => ({ channel_id: data.id, role_id })));
       channels.push(data);
+      watchVoice();
       logAudit('Channel Created', '#' + data.name);
       closeM();
       selectChannel(data.id);
@@ -7271,6 +7608,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       if (u.private && rids.length) await supabaseClient.from('channel_roles').insert(rids.map(role_id => ({ channel_id: id, role_id })));
       Object.assign(channels.find(x => x.id === id), u);
       if (curCh?.id === id) curCh = channels.find(x => x.id === id);
+      watchVoice();
       closeM(); renderSide(); renderChat(true);
     }
 
