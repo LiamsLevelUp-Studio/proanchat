@@ -12691,6 +12691,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
 
     function perksCompareHtml() {
       const rows = [
+        ['Profile badge', 'No badge', 'Supporter badge', 'Plus badge'],
         ['File upload size', '10 MB', '50 MB', '1 GB'],
         ['Total cloud storage', '500 MB', '5 GB', '50 GB'],
         ['Uploaded file retention', '30 days', '1 year', 'Forever'],
@@ -12698,7 +12699,15 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         ['Soundboard sounds', '8', '24', '48'],
         ['Animated GIF avatars & banners', false, false, true],
         ['Stream & camera quality', '720p 30 fps', '1080p 60 fps', '4K 60 fps'],
-        ['Clip length', '30 sec', '1 min', '2 min']
+        ['Clip length', '30 sec', '1 min', '2 min'],
+        ['Custom profile themes & gradient banners', true, true, true],
+        ['Custom app colour themes', true, true, true],
+        ['Custom app icons', true, true, true],
+        ['Server-specific profiles', true, true, true],
+        ['Join any number of servers', true, true, true],
+        ['Reactions & Super Reactions', true, true, true],
+        ['4,000-character messages', true, true, true],
+        ['Early access to beta features', true, true, true]
       ];
       const cell = (v, hl, last) => {
         const inner = v === true ? '<span class="yes">✓</span>' : v === false ? '<span class="no">—</span>' : `<span class="val">${v}</span>`;
@@ -12712,13 +12721,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         const last = i === rows.length - 1;
         return `<div class="pf ${last ? 'last' : ''}">${r[0]}</div>${cell(r[1], false, last)}${cell(r[2], false, last)}${cell(r[3], true, last)}`;
       }).join('');
-      const free = ['Profile badges', 'Custom profile themes & gradient banners', 'Custom app colour themes', 'Custom app icons', 'Server-specific profiles', 'Join any number of servers', 'Reactions & Super Reactions', '4,000-character messages', 'Early access to beta features'];
-      return `<div class="pcmp-wrap"><div class="pcmp">${head}${body}</div></div>
-        <div class="card2" style="margin-top:14px">
-          <b>Free for everyone</b>
-          <p class="ts" style="margin:4px 0 10px">These cost almost nothing to run, so they stay free on every plan.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px">${free.map(f => `<span class="mgr-pill" style="background:#23a55922;color:var(--green)">✓ ${f}</span>`).join('')}</div>
-        </div>`;
+      return `<div class="pcmp-wrap"><div class="pcmp">${head}${body}</div></div>`;
     }
 
     function subscriptionsPageHtml() {
@@ -13082,7 +13085,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
           <h3>Your emojis (${LIB.emojis.length})</h3><div class="libgrid">${libList('emojis', LIB.emojis)}</div>
           <h3 style="margin-top:28px">Add a sticker</h3>${libForm('stickers', 'image/*')}
           <h3>Your stickers (${LIB.stickers.length})</h3><div class="libgrid">${libList('stickers', LIB.stickers)}</div>`],
-        perks: ['Perks &amp; Proanchat Plus', `<p class="ts">Only perks that cost real money to run (storage, bandwidth and streaming) are limited by plan. Payments aren't active yet, so everything is currently unlocked for everyone, free.</p>
+        perks: ['Perks &amp; Proanchat Plus', `<p class="ts">Perks that cost real money to run (storage, bandwidth and streaming) are limited by plan; everything else is included on every plan. Payments aren't active yet, so everything is currently unlocked for everyone, free.</p>
           ${perksCompareHtml()}`],
         games: ['Registered Games', `<p class="ts">Set a custom game or activity status displayed under your username in the bottom-left bar.</p>
           <div class="card2">
