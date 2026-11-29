@@ -2203,6 +2203,168 @@
       .dl-mock-body { grid-template-columns: 40px 116px 1fr; }
       .dl-m-mem { display: none; }
     }
+
+    /* ---- Platform Manager Tab & Global Lockout Screens ---- */
+    #lockscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(880px 440px at 50% 0%, #f23f4324, transparent 62%),
+        radial-gradient(640px 420px at 50% 100%, #e11d2e18, transparent 65%),
+        #08080b;
+      color: #f4f4f5;
+      overflow-y: auto;
+    }
+    .lock-card {
+      width: min(500px, 100%);
+      background: #121217;
+      border: 1px solid #f23f4355;
+      border-radius: 22px;
+      padding: 32px 28px;
+      box-shadow: 0 28px 90px #000e;
+      text-align: center;
+      animation: pop .22s ease;
+    }
+    .lock-card.timeout {
+      border-color: #f0b13266;
+    }
+    .lock-ico {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      background: #f23f4322;
+      border: 1px solid #f23f4355;
+      color: #ff6b6e;
+    }
+    .lock-card.timeout .lock-ico {
+      background: #f0b13222;
+      border-color: #f0b13255;
+      color: #facc15;
+    }
+    .lock-card h1 { margin: 0 0 8px; font-size: 24px; font-weight: 800; letter-spacing: -.3px; }
+    .lock-sub { margin: 0 0 18px; color: #a1a1aa; font-size: 14px; line-height: 1.5; }
+    .lock-box {
+      text-align: left;
+      background: #0b0b0e;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lock-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; align-items: baseline; }
+    .lock-row span { color: var(--mute); }
+    .lock-row b { color: #fff; text-align: right; word-break: break-word; }
+    .lock-countdown {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ffffff0a;
+      border: 1px solid #ffffff1a;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 18px;
+      color: #fde047;
+    }
+    .lock-card:not(.timeout) .lock-countdown { color: #fca5a5; }
+    .lock-acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    .mgr-slot {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #101116;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .mgr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      background: #ffffff14;
+      color: #e4e4e7;
+    }
+    .mgr-pill.owner { background: #e11d2e2e; color: #ff7b85; border: 1px solid #e11d2e55; }
+    .mgr-pill.manager { background: #5865f22e; color: #a5b4fc; border: 1px solid #5865f255; }
+    .mgr-pill.timeout { background: #f0b13224; color: #facc15; border: 1px solid #f0b13255; }
+    .mgr-pill.ban { background: #f23f4328; color: #fca5a5; border: 1px solid #f23f4355; }
+    .mgr-pill.ip { background: #ec489928; color: #f9a8d4; border: 1px solid #ec489955; }
+    .mgr-dur-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+    .mgr-dur-btn {
+      background: #14151b;
+      border: 1px solid var(--border);
+      color: #d4d4d8;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .mgr-dur-btn:hover { border-color: #ffffff38; color: #fff; }
+    .mgr-dur-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .mgr-act-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .mgr-act-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #14151b;
+      color: #f4f4f5;
+      transition: transform .12s, border-color .15s, background .15s;
+    }
+    .mgr-act-btn:hover { transform: translateY(-1px); border-color: #ffffff38; background: #1c1d25; }
+    .mgr-act-btn b { font-size: 13px; }
+    .mgr-act-btn small { font-size: 11px; color: var(--mute); }
+    .mgr-act-btn.warn { border-color: #f0b13244; }
+    .mgr-act-btn.warn:hover { border-color: #f0b132; background: #f0b13218; }
+    .mgr-act-btn.danger { border-color: #f23f4355; }
+    .mgr-act-btn.danger:hover { border-color: #f23f43; background: #f23f4322; }
+    .mgr-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #111218;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .mgr-row-meta { flex: 1; min-width: 190px; }
+    .mgr-row-meta b { font-size: 13px; color: #fff; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mgr-row-meta small { display: block; font-size: 12px; color: var(--mute); margin-top: 2px; word-break: break-word; }
   </style>
 </head>
 
@@ -2346,6 +2508,14 @@
       meEmail === 'proanfunyt@gmail.com' &&
       (me.username || '').trim().toLowerCase() === 'proanfun'
     );
+    let platformAccess = { allowed: true, status: 'ok', is_owner: false, is_manager: false, manager_id: null, current_ip: null, warning: null };
+    let activePlatformLock = null;
+    let platformLockTimer = null;
+    let platformPollTimer = null;
+    let platformModChan = null;
+    let managerSqlMissing = false;
+    const isPlatformManager = () => Boolean(me && platformAccess?.is_manager && platformAccess?.manager_id === me.id);
+    const canAccessManagerTab = () => Boolean(isBadgeOwner() || isPlatformManager());
     let servers = [];        // servers I belong to
     let cur = null;          // the selected server
     let channels = [];       // channels in that server
@@ -3272,16 +3442,256 @@
       }
     }
 
+    function clearPlatformTimers() {
+      if (platformLockTimer) { clearInterval(platformLockTimer); platformLockTimer = null; }
+      if (platformPollTimer) { clearInterval(platformPollTimer); platformPollTimer = null; }
+    }
+
+    function formatRemainingShort(expiresAt) {
+      if (!expiresAt) return 'Permanent';
+      const ms = new Date(expiresAt).getTime() - Date.now();
+      if (ms <= 0) return 'Expired — verifying…';
+      const sec = Math.floor(ms / 1000);
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const parts = [];
+      if (d) parts.push(`${d}d`);
+      if (h || d) parts.push(`${String(h).padStart(2, '0')}h`);
+      parts.push(`${String(m).padStart(2, '0')}m`);
+      parts.push(`${String(s).padStart(2, '0')}s`);
+      return parts.join(' ');
+    }
+
+    function isRpcMissingError(err) {
+      if (!err) return false;
+      const msg = String(err.message || err.details || '');
+      return err.code === 'PGRST202' || err.code === '42883' || /could not find the function|does not exist/i.test(msg);
+    }
+
+    async function checkPlatformAccess(emailOverride = null) {
+      if (!supabaseClient) return { allowed: true, status: 'ok', is_owner: false, is_manager: false, manager_id: null };
+      try {
+        const { data, error } = await supabaseClient.rpc('check_platform_access', {
+          check_email: emailOverride ? String(emailOverride).trim().toLowerCase() : null
+        });
+        if (error) {
+          if (isRpcMissingError(error)) {
+            managerSqlMissing = true;
+          }
+          return { allowed: true, status: 'ok', is_owner: isBadgeOwner(), is_manager: false, manager_id: null };
+        }
+        managerSqlMissing = false;
+        if (data && typeof data === 'object') {
+          platformAccess = { ...platformAccess, ...data };
+          if (data.allowed && data.warning && me) {
+            showPlatformWarningModal(data.warning);
+          }
+          return data;
+        }
+      } catch (e) {}
+      return { allowed: true, status: 'ok', is_owner: isBadgeOwner(), is_manager: false, manager_id: null };
+    }
+
+    function showPlatformWarningModal(warn) {
+      if (!warn || !warn.id) return;
+      modal(`<div style="text-align:center">
+        <div class="lock-ico" style="width:54px;height:54px;font-size:26px;border-radius:16px;margin-bottom:12px;background:#f0b13222;border-color:#f0b13255;color:#facc15">⚠️</div>
+        <h2 style="margin:0 0 6px">Official Moderation Warning</h2>
+        <p class="ts" style="margin:0 0 14px">Issued by <b>${escapeHtml(warn.issued_by || 'Site Moderation')}</b></p>
+        <div class="lock-box" style="margin-bottom:16px">
+          <div class="lock-row"><span>Reason</span><b>${escapeHtml(warn.reason || 'Please follow Proanchat community guidelines.')}</b></div>
+        </div>
+        <button class="b" style="width:100%" onclick="acknowledgePlatformWarning(${Number(warn.id)})">I Understand</button>
+      </div>`);
+    }
+
+    async function acknowledgePlatformWarning(warnId) {
+      try {
+        await supabaseClient.rpc('acknowledge_platform_warning', { warn_id: Number(warnId) });
+      } catch (e) {}
+      closeM();
+    }
+
+    async function teardownLiveAppForLock() {
+      closeSet();
+      closeM();
+      closeLightbox();
+      stopRingtone();
+      try { await leaveVoice(); } catch (e) {}
+      if (rt) { supabaseClient.removeChannel(rt); rt = null; }
+      if (pr) { supabaseClient.removeChannel(pr); pr = null; }
+      if (sl) { supabaseClient.removeChannel(sl); sl = null; }
+      if (gp) { supabaseClient.removeChannel(gp); gp = null; }
+      if (platformModChan) { supabaseClient.removeChannel(platformModChan); platformModChan = null; }
+      watchers.forEach(w => supabaseClient.removeChannel(w));
+      watchers = [];
+      servers = []; channels = []; members = []; msgs = [];
+      cur = null; curCh = null; dmWith = null;
+      unreadDMs = {}; unreadChans = {}; unreadAlerts = 0; chanSrvMap = {}; vcFocus = null; mobPanel = null;
+      updateTabBadge();
+    }
+
+    async function enforcePlatformLock(lockInfo) {
+      clearPlatformTimers();
+      activePlatformLock = lockInfo;
+      await teardownLiveAppForLock();
+      const kind = lockInfo?.kind || lockInfo?.status || 'timeout';
+      const isTimeout = kind === 'timeout';
+      const isBan = !isTimeout;
+      if (isBan && me) {
+        me = null;
+        meEmail = '';
+        try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) {}
+      }
+      const titles = {
+        timeout: ['You Are Timed Out', '⏳', 'Access to all servers, chats, and voice calls on Proanchat web &amp; desktop is temporarily locked.'],
+        temp_ban: ['Account Temporarily Banned', '🚫', 'Your Proanchat account and email address are temporarily suspended from logging in or registering.'],
+        perm_ban: ['Account Permanently Banned', '⛔', 'Your Proanchat account and email address have been permanently banned from Proanchat.'],
+        ip_temp_ban: ['IP Address Temporarily Banned', '🛡️', 'Your IP address is temporarily blocked from accessing Proanchat on web and desktop.'],
+        ip_perm_ban: ['IP Address Permanently Banned', '🛑', 'Your IP address has been permanently banned from accessing Proanchat.']
+      };
+      const [heading, icon, desc] = titles[kind] || titles.timeout;
+      const expText = lockInfo?.expires_at ? formatRemainingShort(lockInfo.expires_at) : 'Permanent';
+      const expDate = lockInfo?.expires_at ? formatDateTime(lockInfo.expires_at) : 'Never (Permanent)';
+      $('#root').innerHTML = `<div id="lockscreen">
+        <div class="lock-card ${isTimeout ? 'timeout' : ''}">
+          <div class="lock-ico">${icon}</div>
+          <h1>${heading}</h1>
+          <p class="lock-sub">${desc}</p>
+          <div class="lock-countdown" id="lock-cd">⏱ ${escapeHtml(expText)}</div>
+          <div class="lock-box">
+            <div class="lock-row"><span>Reason</span><b>${escapeHtml(lockInfo?.reason || 'No reason provided')}</b></div>
+            <div class="lock-row"><span>Issued By</span><b>${escapeHtml(lockInfo?.banned_by || 'Site Moderation')}</b></div>
+            <div class="lock-row"><span>Expires</span><b>${escapeHtml(expDate)}</b></div>
+          </div>
+          <div class="lock-acts">
+            <button class="b" onclick="recheckPlatformLock()">Check Status</button>
+            ${isTimeout ? `<button class="b g" onclick="exitPlatformLockToAuth()">Sign Out</button>` : `<button class="b g" onclick="exitPlatformLockToAuth()">Back to Login</button>`}
+          </div>
+        </div>
+      </div>`;
+
+      if (lockInfo?.expires_at) {
+        platformLockTimer = setInterval(async () => {
+          const cd = $('#lock-cd');
+          if (!cd) return clearPlatformTimers();
+          const left = new Date(lockInfo.expires_at).getTime() - Date.now();
+          if (left <= 0) {
+            clearPlatformTimers();
+            await recheckPlatformLock();
+          } else {
+            cd.textContent = '⏱ ' + formatRemainingShort(lockInfo.expires_at);
+          }
+        }, 1000);
+      }
+    }
+
+    async function recheckPlatformLock() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const checkEmail = session?.user?.email || meEmail || null;
+      const res = await checkPlatformAccess(checkEmail);
+      if (!res.allowed) {
+        await enforcePlatformLock(res);
+        toast('Restriction is still active.');
+        return;
+      }
+      clearPlatformTimers();
+      activePlatformLock = null;
+      if (session) {
+        me = null;
+        await start(session);
+      } else {
+        authView('in');
+      }
+    }
+
+    async function exitPlatformLockToAuth() {
+      clearPlatformTimers();
+      activePlatformLock = null;
+      me = null;
+      meEmail = '';
+      try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) {}
+      authView('in');
+    }
+
+    function broadcastPlatformMod(payload) {
+      try {
+        if (platformModChan) {
+          platformModChan.send({ type: 'broadcast', event: 'mod_enforce', payload });
+        }
+      } catch (e) {}
+    }
+
+    function startPlatformModWatcher() {
+      if (!supabaseClient || !me) return;
+      if (platformModChan) {
+        supabaseClient.removeChannel(platformModChan);
+        platformModChan = null;
+      }
+      if (platformPollTimer) {
+        clearInterval(platformPollTimer);
+        platformPollTimer = null;
+      }
+      platformModChan = supabaseClient.channel('platform-mod');
+      platformModChan.on('broadcast', { event: 'mod_enforce' }, async ({ payload }) => {
+        if (!payload || !me) return;
+        const forMe =
+          (payload.target_user_id && payload.target_user_id === me.id) ||
+          (payload.target_email && meEmail && payload.target_email.toLowerCase() === meEmail) ||
+          (payload.target_ip && platformAccess?.current_ip && payload.target_ip.toLowerCase() === platformAccess.current_ip.toLowerCase());
+        if (payload.kind === 'kick' && forMe) {
+          toast('You were disconnected by Site Moderation.');
+          await logout();
+          return;
+        }
+        if (payload.kind === 'manager_changed') {
+          const prevMgr = isPlatformManager();
+          await checkPlatformAccess(meEmail);
+          const nowMgr = isPlatformManager();
+          if (!prevMgr && nowMgr) toast('You were assigned as the Proanchat Site Manager!');
+          else if (prevMgr && !nowMgr) {
+            toast('Your Site Manager role was removed.');
+            if ($('#set') && $('#mgr-panel')) settings('account');
+          }
+          return;
+        }
+        if (forMe) {
+          const res = await checkPlatformAccess(meEmail);
+          if (res && !res.allowed) {
+            await enforcePlatformLock(res);
+          }
+        }
+      }).subscribe();
+
+      platformPollTimer = setInterval(async () => {
+        if (!me || activePlatformLock) return;
+        const res = await checkPlatformAccess(meEmail);
+        if (res && !res.allowed) {
+          await enforcePlatformLock(res);
+        }
+      }, 25000);
+    }
+
     // ---------- After login: build the app shell ----------
     async function start(session) {
       if (!session) {
         me = null;
         meEmail = '';
+        if (activePlatformLock) return;
         return authView();
       }
       if (me && me.id === session.user.id)
         return;
       meEmail = (session.user?.email || '').trim().toLowerCase();
+      const access = await checkPlatformAccess(meEmail);
+      if (access && !access.allowed) {
+        await enforcePlatformLock(access);
+        return;
+      }
+      activePlatformLock = null;
+      clearPlatformTimers();
       const { data } = await supabaseClient.from('profiles').select('*').eq('id', session.user.id).single();
       me = data || { id: session.user.id, username: 'user' };
       if (pendingName && pendingName !== me.username) {
@@ -3394,6 +3804,7 @@
       await loadServers();
       loadFriends();
       watchDMs();
+      startPlatformModWatcher();
       if (pendingInvite) {
         const inv = pendingInvite;
         openPendingInvite(inv);
@@ -3952,6 +4363,11 @@
      <div class="err" id="aerr"></div><button class="b" style="width:100%;padding:12px" onclick="doAuth('${mode}')">${mode === 'in' ? 'Log in' : 'Continue'}</button>
      <div id="pwa-auth-slot">${showAuthInst ? `<button type="button" class="b g" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border)" onclick="promptPwaInstall()">📲 Install Proanchat App</button>` : ''}</div>
      <p style="margin:16px 0 0;color:var(--mute)">${mode === 'in' ? 'Need an account?' : 'Already registered?'} <a href="#" style="color:#ff6b78" onclick="authView('${mode === 'in' ? 'up' : 'in'}');return false">${mode === 'in' ? 'Register' : 'Log in'}</a></p></div></div>`;
+      if (supabaseClient) {
+        checkPlatformAccess(null).then(res => {
+          if (res && !res.allowed) enforcePlatformLock(res);
+        });
+      }
       if (pendingInvite && supabaseClient) {
         fetchInvitePreview(pendingInvite).then(info => {
           if (!info || !$('#auth-inv-title')) return;
@@ -3965,6 +4381,13 @@
     async function doAuth(mode) {
       const email = $('#ae').value.trim(), password = $('#ap').value, err = $('#aerr');
       err.style.color = '';
+      if (email) {
+        const pre = await checkPlatformAccess(email);
+        if (pre && !pre.allowed) {
+          await enforcePlatformLock(pre);
+          return;
+        }
+      }
       let r;
       if (mode === 'in') r = await supabaseClient.auth.signInWithPassword({ email, password });
       else {
@@ -4280,6 +4703,7 @@
       const it = (ic, t, code) => [`<span class="ci">${ic}</span>${t}`, code];
       const items = [it('🧑', 'Profile', `showProfile('${uid}')`)];
       if (uid !== me.id && myFriends().some(f => f.id === uid)) items.push(it('💬', 'Message', `openDM('${uid}')`));
+      if (canAccessManagerTab() && uid !== me.id) items.push(it('🛡️', 'Moderate in Manager', `openManagerFor('${uid}')`));
       const idItem = devIdItem('User', uid);
       if (idItem) items.push('-', idItem);
       ctxMenu(e, items);
@@ -7963,15 +8387,20 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       closeM();
       closeLightbox();
       stopRingtone();
+      clearPlatformTimers();
       await leaveVoice();
       if (rt) { supabaseClient.removeChannel(rt); rt = null; }
       if (pr) { supabaseClient.removeChannel(pr); pr = null; }
       if (sl) { supabaseClient.removeChannel(sl); sl = null; }
       if (gp) { supabaseClient.removeChannel(gp); gp = null; }
+      if (platformModChan) { supabaseClient.removeChannel(platformModChan); platformModChan = null; }
       watchers.forEach(w => supabaseClient.removeChannel(w));
       watchers = [];
       unreadDMs = {}; unreadChans = {}; unreadAlerts = 0; chanSrvMap = {}; vcFocus = null; mobPanel = null;
       badgeUsers = []; badgeUsersLoaded = false; badgeTargetId = null; badgeUserQ = ''; badgeNeedsSql = false;
+      mgrDash = null; mgrLoaded = false; mgrTargetId = null; mgrUserQ = ''; mgrManualEmail = ''; mgrManualIp = ''; mgrReason = '';
+      activePlatformLock = null;
+      platformAccess = { allowed: true, status: 'ok', is_owner: false, is_manager: false, manager_id: null, current_ip: null, warning: null };
       updateTabBadge();
       me = null; meEmail = ''; cur = null; curCh = null; dmWith = null;
       await supabaseClient.auth.signOut({ scope: 'local' });
@@ -8041,6 +8470,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       emojis: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm7 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm-3.5 7.5c-2.6 0-4.8-1.6-5.6-3.8h11.2c-.8 2.2-3 3.8-5.6 3.8z"/></svg>',
       mybadges: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9-4.3-4.1 5.9-.9L12 2z"/></svg>',
       badges: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9-4.3-4.1 5.9-.9L12 2z"/></svg>',
+      manager: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 1L3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5l-9-4zm0 10.9h7c-.5 4.1-3.3 7.8-7 8.9V12H5V6.3l7-3.1v8.7z"/></svg>',
       perks: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2L4.5 7v10L12 22l7.5-5V7L12 2z"/></svg>',
       games: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M21 6H3a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>',
       activity: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-7 2-7 4v2h10v-2c0-1.2.4-2.3 1-3.2A9.8 9.8 0 0 0 12 14zm8.5 1H16a1.5 1.5 0 0 0-1.5 1.5v3A1.5 1.5 0 0 0 16 21h4.5A1.5 1.5 0 0 0 22 19.5v-3A1.5 1.5 0 0 0 20.5 15z"/></svg>',
@@ -8053,6 +8483,643 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
     };
     let usetQ = '';
     let usetVoiceSub = 'voice';
+
+    let mgrDash = null;
+    let mgrLoaded = false;
+    let mgrTargetId = null;
+    let mgrUserQ = '';
+    let mgrSubTab = 'moderate';
+    let mgrDurVal = 15;
+    let mgrDurUnit = 1; // 1 = minutes, 60 = hours, 1440 = days
+    let mgrReason = '';
+    let mgrManualEmail = '';
+    let mgrManualIp = '';
+
+    const MANAGER_ADMIN_SQL = `-- Proanchat Platform Manager & Global Moderation Setup
+CREATE TABLE IF NOT EXISTS public.platform_manager (
+  id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  manager_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  assigned_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO public.platform_manager (id, manager_id) VALUES (1, NULL) ON CONFLICT (id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS public.user_network_info (
+  user_id uuid PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
+  last_ip text,
+  last_seen_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.platform_bans (
+  id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  kind text NOT NULL CHECK (kind IN ('timeout', 'temp_ban', 'perm_ban', 'ip_temp_ban', 'ip_perm_ban')),
+  user_id uuid REFERENCES public.profiles(id) ON DELETE CASCADE,
+  email text,
+  ip_address text,
+  reason text NOT NULL DEFAULT '',
+  expires_at timestamptz,
+  issued_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  active boolean NOT NULL DEFAULT true,
+  revoked_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  revoked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_platform_bans_active_user ON public.platform_bans (user_id) WHERE active = true;
+CREATE INDEX IF NOT EXISTS idx_platform_bans_active_email ON public.platform_bans (lower(email)) WHERE active = true AND email IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_platform_bans_active_ip ON public.platform_bans (lower(ip_address)) WHERE active = true AND ip_address IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS public.platform_warnings (
+  id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  reason text NOT NULL DEFAULT '',
+  issued_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  acknowledged boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_platform_warnings_user ON public.platform_warnings (user_id, acknowledged) WHERE acknowledged = false;
+
+CREATE TABLE IF NOT EXISTS public.platform_mod_logs (
+  id bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+  actor_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  actor_name text NOT NULL DEFAULT 'System',
+  action text NOT NULL,
+  target_label text NOT NULL DEFAULT '',
+  details text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.platform_manager ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_network_info ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.platform_bans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.platform_warnings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.platform_mod_logs ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION public.is_platform_owner(check_uid uuid DEFAULT auth.uid())
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth AS $$
+DECLARE u_email text := ''; u_name text := '';
+BEGIN
+  IF check_uid IS NULL THEN RETURN false; END IF;
+  SELECT lower(coalesce(email, '')) INTO u_email FROM auth.users WHERE id = check_uid;
+  SELECT lower(trim(coalesce(username, ''))) INTO u_name FROM public.profiles WHERE id = check_uid;
+  RETURN u_email = 'proanfunyt@gmail.com' AND u_name = 'proanfun';
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.is_platform_manager(check_uid uuid DEFAULT auth.uid())
+RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  SELECT CASE WHEN check_uid IS NULL THEN false ELSE EXISTS (SELECT 1 FROM public.platform_manager WHERE id = 1 AND manager_id = check_uid) END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.extract_request_ip()
+RETURNS text LANGUAGE plpgsql STABLE AS $$
+DECLARE hdrs jsonb := '{}'::jsonb; raw_ip text;
+BEGIN
+  BEGIN hdrs := COALESCE(NULLIF(current_setting('request.headers', true), ''), '{}')::jsonb; EXCEPTION WHEN OTHERS THEN hdrs := '{}'::jsonb; END;
+  raw_ip := NULLIF(trim(COALESCE(hdrs ->> 'cf-connecting-ip', '')), '');
+  IF raw_ip IS NULL THEN raw_ip := NULLIF(trim(split_part(COALESCE(hdrs ->> 'x-forwarded-for', ''), ',', 1)), ''); END IF;
+  IF raw_ip IS NULL THEN raw_ip := NULLIF(trim(COALESCE(hdrs ->> 'x-real-ip', '')), ''); END IF;
+  IF raw_ip IS NOT NULL AND length(raw_ip) > 64 THEN raw_ip := left(raw_ip, 64); END IF;
+  RETURN raw_ip;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.ip_matches_ban(client_ip text, ban_pattern text)
+RETURNS boolean LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE c_clean text := lower(trim(coalesce(client_ip, ''))); p_clean text := lower(trim(coalesce(ban_pattern, '')));
+BEGIN
+  IF c_clean = '' OR p_clean = '' THEN RETURN false; END IF;
+  IF c_clean = p_clean THEN RETURN true; END IF;
+  IF position('/' IN p_clean) > 0 THEN
+    BEGIN RETURN c_clean::inet << p_clean::cidr; EXCEPTION WHEN OTHERS THEN RETURN false; END;
+  END IF;
+  RETURN false;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.check_platform_access(check_email text DEFAULT NULL)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth AS $$
+DECLARE
+  uid uuid := auth.uid();
+  jwt_email text := lower(trim(coalesce(auth.jwt() ->> 'email', '')));
+  req_email text := lower(trim(coalesce(NULLIF(check_email, ''), jwt_email, '')));
+  req_ip text := public.extract_request_ip();
+  caller_is_owner boolean := false;
+  caller_is_mgr boolean := false;
+  cur_mgr_id uuid := NULL;
+  matched_ban record;
+  pending_warn record;
+BEGIN
+  UPDATE public.platform_bans SET active = false WHERE active = true AND expires_at IS NOT NULL AND expires_at <= now();
+  SELECT manager_id INTO cur_mgr_id FROM public.platform_manager WHERE id = 1;
+  IF uid IS NOT NULL THEN
+    caller_is_owner := public.is_platform_owner(uid);
+    caller_is_mgr := (cur_mgr_id IS NOT NULL AND cur_mgr_id = uid);
+    IF req_ip IS NOT NULL THEN
+      INSERT INTO public.user_network_info (user_id, last_ip, last_seen_at) VALUES (uid, req_ip, now())
+      ON CONFLICT (user_id) DO UPDATE SET last_ip = EXCLUDED.last_ip, last_seen_at = EXCLUDED.last_seen_at;
+    END IF;
+  END IF;
+  IF caller_is_owner OR (req_email = 'proanfunyt@gmail.com' AND uid IS NULL) THEN
+    RETURN jsonb_build_object('allowed', true, 'status', 'ok', 'is_owner', caller_is_owner, 'is_manager', caller_is_mgr, 'manager_id', cur_mgr_id, 'current_ip', req_ip);
+  END IF;
+  IF req_ip IS NOT NULL THEN
+    SELECT b.*, p.username AS issuer_username INTO matched_ban FROM public.platform_bans b LEFT JOIN public.profiles p ON p.id = b.issued_by
+    WHERE b.active = true AND b.kind IN ('ip_perm_ban', 'ip_temp_ban') AND (b.expires_at IS NULL OR b.expires_at > now()) AND public.ip_matches_ban(req_ip, b.ip_address)
+    ORDER BY (b.kind = 'ip_perm_ban') DESC, b.created_at DESC LIMIT 1;
+    IF FOUND THEN
+      RETURN jsonb_build_object('allowed', false, 'status', matched_ban.kind, 'kind', matched_ban.kind, 'reason', matched_ban.reason, 'expires_at', matched_ban.expires_at, 'banned_by', COALESCE(matched_ban.issuer_username, 'Site Moderation'), 'current_ip', req_ip, 'is_owner', false, 'is_manager', caller_is_mgr, 'manager_id', cur_mgr_id);
+    END IF;
+  END IF;
+  SELECT b.*, p.username AS issuer_username INTO matched_ban FROM public.platform_bans b LEFT JOIN public.profiles p ON p.id = b.issued_by
+  WHERE b.active = true AND b.kind IN ('perm_ban', 'temp_ban') AND (b.expires_at IS NULL OR b.expires_at > now())
+    AND ((uid IS NOT NULL AND b.user_id = uid) OR (req_email <> '' AND lower(trim(coalesce(b.email, ''))) = req_email))
+  ORDER BY (b.kind = 'perm_ban') DESC, b.created_at DESC LIMIT 1;
+  IF FOUND THEN
+    RETURN jsonb_build_object('allowed', false, 'status', matched_ban.kind, 'kind', matched_ban.kind, 'reason', matched_ban.reason, 'expires_at', matched_ban.expires_at, 'banned_by', COALESCE(matched_ban.issuer_username, 'Site Moderation'), 'current_ip', req_ip, 'is_owner', false, 'is_manager', caller_is_mgr, 'manager_id', cur_mgr_id);
+  END IF;
+  IF uid IS NOT NULL THEN
+    SELECT b.*, p.username AS issuer_username INTO matched_ban FROM public.platform_bans b LEFT JOIN public.profiles p ON p.id = b.issued_by
+    WHERE b.active = true AND b.kind = 'timeout' AND (b.expires_at IS NULL OR b.expires_at > now()) AND b.user_id = uid
+    ORDER BY b.created_at DESC LIMIT 1;
+    IF FOUND THEN
+      RETURN jsonb_build_object('allowed', false, 'status', 'timeout', 'kind', 'timeout', 'reason', matched_ban.reason, 'expires_at', matched_ban.expires_at, 'banned_by', COALESCE(matched_ban.issuer_username, 'Site Moderation'), 'current_ip', req_ip, 'is_owner', false, 'is_manager', caller_is_mgr, 'manager_id', cur_mgr_id);
+    END IF;
+    SELECT w.id, w.reason, w.created_at, p.username AS issuer_username INTO pending_warn FROM public.platform_warnings w LEFT JOIN public.profiles p ON p.id = w.issued_by
+    WHERE w.user_id = uid AND w.acknowledged = false ORDER BY w.created_at ASC LIMIT 1;
+  END IF;
+  RETURN jsonb_build_object('allowed', true, 'status', 'ok', 'is_owner', caller_is_owner, 'is_manager', caller_is_mgr, 'manager_id', cur_mgr_id, 'current_ip', req_ip,
+    'warning', CASE WHEN pending_warn.id IS NOT NULL THEN jsonb_build_object('id', pending_warn.id, 'reason', pending_warn.reason, 'created_at', pending_warn.created_at, 'issued_by', COALESCE(pending_warn.issuer_username, 'Site Moderation')) ELSE NULL END);
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.check_platform_access(text) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.acknowledge_platform_warning(warn_id bigint)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  UPDATE public.platform_warnings SET acknowledged = true WHERE id = warn_id AND user_id = auth.uid();
+  RETURN FOUND;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.acknowledge_platform_warning(bigint) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.set_platform_manager(target_user_id uuid DEFAULT NULL)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth AS $$
+DECLARE uid uuid := auth.uid(); actor_uname text := 'Proanfun'; target_uname text := '';
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  IF NOT public.is_platform_owner(uid) THEN RAISE EXCEPTION 'Only Proanfun can set or change the Site Manager.'; END IF;
+  SELECT username INTO actor_uname FROM public.profiles WHERE id = uid;
+  IF target_user_id IS NOT NULL THEN
+    IF target_user_id = uid THEN RAISE EXCEPTION 'You are already the Site Owner.'; END IF;
+    SELECT username INTO target_uname FROM public.profiles WHERE id = target_user_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Target user profile not found.'; END IF;
+  END IF;
+  INSERT INTO public.platform_manager (id, manager_id, assigned_by, updated_at) VALUES (1, target_user_id, uid, now())
+  ON CONFLICT (id) DO UPDATE SET manager_id = EXCLUDED.manager_id, assigned_by = EXCLUDED.assigned_by, updated_at = now();
+  INSERT INTO public.platform_mod_logs (actor_id, actor_name, action, target_label, details) VALUES (uid, COALESCE(actor_uname, 'Proanfun'), CASE WHEN target_user_id IS NULL THEN 'manager_cleared' ELSE 'manager_assigned' END, COALESCE(NULLIF(target_uname, ''), 'None'), CASE WHEN target_user_id IS NULL THEN 'Removed active Site Manager' ELSE 'Assigned as the single Site Manager' END);
+  RETURN target_user_id;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.set_platform_manager(uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.get_manager_dashboard()
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth AS $$
+DECLARE uid uuid := auth.uid(); caller_is_owner boolean := false; caller_is_mgr boolean := false; cur_mgr_id uuid := NULL; users_json jsonb := '[]'::jsonb; bans_json jsonb := '[]'::jsonb; logs_json jsonb := '[]'::jsonb;
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  caller_is_owner := public.is_platform_owner(uid);
+  caller_is_mgr := public.is_platform_manager(uid);
+  IF NOT caller_is_owner AND NOT caller_is_mgr THEN RAISE EXCEPTION 'Only Proanfun or the assigned Site Manager can access this panel.'; END IF;
+  UPDATE public.platform_bans SET active = false WHERE active = true AND expires_at IS NOT NULL AND expires_at <= now();
+  SELECT manager_id INTO cur_mgr_id FROM public.platform_manager WHERE id = 1;
+  SELECT COALESCE(jsonb_agg(row_to_json(u_row)::jsonb), '[]'::jsonb) INTO users_json FROM (
+    SELECT p.id, p.username, p.avatar_url, lower(coalesce(au.email, '')) AS email, uni.last_ip, uni.last_seen_at,
+      public.is_platform_owner(p.id) AS is_owner, (cur_mgr_id IS NOT NULL AND p.id = cur_mgr_id) AS is_manager
+    FROM public.profiles p LEFT JOIN auth.users au ON au.id = p.id LEFT JOIN public.user_network_info uni ON uni.user_id = p.id
+    ORDER BY (public.is_platform_owner(p.id)) DESC, (cur_mgr_id IS NOT NULL AND p.id = cur_mgr_id) DESC, lower(coalesce(p.username, '')) ASC
+  ) u_row;
+  SELECT COALESCE(jsonb_agg(row_to_json(b_row)::jsonb), '[]'::jsonb) INTO bans_json FROM (
+    SELECT b.id, b.kind, b.user_id, p.username, p.avatar_url, b.email, b.ip_address, b.reason, b.expires_at, b.created_at, b.issued_by, COALESCE(ip.username, 'Site Moderation') AS issued_by_name
+    FROM public.platform_bans b LEFT JOIN public.profiles p ON p.id = b.user_id LEFT JOIN public.profiles ip ON ip.id = b.issued_by
+    WHERE b.active = true AND (b.expires_at IS NULL OR b.expires_at > now()) ORDER BY b.created_at DESC LIMIT 200
+  ) b_row;
+  SELECT COALESCE(jsonb_agg(row_to_json(l_row)::jsonb), '[]'::jsonb) INTO logs_json FROM (
+    SELECT id, actor_id, actor_name, action, target_label, details, created_at FROM public.platform_mod_logs ORDER BY created_at DESC LIMIT 100
+  ) l_row;
+  RETURN jsonb_build_object('is_owner', caller_is_owner, 'is_manager', caller_is_mgr, 'manager_id', cur_mgr_id, 'users', users_json, 'active_bans', bans_json, 'logs', logs_json);
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.get_manager_dashboard() TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.apply_platform_moderation(action_kind text, target_user_id uuid DEFAULT NULL, target_email text DEFAULT NULL, target_ip text DEFAULT NULL, duration_minutes integer DEFAULT NULL, reason text DEFAULT '')
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth AS $$
+DECLARE
+  uid uuid := auth.uid(); caller_is_owner boolean := false; caller_is_mgr boolean := false; actor_uname text := 'Moderation';
+  clean_kind text := lower(trim(coalesce(action_kind, ''))); clean_reason text := left(trim(coalesce(reason, '')), 500);
+  resolved_email text := lower(trim(coalesce(target_email, ''))); resolved_ip text := lower(trim(coalesce(target_ip, '')));
+  target_uname text := ''; exp_at timestamptz := NULL; dur_label text := 'Permanent'; new_id bigint := NULL; target_label_val text := '';
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  caller_is_owner := public.is_platform_owner(uid); caller_is_mgr := public.is_platform_manager(uid);
+  IF NOT caller_is_owner AND NOT caller_is_mgr THEN RAISE EXCEPTION 'Only Proanfun or the assigned Site Manager can issue moderation actions.'; END IF;
+  IF clean_kind NOT IN ('timeout', 'temp_ban', 'perm_ban', 'ip_temp_ban', 'ip_perm_ban', 'warn') THEN RAISE EXCEPTION 'Invalid moderation action: %', clean_kind; END IF;
+  SELECT username INTO actor_uname FROM public.profiles WHERE id = uid;
+  IF target_user_id IS NOT NULL THEN
+    IF public.is_platform_owner(target_user_id) THEN RAISE EXCEPTION 'The Site Owner cannot be timed out, banned, or warned.'; END IF;
+    IF target_user_id = uid AND clean_kind <> 'warn' THEN RAISE EXCEPTION 'You cannot timeout or ban your own account.'; END IF;
+    SELECT p.username, lower(coalesce(au.email, '')), uni.last_ip INTO target_uname, resolved_email, resolved_ip
+    FROM public.profiles p LEFT JOIN auth.users au ON au.id = p.id LEFT JOIN public.user_network_info uni ON uni.user_id = p.id WHERE p.id = target_user_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Target user profile not found.'; END IF;
+    IF NULLIF(trim(coalesce(target_email, '')), '') IS NOT NULL THEN resolved_email := lower(trim(target_email)); END IF;
+    IF NULLIF(trim(coalesce(target_ip, '')), '') IS NOT NULL THEN resolved_ip := lower(trim(target_ip)); END IF;
+  END IF;
+  IF resolved_email = 'proanfunyt@gmail.com' THEN RAISE EXCEPTION 'The Site Owner email cannot be banned.'; END IF;
+  IF clean_kind IN ('timeout', 'temp_ban', 'ip_temp_ban') THEN
+    IF duration_minutes IS NULL OR duration_minutes < 1 OR duration_minutes > 5256000 THEN RAISE EXCEPTION 'Please enter a valid duration between 1 minute and 10 years.'; END IF;
+    exp_at := now() + make_interval(mins => duration_minutes);
+    IF duration_minutes < 60 THEN dur_label := duration_minutes || 'm';
+    ELSIF duration_minutes < 1440 THEN dur_label := round(duration_minutes / 60.0, 1) || 'h';
+    ELSE dur_label := round(duration_minutes / 1440.0, 1) || 'd'; END IF;
+  END IF;
+  IF clean_kind = 'warn' THEN
+    IF target_user_id IS NULL THEN RAISE EXCEPTION 'Select a user to warn.'; END IF;
+    INSERT INTO public.platform_warnings (user_id, reason, issued_by) VALUES (target_user_id, COALESCE(NULLIF(clean_reason, ''), 'Please follow Proanchat community rules.'), uid) RETURNING id INTO new_id;
+    INSERT INTO public.platform_mod_logs (actor_id, actor_name, action, target_label, details) VALUES (uid, COALESCE(actor_uname, 'Moderation'), 'warn', COALESCE(NULLIF(target_uname, ''), target_user_id::text), COALESCE(NULLIF(clean_reason, ''), 'Official warning issued'));
+    RETURN jsonb_build_object('ok', true, 'id', new_id, 'kind', clean_kind, 'target_user_id', target_user_id);
+  END IF;
+  IF clean_kind = 'timeout' AND target_user_id IS NULL THEN RAISE EXCEPTION 'Select a user to time out.'; END IF;
+  IF clean_kind IN ('temp_ban', 'perm_ban') AND target_user_id IS NULL AND resolved_email = '' THEN RAISE EXCEPTION 'Select a user or enter an email address to ban.'; END IF;
+  IF clean_kind IN ('ip_temp_ban', 'ip_perm_ban') THEN
+    IF resolved_ip = '' THEN RAISE EXCEPTION 'No recorded IP address for this user yet — enter an IP address manually or wait until they connect.'; END IF;
+    IF EXISTS (SELECT 1 FROM public.user_network_info uni WHERE public.is_platform_owner(uni.user_id) AND public.ip_matches_ban(uni.last_ip, resolved_ip)) THEN
+      RAISE EXCEPTION 'That IP matches the Site Owner''s active IP and cannot be IP-banned.';
+    END IF;
+  END IF;
+  IF clean_kind = 'timeout' THEN
+    UPDATE public.platform_bans SET active = false, revoked_by = uid, revoked_at = now() WHERE active = true AND kind = 'timeout' AND user_id = target_user_id;
+  ELSIF clean_kind IN ('temp_ban', 'perm_ban') THEN
+    UPDATE public.platform_bans SET active = false, revoked_by = uid, revoked_at = now() WHERE active = true AND kind IN ('temp_ban', 'perm_ban') AND ((target_user_id IS NOT NULL AND user_id = target_user_id) OR (resolved_email <> '' AND lower(trim(coalesce(email, ''))) = resolved_email));
+  ELSIF clean_kind IN ('ip_temp_ban', 'ip_perm_ban') THEN
+    UPDATE public.platform_bans SET active = false, revoked_by = uid, revoked_at = now() WHERE active = true AND kind IN ('ip_temp_ban', 'ip_perm_ban') AND lower(trim(coalesce(ip_address, ''))) = resolved_ip;
+  END IF;
+  INSERT INTO public.platform_bans (kind, user_id, email, ip_address, reason, expires_at, issued_by, active)
+  VALUES (clean_kind, target_user_id, NULLIF(resolved_email, ''), CASE WHEN clean_kind IN ('ip_temp_ban', 'ip_perm_ban') THEN resolved_ip ELSE NULL END, clean_reason, exp_at, uid, true)
+  RETURNING id INTO new_id;
+  target_label_val := COALESCE(NULLIF(target_uname, ''), NULLIF(resolved_email, ''), NULLIF(resolved_ip, ''), 'User');
+  IF clean_kind IN ('ip_temp_ban', 'ip_perm_ban') AND resolved_ip <> '' AND target_uname <> '' THEN target_label_val := target_uname || ' (' || resolved_ip || ')';
+  ELSIF clean_kind IN ('temp_ban', 'perm_ban') AND resolved_email <> '' AND target_uname <> '' THEN target_label_val := target_uname || ' (' || resolved_email || ')'; END IF;
+  INSERT INTO public.platform_mod_logs (actor_id, actor_name, action, target_label, details)
+  VALUES (uid, COALESCE(actor_uname, 'Moderation'), clean_kind, target_label_val, dur_label || CASE WHEN clean_reason <> '' THEN ' — ' || clean_reason ELSE '' END);
+  RETURN jsonb_build_object('ok', true, 'id', new_id, 'kind', clean_kind, 'target_user_id', target_user_id, 'email', NULLIF(resolved_email, ''), 'ip_address', CASE WHEN clean_kind IN ('ip_temp_ban', 'ip_perm_ban') THEN resolved_ip ELSE NULL END, 'expires_at', exp_at);
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.apply_platform_moderation(text, uuid, text, text, integer, text) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.revoke_platform_moderation(ban_id bigint)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE uid uuid := auth.uid(); actor_uname text := 'Moderation'; ban_row record; t_uname text := ''; t_lbl text := '';
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  IF NOT public.is_platform_owner(uid) AND NOT public.is_platform_manager(uid) THEN RAISE EXCEPTION 'Only Proanfun or the assigned Site Manager can revoke restrictions.'; END IF;
+  SELECT * INTO ban_row FROM public.platform_bans WHERE id = ban_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Restriction record not found.'; END IF;
+  UPDATE public.platform_bans SET active = false, revoked_by = uid, revoked_at = now() WHERE id = ban_id;
+  SELECT username INTO actor_uname FROM public.profiles WHERE id = uid;
+  IF ban_row.user_id IS NOT NULL THEN SELECT username INTO t_uname FROM public.profiles WHERE id = ban_row.user_id; END IF;
+  t_lbl := COALESCE(NULLIF(t_uname, ''), NULLIF(ban_row.email, ''), NULLIF(ban_row.ip_address, ''), 'Target');
+  INSERT INTO public.platform_mod_logs (actor_id, actor_name, action, target_label, details) VALUES (uid, COALESCE(actor_uname, 'Moderation'), 'revoked_' || ban_row.kind, t_lbl, 'Lifted restriction #' || ban_id);
+  RETURN true;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.revoke_platform_moderation(bigint) TO authenticated;`;
+
+    function copyManagerAdminSql() {
+      navigator.clipboard.writeText(MANAGER_ADMIN_SQL).then(
+        () => toast('SQL copied! Paste & Run in Supabase SQL Editor.'),
+        () => toast('Could not copy automatically — open manager-admin.sql in project root.')
+      );
+    }
+
+    function openManagerFor(uid) {
+      if (!canAccessManagerTab()) return;
+      mgrTargetId = uid;
+      mgrSubTab = 'moderate';
+      settings('manager');
+    }
+
+    async function loadManagerDashboard(forceRender = false) {
+      if (!canAccessManagerTab() || !supabaseClient) return;
+      const { data, error } = await supabaseClient.rpc('get_manager_dashboard');
+      if (error) {
+        if (isRpcMissingError(error)) {
+          managerSqlMissing = true;
+          mgrLoaded = true;
+          if (forceRender && $('#set') && $('#mgr-panel')) settings('manager');
+          return;
+        }
+        toast(error.message);
+        mgrLoaded = true;
+        return;
+      }
+      managerSqlMissing = false;
+      mgrDash = data || { users: [], active_bans: [], logs: [], manager_id: null };
+      mgrLoaded = true;
+      if (data?.manager_id !== undefined) {
+        platformAccess.manager_id = data.manager_id;
+        platformAccess.is_manager = Boolean(me && data.manager_id === me.id);
+      }
+      if (!mgrTargetId && mgrDash.users?.length) {
+        const firstNonOwner = mgrDash.users.find(u => !u.is_owner && u.id !== me.id) || mgrDash.users[0];
+        if (firstNonOwner) mgrTargetId = firstNonOwner.id;
+      }
+      if (forceRender && $('#set') && $('#mgr-panel')) settings('manager');
+    }
+
+    function selectManagerTarget(uid) {
+      mgrTargetId = uid || null;
+      mgrManualEmail = '';
+      mgrManualIp = '';
+      settings('manager');
+    }
+
+    function setMgrDurationPreset(val, unit) {
+      mgrDurVal = val;
+      mgrDurUnit = unit;
+      const vEl = $('#mgr-dur-val');
+      const uEl = $('#mgr-dur-unit');
+      if (vEl) vEl.value = String(val);
+      if (uEl) uEl.value = String(unit);
+      document.querySelectorAll('.mgr-dur-btn').forEach(btn => {
+        btn.classList.toggle('on', Number(btn.dataset.v) === val && Number(btn.dataset.u) === unit);
+      });
+    }
+
+    function filterManagerUsers(q) {
+      mgrUserQ = q || '';
+      const ql = mgrUserQ.trim().toLowerCase();
+      document.querySelectorAll('#mgr-user-list .bdg-u').forEach(el => {
+        const hay = el.dataset.hay || '';
+        el.style.display = (!ql || hay.includes(ql)) ? '' : 'none';
+      });
+    }
+
+    async function assignPlatformManager(targetId) {
+      if (!isBadgeOwner()) return toast('Only Proanfun can set or change the Site Manager.');
+      const nextId = targetId || ($('#mgr-pick-sel')?.value || null) || null;
+      const { error } = await supabaseClient.rpc('set_platform_manager', { target_user_id: nextId });
+      if (error) {
+        if (isRpcMissingError(error)) {
+          managerSqlMissing = true;
+          settings('manager');
+        }
+        return toast(error.message);
+      }
+      platformAccess.manager_id = nextId;
+      broadcastPlatformMod({ kind: 'manager_changed', manager_id: nextId });
+      toast(nextId ? 'Site Manager updated (1/1 active).' : 'Site Manager removed.');
+      await loadManagerDashboard(true);
+    }
+
+    async function applyPlatformModAction(kind) {
+      if (!canAccessManagerTab()) return toast('Unauthorized.');
+      const durVal = Math.max(1, parseInt($('#mgr-dur-val')?.value || mgrDurVal || 15, 10) || 15);
+      const durUnit = parseInt($('#mgr-dur-unit')?.value || mgrDurUnit || 1, 10) || 1;
+      mgrDurVal = durVal;
+      mgrDurUnit = durUnit;
+      const durationMinutes = ['timeout', 'temp_ban', 'ip_temp_ban'].includes(kind) ? durVal * durUnit : null;
+      const reason = ($('#mgr-reason')?.value ?? mgrReason).trim();
+      mgrReason = reason;
+      const manualEmail = ($('#mgr-man-email')?.value ?? mgrManualEmail).trim();
+      const manualIp = ($('#mgr-man-ip')?.value ?? mgrManualIp).trim();
+      mgrManualEmail = manualEmail;
+      mgrManualIp = manualIp;
+
+      const users = mgrDash?.users || [];
+      const targetUser = users.find(u => u.id === mgrTargetId) || null;
+      const confirmLabel = {
+        timeout: `Time out ${targetUser?.username || 'user'} for ${durVal} ${durUnit === 1 ? 'minute(s)' : durUnit === 60 ? 'hour(s)' : 'day(s)'}? They will be locked out of the web & desktop app.`,
+        temp_ban: `Temporarily ban ${targetUser?.username || manualEmail || 'user'} (account & email) for ${durVal} ${durUnit === 1 ? 'minute(s)' : durUnit === 60 ? 'hour(s)' : 'day(s)'}?`,
+        perm_ban: `PERMANENTLY ban ${targetUser?.username || manualEmail || 'user'}? Their account and email can never be used again.`,
+        ip_temp_ban: `Temporarily IP ban ${manualIp || targetUser?.last_ip || 'target IP'} for ${durVal} ${durUnit === 1 ? 'minute(s)' : durUnit === 60 ? 'hour(s)' : 'day(s)'}?`,
+        ip_perm_ban: `PERMANENTLY IP ban ${manualIp || targetUser?.last_ip || 'target IP'} from Proanchat web & desktop?`,
+        warn: null
+      }[kind];
+      if (confirmLabel && !confirm(confirmLabel)) return;
+
+      const { data, error } = await supabaseClient.rpc('apply_platform_moderation', {
+        action_kind: kind,
+        target_user_id: mgrTargetId || null,
+        target_email: manualEmail || null,
+        target_ip: manualIp || null,
+        duration_minutes: durationMinutes,
+        reason
+      });
+      if (error) {
+        if (isRpcMissingError(error)) {
+          managerSqlMissing = true;
+          settings('manager');
+        }
+        return toast(error.message);
+      }
+      broadcastPlatformMod({
+        kind,
+        target_user_id: data?.target_user_id || mgrTargetId || null,
+        target_email: data?.email || manualEmail || targetUser?.email || null,
+        target_ip: data?.ip_address || manualIp || targetUser?.last_ip || null
+      });
+      const verb = { timeout: 'Timed out user', temp_ban: 'Temporarily banned account & email', perm_ban: 'Permanently banned account & email', ip_temp_ban: 'Temporarily IP banned', ip_perm_ban: 'Permanently IP banned', warn: 'Official warning sent' }[kind] || 'Moderation applied';
+      toast(verb + '!');
+      await loadManagerDashboard(true);
+    }
+
+    async function revokePlatformModBan(banId) {
+      if (!canAccessManagerTab()) return;
+      const { error } = await supabaseClient.rpc('revoke_platform_moderation', { ban_id: Number(banId) });
+      if (error) return toast(error.message);
+      toast('Restriction lifted.');
+      await loadManagerDashboard(true);
+    }
+
+    function forceKickPlatformUser() {
+      if (!canAccessManagerTab() || !mgrTargetId) return toast('Select a user first.');
+      if (mgrTargetId === me?.id) return toast('You cannot force-kick yourself.');
+      broadcastPlatformMod({ kind: 'kick', target_user_id: mgrTargetId });
+      toast('Disconnect signal sent to active web & desktop sessions.');
+    }
+
+    function managerPageHtml() {
+      const users = mgrDash?.users || [];
+      const activeBans = mgrDash?.active_bans || [];
+      const logs = mgrDash?.logs || [];
+      const curMgrId = mgrDash?.manager_id ?? platformAccess?.manager_id ?? null;
+      const curMgr = users.find(u => u.id === curMgrId) || null;
+      const eligibleManagers = users.filter(u => !u.is_owner);
+      const target = users.find(u => u.id === mgrTargetId) || null;
+      const targetBans = target ? activeBans.filter(b => b.user_id === target.id || (target.email && b.email === target.email) || (target.last_ip && b.ip_address === target.last_ip)) : [];
+      const presets = [[1, 1, '1m'], [5, 1, '5m'], [15, 1, '15m'], [30, 1, '30m'], [1, 60, '1h'], [6, 60, '6h'], [24, 60, '24h'], [3, 1440, '3d'], [7, 1440, '7d'], [30, 1440, '30d']];
+      const kindLabel = k => ({
+        timeout: ['⏳ Timeout', 'timeout'],
+        temp_ban: ['🚫 Temp Ban', 'ban'],
+        perm_ban: ['⛔ Perma Ban', 'ban'],
+        ip_temp_ban: ['🛡️ Temp IP Ban', 'ip'],
+        ip_perm_ban: ['🛑 Perma IP Ban', 'ip']
+      }[k] || [k, '']);
+
+      return `<div id="mgr-panel">
+        <p class="ts">Site-wide moderation across Proanchat Web &amp; Desktop App. Only <b>Proanfun</b> can appoint <b>1 Site Manager</b> at a time.</p>
+        ${managerSqlMissing ? `<div class="card2 bdg-sql-warn">
+          <b style="color:#f0b132;display:block;margin-bottom:4px">One-time Supabase Setup Required</b>
+          <p class="ts" style="margin:0 0 10px">Run <b>manager-admin.sql</b> once in your Supabase SQL Editor to enable the single Manager slot, IP capture, global timeouts, email/account bans, and IP bans.</p>
+          <button class="b" onclick="copyManagerAdminSql()">Copy manager-admin.sql for Supabase</button>
+        </div>` : ''}
+
+        <div class="card2">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <b>Site Manager Slot (1 Max)</b>
+            ${isBadgeOwner() ? '<span class="mgr-pill owner">Owner Control</span>' : '<span class="mgr-pill manager">Active Site Manager</span>'}
+          </div>
+          <div class="mgr-slot">
+            ${curMgr ? `${avatarHtml(curMgr, 36)}<div class="mgr-row-meta"><b>${escapeHtml(curMgr.username)} <span class="mgr-pill manager">Manager</span></b><small>${escapeHtml(curMgr.email || 'Active Manager')}${curMgr.last_ip ? ` · IP: ${escapeHtml(curMgr.last_ip)}` : ''}</small></div>` : `<div class="mgr-row-meta"><b>No Site Manager Assigned</b><small>Only 1 person can hold this role at a time.</small></div>`}
+            ${isBadgeOwner() ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <select class="t" id="mgr-pick-sel" style="min-width:190px;padding:7px 10px">
+                <option value="">— No Manager —</option>
+                ${eligibleManagers.map(u => `<option value="${u.id}" ${u.id === curMgrId ? 'selected' : ''}>${escapeHtml(u.username)}${u.email ? ` (${escapeHtml(u.email)})` : ''}</option>`).join('')}
+              </select>
+              <button class="b" style="padding:7px 12px;font-size:12px" onclick="assignPlatformManager($('#mgr-pick-sel')?.value || null)">Save Manager</button>
+              ${curMgrId ? `<button class="b r" style="padding:7px 12px;font-size:12px" onclick="assignPlatformManager(null)">Remove</button>` : ''}
+            </div>` : `<span class="ts" style="margin:0">Assigned by Proanfun</span>`}
+          </div>
+        </div>
+
+        <div class="tabs" style="margin-top:8px">
+          <button class="tab ${mgrSubTab === 'moderate' ? 'on' : ''}" onclick="mgrSubTab='moderate';settings('manager')">Moderate Users</button>
+          <button class="tab ${mgrSubTab === 'bans' ? 'on' : ''}" onclick="mgrSubTab='bans';settings('manager')">Active Restrictions (${activeBans.length})</button>
+          <button class="tab ${mgrSubTab === 'logs' ? 'on' : ''}" onclick="mgrSubTab='logs';settings('manager')">Mod Log (${logs.length})</button>
+          <span style="flex:1"></span>
+          <button class="b g" style="padding:5px 10px;font-size:12px" onclick="loadManagerDashboard(true)">↻ Refresh</button>
+        </div>
+
+        ${mgrSubTab === 'moderate' ? `
+          <div class="card2">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+              <b>Select User (${users.length})</b>
+              <span class="ts" style="margin:0">Search by username, email, or IP</span>
+            </div>
+            <input class="t" id="mgr-user-q" placeholder="Search users by name, email, or IP…" value="${escapeHtml(mgrUserQ)}" oninput="filterManagerUsers(this.value)">
+            <div class="bdg-users" id="mgr-user-list">
+              ${users.map(u => {
+                const uBan = activeBans.find(b => b.user_id === u.id || (u.email && b.email === u.email) || (u.last_ip && b.ip_address === u.last_ip));
+                const hay = `${u.username || ''} ${u.email || ''} ${u.last_ip || ''}`.toLowerCase();
+                return `<button class="bdg-u ${u.id === target?.id ? 'on' : ''}" data-hay="${escapeHtml(hay)}" onclick="selectManagerTarget('${u.id}')">
+                  ${avatarHtml(u, 22)}
+                  <span>${escapeHtml(u.username)}${u.is_owner ? ' 💎' : u.is_manager ? ' 🛡️' : ''}${uBan ? ' 🚫' : ''}</span>
+                  ${u.last_ip ? `<small>· ${escapeHtml(u.last_ip)}</small>` : ''}
+                </button>`;
+              }).join('') || '<span class="ts">No users loaded yet.</span>'}
+            </div>
+          </div>
+
+          <div class="card2">
+            ${target ? `<div class="mgr-slot" style="margin-bottom:14px">
+              ${avatarHtml(target, 42)}
+              <div class="mgr-row-meta">
+                <b>${escapeHtml(target.username)} ${target.is_owner ? '<span class="mgr-pill owner">Site Owner</span>' : ''} ${target.is_manager ? '<span class="mgr-pill manager">Manager</span>' : ''}</b>
+                <small>Email: <b>${escapeHtml(target.email || 'Unknown')}</b> · Last IP: <b>${escapeHtml(target.last_ip || 'Not recorded yet')}</b></small>
+                ${targetBans.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${targetBans.map(b => {
+                  const [lbl, cls] = kindLabel(b.kind);
+                  return `<span class="mgr-pill ${cls}">${lbl} (${escapeHtml(formatRemainingShort(b.expires_at))})</span>`;
+                }).join('')}</div>` : ''}
+              </div>
+              ${!target.is_owner && target.id !== me.id ? `<button class="b g" style="padding:6px 10px;font-size:12px" onclick="forceKickPlatformUser()">⚡ Force Kick</button>` : ''}
+            </div>` : '<p class="ts" style="margin-top:0">Select a user above, or enter an Email / IP manually below.</p>'}
+
+            <label class="f" style="margin-top:0">Duration (for Timeouts, Temp Bans, and Temp IP Bans)</label>
+            <div class="mgr-dur-pills">
+              ${presets.map(([v, u, l]) => `<button type="button" class="mgr-dur-btn ${mgrDurVal === v && mgrDurUnit === u ? 'on' : ''}" data-v="${v}" data-u="${u}" onclick="setMgrDurationPreset(${v},${u})">${l}</button>`).join('')}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 140px;gap:8px;max-width:340px">
+              <input class="t" id="mgr-dur-val" type="number" min="1" max="99999" value="${mgrDurVal}" oninput="mgrDurVal=Math.max(1,parseInt(this.value,10)||1)">
+              <select class="t" id="mgr-dur-unit" onchange="mgrDurUnit=parseInt(this.value,10)||1">
+                <option value="1" ${mgrDurUnit === 1 ? 'selected' : ''}>Minutes</option>
+                <option value="60" ${mgrDurUnit === 60 ? 'selected' : ''}>Hours</option>
+                <option value="1440" ${mgrDurUnit === 1440 ? 'selected' : ''}>Days</option>
+              </select>
+            </div>
+
+            <label class="f">Reason (shown on the user's Timeout / Ban / Warning screen)</label>
+            <input class="t" id="mgr-reason" maxlength="500" placeholder="e.g. Spamming, harassment, ban evasion…" value="${escapeHtml(mgrReason)}" oninput="mgrReason=this.value">
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">
+              <div>
+                <label class="f">Manual Email Override (optional)</label>
+                <input class="t" id="mgr-man-email" placeholder="${escapeHtml(target?.email || 'user@example.com')}" value="${escapeHtml(mgrManualEmail)}" oninput="mgrManualEmail=this.value">
+              </div>
+              <div>
+                <label class="f">Manual IP / CIDR Override (optional)</label>
+                <input class="t" id="mgr-man-ip" placeholder="${escapeHtml(target?.last_ip || '203.0.113.5 or /24')}" value="${escapeHtml(mgrManualIp)}" oninput="mgrManualIp=this.value">
+              </div>
+            </div>
+
+            <div class="mgr-act-grid">
+              <button class="mgr-act-btn warn" onclick="applyPlatformModAction('timeout')">
+                <b>⏳ Global Timeout</b>
+                <small>Locks app &amp; web for set time</small>
+              </button>
+              <button class="mgr-act-btn danger" onclick="applyPlatformModAction('temp_ban')">
+                <b>🚫 Temp Ban</b>
+                <small>Bans account + email temporarily</small>
+              </button>
+              <button class="mgr-act-btn danger" onclick="applyPlatformModAction('perm_ban')">
+                <b>⛔ Perma Ban</b>
+                <small>Bans account + email forever</small>
+              </button>
+              <button class="mgr-act-btn danger" onclick="applyPlatformModAction('ip_temp_ban')">
+                <b>🛡️ Temp IP Ban</b>
+                <small>Blocks IP on app &amp; web temporarily</small>
+              </button>
+              <button class="mgr-act-btn danger" onclick="applyPlatformModAction('ip_perm_ban')">
+                <b>🛑 Perma IP Ban</b>
+                <small>Blocks IP on app &amp; web forever</small>
+              </button>
+              <button class="mgr-act-btn" onclick="applyPlatformModAction('warn')">
+                <b>⚠️ Official Warning</b>
+                <small>Pop-up notice user must accept</small>
+              </button>
+            </div>
+          </div>
+        ` : mgrSubTab === 'bans' ? `
+          <div class="card2">
+            <b>Active Timeouts, Account/Email Bans &amp; IP Bans (${activeBans.length})</b>
+            ${activeBans.length ? activeBans.map(b => {
+              const [lbl, cls] = kindLabel(b.kind);
+              const targetTitle = b.username || b.email || b.ip_address || 'Unknown';
+              return `<div class="mgr-row">
+                <div class="mgr-row-meta">
+                  <b><span class="mgr-pill ${cls}">${lbl}</span> ${escapeHtml(targetTitle)}</b>
+                  <small>
+                    ${b.email ? `Email: ${escapeHtml(b.email)} · ` : ''}${b.ip_address ? `IP: ${escapeHtml(b.ip_address)} · ` : ''}
+                    ${b.expires_at ? `Remaining: <b>${escapeHtml(formatRemainingShort(b.expires_at))}</b> (${escapeHtml(formatDateTime(b.expires_at))})` : '<b>Permanent</b>'}
+                  </small>
+                  <small>Reason: ${escapeHtml(b.reason || 'No reason provided')} · By ${escapeHtml(b.issued_by_name || 'Moderation')}</small>
+                </div>
+                <button class="b g" style="padding:6px 12px;font-size:12px" onclick="revokePlatformModBan(${Number(b.id)})">Lift / Unban</button>
+              </div>`;
+            }).join('') : '<p class="ts" style="margin-bottom:0">No active timeouts, account bans, or IP bans right now.</p>'}
+          </div>
+        ` : `
+          <div class="card2">
+            <b>Platform Moderation Audit Log</b>
+            ${logs.length ? logs.map(l => `<div class="mgr-row">
+              <div class="mgr-row-meta">
+                <b>${escapeHtml(l.actor_name)} · <span class="mgr-pill">${escapeHtml(l.action)}</span> · ${escapeHtml(l.target_label)}</b>
+                <small>${escapeHtml(l.details || '')} · ${escapeHtml(formatDateTime(l.created_at))}</small>
+              </div>
+            </div>`).join('') : '<p class="ts" style="margin-bottom:0">No moderation history yet.</p>'}
+          </div>
+        `}
+      </div>`;
+    }
 
     let badgeUsers = [];
     let badgeUsersLoaded = false;
@@ -8555,6 +9622,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       closeMob();
       if (tab === 'look') tab = 'appearance';
       if (tab === 'badges' && !isBadgeOwner()) tab = 'account';
+      if (tab === 'manager' && !canAccessManagerTab()) tab = 'account';
       if (voiceSub) usetVoiceSub = voiceSub;
       if (tab !== 'voice') stopMicTest();
       const chk = (k, label) => `<label class="opt"><span>${label}</span><input type="checkbox" class="tg" ${S[k] ? 'checked' : ''} onchange="S.${k}=this.checked;saveS();renderChat(true)"></label>`;
@@ -8961,6 +10029,9 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
               </div>`;
           })()]
         } : {}),
+        ...(canAccessManagerTab() ? {
+          manager: ['Site Manager &amp; Moderation', managerPageHtml()]
+        } : {}),
         download: ['Download App', desktopSettingsHtml()]
       };
 
@@ -8982,6 +10053,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         ['emojis', 'Emojis &amp; Stickers'],
         ['mybadges', 'My Badges'],
         ...(isBadgeOwner() ? [['badges', 'Manage Badges']] : []),
+        ...(canAccessManagerTab() ? [['manager', 'Manager']] : []),
         ['perks', 'Perks &amp; Nitro'],
         { sep: 1 },
         { g: 'Games & Apps' },
@@ -9031,6 +10103,10 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       if (tab === 'badges') {
         if (badgeUserQ) filterBadgeUsers(badgeUserQ);
         if (!badgeUsersLoaded) loadBadgeUsers(true);
+      }
+      if (tab === 'manager') {
+        if (mgrUserQ) filterManagerUsers(mgrUserQ);
+        if (!mgrLoaded) loadManagerDashboard(true);
       }
     }
 
