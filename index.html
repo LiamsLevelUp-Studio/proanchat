@@ -3399,12 +3399,21 @@
     window.addEventListener('online', updateNetworkBanner);
     window.addEventListener('offline', updateNetworkBanner);
     setTimeout(updateNetworkBanner, 0);
-    if ('serviceWorker' in navigator && !document.getElementById('vite-plugin-pwa:register-sw')) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-    }
-
-    // ---------- Desktop App (.exe) Prompt, /download Page & Auto-Download ----------
     const isDesktopShell = () => /ProanchatDesktop|Electron/i.test(navigator.userAgent) || !!window.proanchatDesktop;
+    if ('serviceWorker' in navigator && !document.getElementById('vite-plugin-pwa:register-sw')) {
+      if (isDesktopShell()) {
+        navigator.serviceWorker.getRegistrations().then(regs => {
+          for (const r of regs) r.unregister();
+        }).catch(() => {});
+        if (window.caches) {
+          caches.keys().then(keys => {
+            for (const k of keys) caches.delete(k);
+          }).catch(() => {});
+        }
+      } else {
+        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+      }
+    }
     const isDesktopViewport = () => !isIosDevice() && !isAndroidDevice() && window.innerWidth > 768;
     const isDesktopWeb = () => isDesktopViewport() && !isDesktopShell() && !isPwaStandalone() && !pwaInstalled;
     const isDesktopNavVisible = () => isDesktopViewport() && !isIosDevice() && !isAndroidDevice();
@@ -3421,7 +3430,26 @@
 
     let desktopUpdateState = null;
 
+    function parseSemver(v) {
+      return String(v || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+    }
+
+    function compareSemver(a, b) {
+      const pa = parseSemver(a), pb = parseSemver(b);
+      for (let i = 0; i < Math.max(pa.length, pb.length, 3); i++) {
+        const diff = (pa[i] || 0) - (pb[i] || 0);
+        if (diff !== 0) return diff;
+      }
+      return 0;
+    }
+
+    function getDesktopVersion() {
+      return (navigator.userAgent.match(/ProanchatDesktop\/([0-9.]+)/i) || [])[1] || window.proanchatDesktop?.version || '1.0.0';
+    }
+
     window.__handleDesktopUpdater = function(data) {
+      if (!data || data.status === 'checking' || data.status === 'error') return;
+      if (data.version && compareSemver(data.version, getDesktopVersion()) <= 0) return;
       desktopUpdateState = data;
       renderDesktopBanner();
     };
@@ -3452,15 +3480,26 @@
         const res = await fetch('https://api.github.com/repos/LiamsLevelUp-Studio/proanchat/releases/latest', { headers: { Accept: 'application/vnd.github.v3+json' } });
         if (!res.ok) return;
         const data = await res.json();
-        const latestTag = (data.tag_name || '').replace(/^v/, '');
-        const currentVer = (navigator.userAgent.match(/ProanchatDesktop\/([0-9.]+)/i) || [])[1] || window.proanchatDesktop?.version || '1.0.0';
-        if (latestTag && latestTag !== currentVer) {
-          desktopUpdateState = { status: 'remote_new', version: latestTag, current: currentVer };
-          renderDesktopBanner();
+        const latestTag = (data.tag_name || '').replace(/^v/i, '');
+        const currentVer = getDesktopVersion();
+        const dismissedVer = (() => { try { return localStorage.getItem('proanchat_dl_dismissed_ver') || ''; } catch { return ''; } })();
+        if (latestTag && compareSemver(latestTag, currentVer) > 0 && latestTag !== dismissedVer) {
+          if (!desktopUpdateState || (desktopUpdateState.status !== 'downloading' && desktopUpdateState.status !== 'ready')) {
+            desktopUpdateState = { status: 'remote_new', version: latestTag, current: currentVer };
+            renderDesktopBanner();
+          }
         }
       } catch (_) {}
     }
     setTimeout(checkDesktopUpdate, 2500);
+
+    function dismissDesktopUpdateBanner() {
+      if (desktopUpdateState?.version) {
+        try { localStorage.setItem('proanchat_dl_dismissed_ver', desktopUpdateState.version); } catch {}
+      }
+      desktopUpdateState = null;
+      renderDesktopBanner();
+    }
 
     function dismissDesktopBanner() {
       desktopDismissed = true;
@@ -3502,15 +3541,15 @@
           </div>`;
           return;
         }
-        if (desktopUpdateState.status === 'remote_new' || desktopUpdateState.status === 'error' || desktopUpdateState.status === 'available') {
+        if ((desktopUpdateState.status === 'remote_new' || desktopUpdateState.status === 'available') && desktopUpdateState.version) {
           slot.innerHTML = `<div class="dl-banner dl-update-banner">
             <div class="dl-banner-l">
               <span class="dl-banner-ico">✨</span>
-              <span class="dl-banner-txt"><b>Update Available for Proanchat</b> (v${escapeHtml(desktopUpdateState.version || 'new')}) — Download new .exe and run to update.</span>
+              <span class="dl-banner-txt"><b>Update Available for Proanchat</b> (v${escapeHtml(desktopUpdateState.version)}) — Download new .exe and run to update.</span>
             </div>
             <div class="dl-banner-acts">
               <button type="button" class="dl-banner-btn" onclick="downloadAndGuideUpdate()">Download New .exe &amp; Run</button>
-              <button type="button" class="dl-banner-x" title="Dismiss" onclick="desktopUpdateState=null;renderDesktopBanner()">✕</button>
+              <button type="button" class="dl-banner-x" title="Dismiss" onclick="dismissDesktopUpdateBanner()">✕</button>
             </div>
           </div>`;
           return;
