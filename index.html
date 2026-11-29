@@ -2292,8 +2292,25 @@
       return `<span class="bdg custom" style="${style}" title="${escapeHtml(cb.title)}">${ico}${ico && txt ? ' ' : ''}${txt}</span>`;
     };
     const HIDDEN_BADGE_PFX = 'hb:';
-    const ownedBadges = p => (p?.badges || []).filter(k => typeof k === 'string' && !k.startsWith(HIDDEN_BADGE_PFX) && (BADGES[k] || parseCustomBadge(k)));
-    const hiddenBadgeSet = p => new Set((p?.badges || []).filter(k => typeof k === 'string' && k.startsWith(HIDDEN_BADGE_PFX)).map(k => k.slice(HIDDEN_BADGE_PFX.length)));
+    const rawOwnedBadges = p => (p?.badges || []).filter(k => typeof k === 'string' && !k.startsWith(HIDDEN_BADGE_PFX) && (BADGES[k] || parseCustomBadge(k)));
+    const badgePresFor = uid => !uid ? null : (uid === me?.id ? { hiddenBadges: S.hiddenBadges, badgeOrder: S.badgeOrder } : (online.get(uid) || onlineAll.get(uid)));
+    const ownedBadges = p => {
+      const list = rawOwnedBadges(p);
+      const pres = badgePresFor(p?.id);
+      const ord = Array.isArray(pres?.badgeOrder) ? pres.badgeOrder : null;
+      if (!ord || !ord.length || !list.length) return list;
+      const idx = new Map(ord.map((k, i) => [k, i]));
+      return [...list].sort((a, b) => (idx.has(a) ? idx.get(a) : 1e9) - (idx.has(b) ? idx.get(b) : 1e9));
+    };
+    const hiddenBadgeSet = p => {
+      const dbHidden = (p?.badges || []).filter(k => typeof k === 'string' && k.startsWith(HIDDEN_BADGE_PFX)).map(k => k.slice(HIDDEN_BADGE_PFX.length));
+      const pres = badgePresFor(p?.id);
+      if (pres && Array.isArray(pres.hiddenBadges)) {
+        if (p?.id === me?.id) return new Set(pres.hiddenBadges);
+        if (pres.hiddenBadges.length || !dbHidden.length) return new Set(pres.hiddenBadges);
+      }
+      return new Set(dbHidden);
+    };
     const visibleBadges = (p, includeServerOwner = true) => {
       const hidden = hiddenBadgeSet(p);
       if (hidden.has('*')) return [];
@@ -2392,10 +2409,18 @@
       clips: { enabled: true, length: 60, mic: true },
       overlay: { enabled: false, corner: 'top-left', notif: true },
       connections: [],
-      serverOrder: []
+      serverOrder: [],
+      hiddenBadges: [],
+      badgeOrder: []
     };
     let S = { ...DEFAULTS };
     try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('procord-settings') || '{}') }; } catch (e) {}
+    const presenceTrackPayload = () => ({
+      status: S.status,
+      activeTag: S.activeServerTag || '',
+      hiddenBadges: Array.isArray(S.hiddenBadges) ? S.hiddenBadges : [],
+      badgeOrder: Array.isArray(S.badgeOrder) ? S.badgeOrder : []
+    });
 
     function copyText(text) {
       if (!text && text !== 0) return false;
@@ -2531,8 +2556,8 @@
     function updateActiveTag(val) {
       S.activeServerTag = val || '';
       saveS();
-      if (pr) pr.track({ status: S.status, activeTag: S.activeServerTag });
-      if (gp) gp.track({ status: S.status, activeTag: S.activeServerTag });
+      if (pr) pr.track(presenceTrackPayload());
+      if (gp) gp.track(presenceTrackPayload());
       renderChat(true);
       renderMembers();
       toast('Active Server Tag updated');
@@ -3264,6 +3289,13 @@
         await supabaseClient.from('profiles').update({ username: pendingName }).eq('id', me.id);
       }
       pendingName = null;
+      if ((me.badges || []).some(k => typeof k === 'string' && k.startsWith(HIDDEN_BADGE_PFX))) {
+        S.hiddenBadges = (me.badges || []).filter(k => typeof k === 'string' && k.startsWith(HIDDEN_BADGE_PFX)).map(k => k.slice(HIDDEN_BADGE_PFX.length));
+        S.badgeOrder = rawOwnedBadges(me);
+        saveS();
+      } else if (!Array.isArray(S.badgeOrder) || !S.badgeOrder.length) {
+        S.badgeOrder = rawOwnedBadges(me);
+      }
       applyS();
       $('#root').innerHTML = `
        <div id="app">
@@ -4001,7 +4033,8 @@
       pr.on('presence', { event: 'sync' }, () => {
         online = new Map(Object.entries(pr.presenceState()).map(([k, v]) => [k, v[0] || {}]));
         renderMembers();
-      }).subscribe(s => { if (s === 'SUBSCRIBED') pr.track({ status: S.status, activeTag: S.activeServerTag || '' }); });
+        renderChat(true);
+      }).subscribe(s => { if (s === 'SUBSCRIBED') pr.track(presenceTrackPayload()); });
       renderAll();
       const orderedCh = getOrderedAllChannels();
       if (orderedCh.length) selectChannel(orderedCh[0].id);
@@ -4407,7 +4440,7 @@
       gp.on('presence', { event: 'sync' }, () => {
         onlineAll = new Map(Object.entries(gp.presenceState()).map(([k, v]) => [k, v[0] || {}]));
         if (!cur) { renderSide(); if (!dmWith) renderChat(true); }
-      }).subscribe(s => { if (s === 'SUBSCRIBED') gp.track({ status: S.status, activeTag: S.activeServerTag || '' }); });
+      }).subscribe(s => { if (s === 'SUBSCRIBED') gp.track(presenceTrackPayload()); });
       watchers = [gp,
         supabaseClient.channel('dm-in-' + me.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages', filter: 'recipient=eq.' + me.id }, async p => {
           let senderProf = myFriends().find(x => x.id === p.new.sender);
@@ -8052,7 +8085,53 @@ BEGIN
   RETURN clean_badges;
 END;
 $$;
-GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;`;
+GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.set_my_badge_loadout(badge_order text[], hidden_badges text[])
+RETURNS text[]
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  uid uuid := auth.uid();
+  is_jsonb boolean := false;
+  raw_badges text[] := ARRAY[]::text[];
+  owned text[] := ARRAY[]::text[];
+  ordered_owned text[] := ARRAY[]::text[];
+  hidden_rows text[] := ARRAY[]::text[];
+  final_badges text[] := ARRAY[]::text[];
+  item text;
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'profiles' AND column_name = 'badges' AND data_type = 'jsonb') INTO is_jsonb;
+  IF is_jsonb THEN
+    SELECT COALESCE(ARRAY(SELECT jsonb_array_elements_text(COALESCE(p.badges, '[]'::jsonb))), ARRAY[]::text[]) INTO raw_badges FROM public.profiles p WHERE p.id = uid;
+  ELSE
+    SELECT COALESCE(p.badges, ARRAY[]::text[]) INTO raw_badges FROM public.profiles p WHERE p.id = uid;
+  END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'User profile not found.'; END IF;
+  FOREACH item IN ARRAY COALESCE(raw_badges, ARRAY[]::text[]) LOOP
+    IF item IS NOT NULL AND item <> '' AND left(item, 3) <> 'hb:' AND NOT (item = ANY(owned)) THEN owned := array_append(owned, item); END IF;
+  END LOOP;
+  FOREACH item IN ARRAY COALESCE(badge_order, ARRAY[]::text[]) LOOP
+    IF (item = ANY(owned)) AND NOT (item = ANY(ordered_owned)) THEN ordered_owned := array_append(ordered_owned, item); END IF;
+  END LOOP;
+  FOREACH item IN ARRAY owned LOOP
+    IF NOT (item = ANY(ordered_owned)) THEN ordered_owned := array_append(ordered_owned, item); END IF;
+  END LOOP;
+  FOREACH item IN ARRAY COALESCE(hidden_badges, ARRAY[]::text[]) LOOP
+    IF item IS NOT NULL AND item <> '' AND (item = 'owner' OR item = '*' OR (item = ANY(owned))) THEN
+      IF NOT (('hb:' || item) = ANY(hidden_rows)) THEN hidden_rows := array_append(hidden_rows, 'hb:' || item); END IF;
+    END IF;
+  END LOOP;
+  final_badges := ordered_owned || hidden_rows;
+  IF is_jsonb THEN UPDATE public.profiles SET badges = to_jsonb(final_badges) WHERE id = uid;
+  ELSE UPDATE public.profiles SET badges = final_badges WHERE id = uid; END IF;
+  RETURN final_badges;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authenticated;`;
 
     function copyBadgesAdminSql() {
       navigator.clipboard.writeText(BADGE_ADMIN_SQL).then(
@@ -8177,7 +8256,7 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
 
     async function saveMyBadgeLoadout(nextOwned, nextHiddenSet) {
       if (!me) return false;
-      const actualOwned = ownedBadges(me);
+      const actualOwned = rawOwnedBadges(me);
       const actualSet = new Set(actualOwned);
       const cleanOwned = [];
       const seen = new Set();
@@ -8190,14 +8269,27 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
         if (!seen.has(k)) { seen.add(k); cleanOwned.push(k); }
       }
       const allowedHidden = new Set([...cleanOwned, ...(servers.some(s => s.owner_id === me.id) ? ['owner'] : [])]);
-      const hiddenMarkers = [...nextHiddenSet]
-        .filter(k => allowedHidden.has(k))
-        .map(k => HIDDEN_BADGE_PFX + k);
+      const cleanHidden = [...nextHiddenSet].filter(k => allowedHidden.has(k));
+      const hiddenMarkers = cleanHidden.map(k => HIDDEN_BADGE_PFX + k);
       const finalBadges = [...cleanOwned, ...hiddenMarkers];
-      const { error } = await supabaseClient.from('profiles').update({ badges: finalBadges }).eq('id', me.id);
-      if (error) { toast(error.message); return false; }
+
+      S.hiddenBadges = cleanHidden;
+      S.badgeOrder = cleanOwned;
+      saveS();
+      if (pr) pr.track(presenceTrackPayload());
+      if (gp) gp.track(presenceTrackPayload());
       syncBadgeStateLocally(me.id, finalBadges);
       refreshMyBadgesViews();
+
+      try {
+        const { error: myRpcErr } = await supabaseClient.rpc('set_my_badge_loadout', {
+          badge_order: cleanOwned,
+          hidden_badges: cleanHidden
+        });
+        if (myRpcErr && isBadgeOwner()) {
+          await supabaseClient.rpc('set_user_badges', { target_user_id: me.id, new_badges: finalBadges });
+        }
+      } catch (e) {}
       return true;
     }
 
@@ -8290,6 +8382,13 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
       }
 
       if (!ok) return false;
+      if (targetId === me.id) {
+        S.badgeOrder = cleanOwned;
+        S.hiddenBadges = [...existingHidden].filter(k => k === '*' || k === 'owner' || seen.has(k));
+        saveS();
+        if (pr) pr.track(presenceTrackPayload());
+        if (gp) gp.track(presenceTrackPayload());
+      }
       syncBadgeStateLocally(targetId, clean);
       return true;
     }
@@ -8967,8 +9066,8 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
         deco: $('#sdeco')?.value || 'none',
         effect: $('#sfx')?.value || 'none'
       });
-      if (pr) pr.track({ status: S.status });
-      if (gp) gp.track({ status: S.status });
+      if (pr) pr.track(presenceTrackPayload());
+      if (gp) gp.track(presenceTrackPayload());
       const { error } = await supabaseClient.from('profiles').update(u).eq('id', me.id);
       if (error) return $('#serr').textContent = error.message + ' (Run update2.sql in Supabase first.)';
       Object.assign(me, u);
