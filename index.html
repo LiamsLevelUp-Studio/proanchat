@@ -17,19 +17,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png">
-  <link rel="icon" type="image/png" sizes="96x96" href="/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script type="application/ld+json">
- {
-   "@context": "https://schema.org",
-   "@type": "WebSite",
-   "name": "Proanchat",
-   "url": "https://proanchat.com"
- }
- </script>
-
 
   <!-- Supabase client library -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1733,6 +1723,33 @@
     .ch.unread { color: #fff; font-weight: 700; }
     .ch-ubadge { margin-left: auto; flex: none; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-variant-numeric: tabular-nums; }
     .chw:hover .ch-ubadge { opacity: 0; }
+
+    /* ---- Drag-and-drop reordering for Servers, Channels & Categories ---- */
+    .sv-wrap[draggable="true"], .sv-wrap[draggable="true"] .sv { cursor: grab; user-select: none; -webkit-user-select: none; }
+    .sv-wrap.dragging { opacity: .4; transform: scale(.92); }
+    .sv-wrap.drop-before::before, .sv-wrap.drop-after::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--green, #23a559);
+      box-shadow: 0 0 8px #23a559aa;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .sv-wrap.drop-before::before { top: -6px; }
+    .sv-wrap.drop-after::after { bottom: -6px; }
+    .lbl[draggable="true"] { cursor: grab; border-radius: 6px; transition: background .12s, box-shadow .12s; user-select: none; -webkit-user-select: none; }
+    .lbl[draggable="true"]:hover { background: #ffffff08; color: var(--text); }
+    .chw[draggable="true"] { cursor: grab; border-radius: 4px; transition: opacity .12s, box-shadow .12s; user-select: none; -webkit-user-select: none; }
+    .lbl.dragging, .chw.dragging { opacity: .4; }
+    .lbl.drop-before, .chw.drop-before { box-shadow: inset 0 2px 0 var(--green, #23a559); }
+    .lbl.drop-after, .chw.drop-after { box-shadow: inset 0 -2px 0 var(--green, #23a559); }
+    .lbl.drop-inside { background: #23a55926; box-shadow: inset 0 0 0 1px #23a55988; color: #fff; }
+    .drag-grip { opacity: 0; margin-left: auto; font-size: 11px; letter-spacing: -1px; color: var(--mute); pointer-events: none; transition: opacity .12s; }
+    .lbl[draggable="true"]:hover .drag-grip { opacity: .75; }
     @keyframes ringpulse { 0% { box-shadow: 0 0 0 0 #23a55988; } 70% { box-shadow: 0 0 0 14px #23a55900; } 100% { box-shadow: 0 0 0 0 #23a55900; } }
     #ring-pop { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 150; background: #14151a; border: 1px solid #ffffff28; border-radius: 18px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 18px 50px #000d; animation: pop .18s; min-width: 310px; max-width: calc(100vw - 24px); }
     #ring-pop .ring-av { border-radius: 50%; animation: ringpulse 1.4s infinite; flex: none; }
@@ -2333,7 +2350,8 @@
       activity: { showCurrent: true, shareFriends: true },
       clips: { enabled: true, length: 60, mic: true },
       overlay: { enabled: false, corner: 'top-left', notif: true },
-      connections: []
+      connections: [],
+      serverOrder: []
     };
     let S = { ...DEFAULTS };
     try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('procord-settings') || '{}') }; } catch (e) {}
@@ -2412,7 +2430,10 @@
       webhooks: [],
       apps: { automod: true, greeter: true, slowmod: false, invtrack: true },
       bans: [],
-      audit: []
+      audit: [],
+      catOrder: [],
+      chanOrder: [],
+      order_ts: 0
     });
     const hasIconImg = u => Boolean(u && (/^(?:https?:\/\/|data:image\/|\/|blob:)/i.test(String(u).trim()) || String(u).trim().length > 10));
 
@@ -2422,6 +2443,11 @@
       const local = (s && S.srvMeta?.[s.id]) || {};
       const remote = (s && s.settings && typeof s.settings === 'object') ? s.settings : (s && s.metadata ? (typeof s.metadata === 'object' ? s.metadata : (() => { try { return JSON.parse(s.metadata); } catch(e){ return {}; } })()) : {});
       const m = { ...base, ...remote, ...local };
+      if ((remote.order_ts || 0) >= (local.order_ts || 0)) {
+        if (Array.isArray(remote.catOrder)) m.catOrder = remote.catOrder;
+        if (Array.isArray(remote.chanOrder)) m.chanOrder = remote.chanOrder;
+        if (remote.order_ts) m.order_ts = remote.order_ts;
+      }
       const isProanchat = s && ((s.invite_code || '').toLowerCase() === 'proanchat' || (s.name || '').toLowerCase().includes('proanchat'));
       if ((!m.icon_url || m.icon_url.includes('procord-logo_1__c85137bf.svg') || m.icon_url.includes('/assets/aistudio/procord-logo_910755f1.jpg') || (isProanchat && !m.procord_logo_v2)) && (isProanchat || (s && (s.name || '').toLowerCase().includes('proanfun')))) {
         m.icon_url = '/pwa-512x512.png';
@@ -3887,8 +3913,9 @@
         const { data: allCh } = await supabaseClient.from('channels').select('id,server_id').in('server_id', servers.map(s => s.id));
         (allCh || []).forEach(c => { chanSrvMap[c.id] = c.server_id; });
       }
-      if (!keep && servers.length)
-        return selectServer(servers[0].id);
+      const ordered = getOrderedServers();
+      if (!keep && ordered.length)
+        return selectServer(ordered[0].id);
       if (!servers.length) {
         cur = null;
         channels = [];
@@ -3933,7 +3960,8 @@
         renderMembers();
       }).subscribe(s => { if (s === 'SUBSCRIBED') pr.track({ status: S.status, activeTag: S.activeServerTag || '' }); });
       renderAll();
-      if (channels.length) selectChannel(channels[0].id);
+      const orderedCh = getOrderedAllChannels();
+      if (orderedCh.length) selectChannel(orderedCh[0].id);
       else { curCh = null; msgs = []; renderChat(); }
     }
 
@@ -4032,18 +4060,101 @@
       renderMe();
     }
 
+    let dragSrvId = null;
+
+    function getOrderedServers() {
+      const ord = Array.isArray(S.serverOrder) ? S.serverOrder : [];
+      if (!ord.length) return [...servers];
+      const idx = new Map(ord.map((id, i) => [id, i]));
+      return [...servers].sort((a, b) => {
+        const ia = idx.has(a.id) ? idx.get(a.id) : 1e9;
+        const ib = idx.has(b.id) ? idx.get(b.id) : 1e9;
+        return ia - ib;
+      });
+    }
+
+    function moveServerOrder(srcId, targetId, pos = 'before') {
+      if (!srcId || !targetId || srcId === targetId) return;
+      const ids = getOrderedServers().map(s => s.id).filter(id => id !== srcId);
+      const ti = ids.indexOf(targetId);
+      if (ti === -1) return;
+      ids.splice(pos === 'after' ? ti + 1 : ti, 0, srcId);
+      S.serverOrder = ids;
+      saveS();
+      renderRail();
+    }
+
+    function stepServerOrder(sid, delta) {
+      const ids = getOrderedServers().map(s => s.id);
+      const i = ids.indexOf(sid);
+      const j = i + delta;
+      if (i === -1 || j < 0 || j >= ids.length) return;
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+      S.serverOrder = ids;
+      saveS();
+      renderRail();
+    }
+
+    function clearRailDropMarks() {
+      document.querySelectorAll('#rail .sv-wrap').forEach(el => el.classList.remove('drop-before', 'drop-after', 'dragging'));
+    }
+
+    function bindRailDnD() {
+      const rail = $('#rail');
+      if (!rail) return;
+      rail.querySelectorAll('.sv-wrap[data-sid]').forEach(wrap => {
+        const sid = wrap.dataset.sid;
+        wrap.ondragstart = e => {
+          dragSrvId = sid;
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', sid);
+          }
+          requestAnimationFrame(() => wrap.classList.add('dragging'));
+        };
+        wrap.ondragend = () => {
+          dragSrvId = null;
+          clearRailDropMarks();
+        };
+        wrap.ondragover = e => {
+          if (!dragSrvId || dragSrvId === sid) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          const r = wrap.getBoundingClientRect();
+          const after = e.clientY > r.top + r.height / 2;
+          rail.querySelectorAll('.sv-wrap').forEach(el => { if (el !== wrap) el.classList.remove('drop-before', 'drop-after'); });
+          wrap.classList.toggle('drop-before', !after);
+          wrap.classList.toggle('drop-after', after);
+        };
+        wrap.ondragleave = e => {
+          if (!wrap.contains(e.relatedTarget)) wrap.classList.remove('drop-before', 'drop-after');
+        };
+        wrap.ondrop = e => {
+          if (!dragSrvId || dragSrvId === sid) return;
+          e.preventDefault();
+          const r = wrap.getBoundingClientRect();
+          const pos = e.clientY > r.top + r.height / 2 ? 'after' : 'before';
+          const src = dragSrvId;
+          dragSrvId = null;
+          clearRailDropMarks();
+          moveServerOrder(src, sid, pos);
+        };
+      });
+    }
+
     function renderRail() {
       const dmTotal = Object.values(unreadDMs).reduce((a, b) => a + (b || 0), 0) + (unreadAlerts || 0);
       const srvUnread = sid => Object.entries(unreadChans).reduce((sum, [cid, cnt]) => sum + (chanSrvMap[cid] === sid ? (cnt || 0) : 0), 0);
       const badge = n => n > 0 ? `<span class="ubadge">${n > 99 ? '99+' : n}</span>` : '';
       const dlRail = isDesktopWeb() ? `<button class="sv dl" title="Download the desktop app" aria-label="Download the desktop app" onclick="openDownloadPage()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 19.5h14"/></svg></button>` : '';
-      $('#rail').innerHTML = `<div class="sv-wrap"><div class="brand" title="Home" style="cursor:pointer" onclick="goHome()"><svg width="36" height="36"><use href="#logo"/></svg></div>${badge(dmTotal)}</div><div class="sep"></div>` + servers.map(s => {
+      $('#rail').innerHTML = `<div class="sv-wrap"><div class="brand" title="Home" style="cursor:pointer" onclick="goHome()"><svg width="36" height="36"><use href="#logo"/></svg></div>${badge(dmTotal)}</div><div class="sep"></div>` + getOrderedServers().map(s => {
         const m = srvMeta(s);
         const inner = hasIconImg(m.icon_url)
-          ? `<img src="${escapeHtml(m.icon_url)}" alt="">`
+          ? `<img src="${escapeHtml(m.icon_url)}" alt="" draggable="false">`
           : escapeHtml(s.name.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase());
-        return `<div class="sv-wrap"><button class="sv ${cur?.id === s.id ? 'on' : ''}" title="${escapeHtml(s.name)}" onclick="selectServer('${s.id}')" oncontextmenu="svCtx(event,'${s.id}')">${inner}</button>${badge(srvUnread(s.id))}</div>`;
+        return `<div class="sv-wrap" draggable="true" data-sid="${s.id}"><div role="button" tabindex="0" class="sv ${cur?.id === s.id ? 'on' : ''}" title="${escapeHtml(s.name)} (drag to reorder)" onclick="selectServer('${s.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" oncontextmenu="svCtx(event,'${s.id}')">${inner}</div>${badge(srvUnread(s.id))}</div>`;
       }).join('') + `<div class="sep"></div><button class="sv add" title="Add a server" onclick="serverModal()">+</button>${dlRail}`;
+      bindRailDnD();
     }
 
     // ---------- Right-click menus ----------
@@ -4069,11 +4180,18 @@
     function svCtx(e, sid) {
       e.stopPropagation();
       const s = servers.find(x => x.id === sid);
+      const ordered = getOrderedServers();
+      const pos = ordered.findIndex(x => x.id === sid);
       const it = (ic, t, code, dg) => [`<span class="ci">${ic}</span>${t}`, code, dg];
       const items = [
         it('🔗', 'Invite to Server', `selectServer('${sid}').then(()=>serverMenu())`),
         it('⚙️', 'Server Settings', `selectServer('${sid}').then(()=>serverSettings())`)
       ];
+      if (ordered.length > 1 && pos !== -1) {
+        items.push('-');
+        if (pos > 0) items.push(it('⬆️', 'Move Server Up', `stepServerOrder('${sid}',-1)`));
+        if (pos < ordered.length - 1) items.push(it('⬇️', 'Move Server Down', `stepServerOrder('${sid}',1)`));
+      }
       const idItem = devIdItem('Server', sid);
       if (idItem) items.push('-', idItem);
       if (s && s.owner_id !== me.id) items.push('-', it('🚪', 'Leave Server', `selectServer('${sid}').then(()=>leave())`, true));
@@ -4121,7 +4239,18 @@
     }
 
     function chanCtx(e, id) {
-      const items = can('manage_channels') ? [['Edit Channel', `channelSettings('${id}')`], '-', ['Delete Channel', `delChannel('${id}')`, true]] : [];
+      const items = [];
+      if (can('manage_channels')) {
+        items.push(['Edit Channel', `channelSettings('${id}')`]);
+        const orderedAll = getOrderedAllChannels();
+        const idx = orderedAll.findIndex(c => c.id === id);
+        if (orderedAll.length > 1 && idx !== -1) {
+          items.push('-');
+          if (idx > 0) items.push(['⬆️ Move Channel Up', `stepChannelOrder('${id}',-1)`]);
+          if (idx < orderedAll.length - 1) items.push(['⬇️ Move Channel Down', `stepChannelOrder('${id}',1)`]);
+        }
+        items.push('-', ['Delete Channel', `delChannel('${id}')`, true]);
+      }
       const cid = devIdItem('Channel', id);
       if (cid) { if (items.length) items.push('-'); items.push(cid); }
       if (!items.length) return sideCtx(e);
@@ -4130,7 +4259,16 @@
 
     function catCtx(e, i) {
       const catRow = cats.find(c => c.name === catList[i]);
-      const items = can('manage_channels') ? [['Create Channel', `channelModal(catList[${i}])`], ['Create Category', 'categoryModal()'], '-', ['Delete Category', `delCategory(${i})`, true]] : [];
+      const items = [];
+      if (can('manage_channels')) {
+        items.push(['Create Channel', `channelModal(catList[${i}])`], ['Create Category', 'categoryModal()']);
+        if (catList.length > 1) {
+          items.push('-');
+          if (i > 0) items.push(['⬆️ Move Category Up', `stepCategoryOrder(${i},-1)`]);
+          if (i < catList.length - 1) items.push(['⬇️ Move Category Down', `stepCategoryOrder(${i},1)`]);
+        }
+        items.push('-', ['Delete Category', `delCategory(${i})`, true]);
+      }
       const cid = devIdItem('Category', catRow?.id || catList[i]);
       if (cid) { if (items.length) items.push('-'); items.push(cid); }
       if (!items.length) return sideCtx(e);
@@ -4145,7 +4283,12 @@
       await supabaseClient.from('channels').update({ category: 'Text channels' }).eq('server_id', cur.id).eq('category', name);
       cats = cats.filter(c => c.name !== name);
       channels.forEach(c => { if (c.category === name) c.category = 'Text channels'; });
-      renderSide();
+      const curOrd = srvMeta(cur).catOrder || [];
+      if (curOrd.includes(name)) {
+        await saveSrvMeta({ catOrder: curOrd.filter(x => x !== name), order_ts: Date.now() });
+      } else {
+        renderSide();
+      }
     }
     // ---------- Voice and calls ----------
     // Audio goes directly between people (WebRTC). Supabase Realtime only carries the handshake.
@@ -6045,6 +6188,201 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       renderSide();
     }
 
+    let dragSide = null;
+
+    function getOrderedCatList(srv = cur) {
+      const raw = [...new Set([...cats.map(c => c.name), ...channels.map(c => c.category || 'Text channels')])];
+      const ord = srvMeta(srv).catOrder;
+      if (!Array.isArray(ord) || !ord.length) return raw;
+      const idx = new Map(ord.map((name, i) => [name, i]));
+      return raw.sort((a, b) => {
+        const ia = idx.has(a) ? idx.get(a) : 1e9;
+        const ib = idx.has(b) ? idx.get(b) : 1e9;
+        return ia - ib;
+      });
+    }
+
+    function getOrderedChannelsInCat(catName, srv = cur) {
+      const list = channels.filter(c => (c.category || 'Text channels') === catName);
+      const ord = srvMeta(srv).chanOrder;
+      if (!Array.isArray(ord) || !ord.length) return list;
+      const idx = new Map(ord.map((id, i) => [id, i]));
+      return list.sort((a, b) => {
+        const ia = idx.has(a.id) ? idx.get(a.id) : 1e9;
+        const ib = idx.has(b.id) ? idx.get(b.id) : 1e9;
+        return ia - ib;
+      });
+    }
+
+    function getOrderedAllChannels(srv = cur) {
+      return getOrderedCatList(srv).flatMap(cat => getOrderedChannelsInCat(cat, srv));
+    }
+
+    async function moveCategoryOrder(srcCat, targetCat, pos = 'before') {
+      if (!cur || !can('manage_channels') || !srcCat || !targetCat || srcCat === targetCat) return;
+      const order = getOrderedCatList().filter(c => c !== srcCat);
+      const ti = order.indexOf(targetCat);
+      if (ti === -1) return;
+      order.splice(pos === 'after' ? ti + 1 : ti, 0, srcCat);
+      await saveSrvMeta({ catOrder: order, order_ts: Date.now() });
+      logAudit('Categories Reordered', srcCat);
+    }
+
+    async function stepCategoryOrder(catIdx, delta) {
+      if (!cur || !can('manage_channels')) return;
+      const order = getOrderedCatList();
+      const j = catIdx + delta;
+      if (catIdx < 0 || catIdx >= order.length || j < 0 || j >= order.length) return;
+      const moved = order[catIdx];
+      [order[catIdx], order[j]] = [order[j], order[catIdx]];
+      await saveSrvMeta({ catOrder: order, order_ts: Date.now() });
+      logAudit('Categories Reordered', moved);
+    }
+
+    async function moveChannelOrder(srcCid, targetCid, pos = 'before', targetCatOverride = null) {
+      if (!cur || !can('manage_channels') || !srcCid) return;
+      const srcChan = channels.find(c => c.id === srcCid);
+      if (!srcChan) return;
+      const targetChan = targetCid ? channels.find(c => c.id === targetCid) : null;
+      const targetCat = targetCatOverride !== null ? targetCatOverride : (targetChan ? (targetChan.category || 'Text channels') : (srcChan.category || 'Text channels'));
+      if (targetCid && srcCid === targetCid) return;
+
+      const oldCat = srcChan.category || 'Text channels';
+      const catNames = getOrderedCatList();
+      const byCat = new Map(catNames.map(cat => [cat, getOrderedChannelsInCat(cat).map(c => c.id).filter(id => id !== srcCid)]));
+      if (!byCat.has(targetCat)) byCat.set(targetCat, []);
+      const destList = byCat.get(targetCat);
+
+      if (targetChan && targetCid) {
+        const ti = destList.indexOf(targetCid);
+        if (ti === -1) destList.push(srcCid);
+        else destList.splice(pos === 'after' ? ti + 1 : ti, 0, srcCid);
+      } else {
+        destList.unshift(srcCid);
+      }
+
+      if (oldCat !== targetCat) {
+        srcChan.category = targetCat;
+        const { error } = await supabaseClient.from('channels').update({ category: targetCat }).eq('id', srcCid);
+        if (error) {
+          srcChan.category = oldCat;
+          return toast(error.message);
+        }
+      }
+
+      const chanOrder = [...byCat.values()].flat();
+      await saveSrvMeta({ chanOrder, order_ts: Date.now() });
+      logAudit('Channels Reordered', '#' + srcChan.name);
+    }
+
+    async function stepChannelOrder(cid, delta) {
+      if (!cur || !can('manage_channels')) return;
+      const all = getOrderedAllChannels();
+      const i = all.findIndex(c => c.id === cid);
+      const j = i + delta;
+      if (i === -1 || j < 0 || j >= all.length) return;
+      const target = all[j];
+      const sameCat = (all[i].category || 'Text channels') === (target.category || 'Text channels');
+      await moveChannelOrder(cid, target.id, delta > 0 ? 'after' : 'before', sameCat ? null : (target.category || 'Text channels'));
+    }
+
+    function clearSideDropMarks() {
+      document.querySelectorAll('#chl .lbl, #chl .chw').forEach(el => el.classList.remove('drop-before', 'drop-after', 'drop-inside', 'dragging'));
+    }
+
+    function bindSideDnD() {
+      const chl = $('#chl');
+      if (!chl || !cur || !can('manage_channels')) return;
+
+      chl.querySelectorAll('.lbl[data-cat]').forEach(lbl => {
+        const cat = lbl.dataset.cat;
+        lbl.ondragstart = e => {
+          dragSide = { kind: 'cat', id: cat };
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', 'cat:' + cat);
+          }
+          requestAnimationFrame(() => lbl.classList.add('dragging'));
+        };
+        lbl.ondragend = () => {
+          dragSide = null;
+          clearSideDropMarks();
+        };
+        lbl.ondragover = e => {
+          if (!dragSide) return;
+          if (dragSide.kind === 'cat' && dragSide.id === cat) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          chl.querySelectorAll('.lbl, .chw').forEach(el => { if (el !== lbl) el.classList.remove('drop-before', 'drop-after', 'drop-inside'); });
+          if (dragSide.kind === 'chan') {
+            lbl.classList.add('drop-inside');
+          } else {
+            const r = lbl.getBoundingClientRect();
+            const after = e.clientY > r.top + r.height / 2;
+            lbl.classList.toggle('drop-before', !after);
+            lbl.classList.toggle('drop-after', after);
+          }
+        };
+        lbl.ondragleave = e => {
+          if (!lbl.contains(e.relatedTarget)) lbl.classList.remove('drop-before', 'drop-after', 'drop-inside');
+        };
+        lbl.ondrop = e => {
+          if (!dragSide) return;
+          e.preventDefault();
+          const d = dragSide;
+          dragSide = null;
+          clearSideDropMarks();
+          if (d.kind === 'chan') {
+            moveChannelOrder(d.id, null, 'before', cat);
+          } else if (d.kind === 'cat' && d.id !== cat) {
+            const r = lbl.getBoundingClientRect();
+            const pos = e.clientY > r.top + r.height / 2 ? 'after' : 'before';
+            moveCategoryOrder(d.id, cat, pos);
+          }
+        };
+      });
+
+      chl.querySelectorAll('.chw[data-cid]').forEach(chw => {
+        const cid = chw.dataset.cid;
+        chw.ondragstart = e => {
+          e.stopPropagation();
+          dragSide = { kind: 'chan', id: cid };
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', 'chan:' + cid);
+          }
+          requestAnimationFrame(() => chw.classList.add('dragging'));
+        };
+        chw.ondragend = () => {
+          dragSide = null;
+          clearSideDropMarks();
+        };
+        chw.ondragover = e => {
+          if (!dragSide || dragSide.kind !== 'chan' || dragSide.id === cid) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          const r = chw.getBoundingClientRect();
+          const after = e.clientY > r.top + r.height / 2;
+          chl.querySelectorAll('.lbl, .chw').forEach(el => { if (el !== chw) el.classList.remove('drop-before', 'drop-after', 'drop-inside'); });
+          chw.classList.toggle('drop-before', !after);
+          chw.classList.toggle('drop-after', after);
+        };
+        chw.ondragleave = e => {
+          if (!chw.contains(e.relatedTarget)) chw.classList.remove('drop-before', 'drop-after');
+        };
+        chw.ondrop = e => {
+          if (!dragSide || dragSide.kind !== 'chan' || dragSide.id === cid) return;
+          e.preventDefault();
+          const r = chw.getBoundingClientRect();
+          const pos = e.clientY > r.top + r.height / 2 ? 'after' : 'before';
+          const src = dragSide.id;
+          dragSide = null;
+          clearSideDropMarks();
+          moveChannelOrder(src, cid, pos);
+        };
+      });
+    }
+
     function renderSide() {
       const chBadge = n => n > 0 ? `<span class="ch-ubadge">${n > 99 ? '99+' : n}</span>` : '';
       if (!cur) {
@@ -6060,17 +6398,19 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       }
       $('#sh').innerHTML = `<span>${escapeHtml(cur.name)}</span><span class="chev">⌄</span>`;
       $('#sh').onclick = serverDrop;
-      catList = [...new Set([...cats.map(c => c.name), ...channels.map(c => c.category || 'Text channels')])];
+      const canEdit = can('manage_channels');
+      catList = getOrderedCatList();
       $('#chl').oncontextmenu = e => { if (!e.target.closest('.chw, .lbl')) sideCtx(e); };
       $('#chl').innerHTML = catList.map((cat, i) => {
         const row = cats.find(c => c.name === cat);
-        const list = channels.filter(c => (c.category || 'Text channels') === cat);
-        return `<div class="lbl" oncontextmenu="catCtx(event,${i})"><span style="cursor:pointer" onclick="toggleCat(${i})">${collapsed[cat] ? '▸' : '▾'} ${escapeHtml(cat)}${row?.private ? ' 🔒' : ''}</span></div>`
+        const list = getOrderedChannelsInCat(cat);
+        return `<div class="lbl" ${canEdit ? 'draggable="true" title="Drag to reorder category (or drop a channel here)"' : ''} data-cat="${escapeHtml(cat)}" oncontextmenu="catCtx(event,${i})"><span style="cursor:pointer" onclick="toggleCat(${i})">${collapsed[cat] ? '▸' : '▾'} ${escapeHtml(cat)}${row?.private ? ' 🔒' : ''}</span>${canEdit ? '<span class="drag-grip">⋮⋮</span>' : ''}</div>`
           + (collapsed[cat] ? '' : list.map(c => {
             const u = unreadChans[c.id] || 0;
-            return `<div class="chw" oncontextmenu="chanCtx(event,'${c.id}')"><button class="ch ${curCh?.id === c.id ? 'on' : ''} ${u ? 'unread' : ''}" onclick="selectChannel('${c.id}')">${c.private ? '🔒' : ICON[c.kind] || '#'} <span class="ch-txt">${escapeHtml(c.name)}</span>${chBadge(u)}</button>${vusersHtml(c)}</div>`;
+            return `<div class="chw" ${canEdit ? 'draggable="true" title="Drag to reorder channel"' : ''} data-cid="${c.id}" oncontextmenu="chanCtx(event,'${c.id}')"><div role="button" tabindex="0" class="ch ${curCh?.id === c.id ? 'on' : ''} ${u ? 'unread' : ''}" onclick="selectChannel('${c.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">${c.private ? '🔒' : ICON[c.kind] || '#'} <span class="ch-txt">${escapeHtml(c.name)}</span>${chBadge(u)}</div>${vusersHtml(c)}</div>`;
           }).join(''));
       }).join('');
+      bindSideDnD();
     }
 
 
@@ -6941,8 +7281,13 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       channels = channels.filter(x => x.id !== id);
       logAudit('Channel Deleted', '#' + (old?.name || id));
       closeM();
+      const ordCh = srvMeta(cur).chanOrder || [];
+      if (ordCh.includes(id)) {
+        await saveSrvMeta({ chanOrder: ordCh.filter(x => x !== id), order_ts: Date.now() });
+      }
       if (curCh?.id !== id) return renderSide();
-      if (channels.length) return selectChannel(channels[0].id);
+      const nextCh = getOrderedAllChannels()[0];
+      if (nextCh) return selectChannel(nextCh.id);
       curCh = null; msgs = []; renderSide(); renderChat();
     }
 
