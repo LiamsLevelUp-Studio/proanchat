@@ -3280,7 +3280,24 @@
       $('#root').innerHTML = `<div id="auth"><div class="card"><svg class="logo" width="64" height="64"><use href="#logo"/></svg><h1>Almost there</h1><p class="sub">Connect Supabase to start chatting.</p><ol style="line-height:1.8"><li>Create a project at supabase.com</li><li>Run <b>schema.sql</b> in the SQL Editor</li><li>Paste your Project URL and anon key at the top of this file's script</li><li>Auth &gt; Providers &gt; Email: turn off "Confirm email" for quick testing</li></ol></div></div>`;
     }
     else {
-      supabaseClient = supabase.createClient(SB_URL, SB_KEY);
+      let canRealtimeWorker = false;
+      try {
+        if (typeof Worker !== 'undefined' && typeof Blob !== 'undefined') {
+          const b = new Blob([''], { type: 'application/javascript' });
+          const u = URL.createObjectURL(b);
+          const w = new Worker(u);
+          w.terminate();
+          URL.revokeObjectURL(u);
+          canRealtimeWorker = true;
+        }
+      } catch (e) {}
+      supabaseClient = supabase.createClient(SB_URL, SB_KEY, {
+        realtime: {
+          params: { eventsPerSecond: 25 },
+          heartbeatIntervalMs: 15000,
+          worker: canRealtimeWorker
+        }
+      });
       supabaseClient.auth.onAuthStateChange((_e, s) => setTimeout(() => start(s), 0));
     }
 
@@ -4442,14 +4459,16 @@
 
     async function selectServer(id) {
       cur = servers.find(s => s.id === id);
-      const c = await supabaseClient.from('channels').select('*').eq('server_id', id).order('created_at');
-  channels = c.data || [];
-  channels.forEach(ch => { chanSrvMap[ch.id] = id; });
-  const k = await supabaseClient.from('categories').select('*').eq('server_id', id).order('created_at');
-  cats = k.data || [];
-  await loadRoles(id);
-  liveServer(id);
-      await loadMembers();
+      const [c, k] = await Promise.all([
+        supabaseClient.from('channels').select('*').eq('server_id', id).order('created_at'),
+        supabaseClient.from('categories').select('*').eq('server_id', id).order('created_at'),
+        loadRoles(id),
+        loadMembers()
+      ]);
+      channels = c.data || [];
+      channels.forEach(ch => { chanSrvMap[ch.id] = id; });
+      cats = k.data || [];
+      liveServer(id);
       online = new Map();
       if (pr) supabaseClient.removeChannel(pr);
       pr = supabaseClient.channel('pres-' + id, { config: { presence: { key: me.id } } });
@@ -4464,6 +4483,47 @@
       else { curCh = null; msgs = []; renderChat(); }
     }
 
+    const profileCache = new Map();
+    const fastBroadcastChans = new Map();
+    function getFastChan(name) {
+      if (fastBroadcastChans.has(name)) return fastBroadcastChans.get(name);
+      const ch = supabaseClient.channel(name);
+      fastBroadcastChans.set(name, ch);
+      return ch;
+    }
+    function fastProfileFor(uid, hintProf = null) {
+      if (!uid) return {};
+      if (hintProf && hintProf.username) {
+        profileCache.set(uid, hintProf);
+        return hintProf;
+      }
+      if (me && uid === me.id) return me;
+      const mem = members.find(u => u.id === uid);
+      if (mem && mem.username) { profileCache.set(uid, mem); return mem; }
+      if (dmWith && dmWith.id === uid) { profileCache.set(uid, dmWith); return dmWith; }
+      const fr = myFriends().find(u => u.id === uid);
+      if (fr && fr.username) { profileCache.set(uid, fr); return fr; }
+      if (profileCache.has(uid)) return profileCache.get(uid);
+      const prevMsg = msgs.find(m => m.user_id === uid && m.profiles?.username);
+      if (prevMsg) { profileCache.set(uid, prevMsg.profiles); return prevMsg.profiles; }
+      return null;
+    }
+    function hydrateMissingProfileAsync(uid) {
+      if (!uid || !supabaseClient) return;
+      supabaseClient.from('profiles').select('*').eq('id', uid).single().then(({ data }) => {
+        if (!data) return;
+        profileCache.set(uid, data);
+        let changed = false;
+        msgs.forEach(m => {
+          if (m.user_id === uid && (!m.profiles || !m.profiles.username)) {
+            m.profiles = data;
+            changed = true;
+          }
+        });
+        if (changed) renderChat(true);
+      }).catch(() => {});
+    }
+
     async function selectChannel(id) {
       closeMob();
       curCh = channels.find(c => c.id === id);
@@ -4474,14 +4534,26 @@
       if (curCh.kind === 'voice' || curCh.kind === 'stage') { msgs = []; return renderChat(); }
       if (curCh.kind === 'forum') await loadThreads(); else await loadMessages();
       const tbl = { schema: 'public', table: 'messages' };
+      const onIncomingChanMsg = raw => {
+        if (!raw || raw.channel_id !== id) return;
+        if ((raw.thread_id || null) !== (curThread?.id || null)) return;
+        if (msgs.some(m => m.id === raw.id)) return;
+        const prof = fastProfileFor(raw.user_id, raw.profiles);
+        addMsg({ ...raw, profiles: prof || { id: raw.user_id, username: 'User' } });
+        if (!prof) hydrateMissingProfileAsync(raw.user_id);
+        if (raw.user_id !== me.id && !document.hidden && document.hasFocus()) beep();
+      };
       rt = supabaseClient.channel('msg-' + id)
-        .on('postgres_changes', { event: 'INSERT', ...tbl, filter: 'channel_id=eq.' + id }, async p => {
-          if ((p.new.thread_id || null) !== (curThread?.id || null)) return;
-          if (msgs.some(m => m.id === p.new.id)) return;
-          const { data } = await supabaseClient.from('profiles').select('*').eq('id', p.new.user_id).single();
-          addMsg({ ...p.new, profiles: data });
-          if (p.new.user_id !== me.id && !document.hidden && document.hasFocus()) beep();
+        .on('broadcast', { event: 'new_msg' }, ({ payload }) => onIncomingChanMsg(payload))
+        .on('broadcast', { event: 'edit_msg' }, ({ payload }) => {
+          const m = payload && msgs.find(x => x.id === payload.id);
+          if (m) { Object.assign(m, payload); renderChat(true); }
         })
+        .on('broadcast', { event: 'del_msg' }, ({ payload }) => {
+          if (!payload?.id) return;
+          if (msgs.some(m => m.id === payload.id)) { msgs = msgs.filter(m => m.id !== payload.id); renderChat(true); }
+        })
+        .on('postgres_changes', { event: 'INSERT', ...tbl, filter: 'channel_id=eq.' + id }, p => onIncomingChanMsg(p.new))
         .on('postgres_changes', { event: 'UPDATE', ...tbl, filter: 'channel_id=eq.' + id }, p => {
           const m = msgs.find(x => x.id === p.new.id);
           if (m) { Object.assign(m, p.new); renderChat(true); }
@@ -4496,10 +4568,53 @@
         .subscribe();
     }
 
+    function msgRowHtml(m, pv) {
+      const p = members.find(u => u.id === m.user_id) || m.profiles || fastProfileFor(m.user_id) || {};
+      const grouped = pv && new Date(m.created_at).toDateString() === new Date(pv.created_at).toDateString() && pv.user_id === m.user_id && new Date(m.created_at) - new Date(pv.created_at) < 3e5;
+      const isNew = animateLast && msgs[msgs.length - 1]?.id === m.id;
+      const left = grouped ? `<span class="gt">${formatTime(m.created_at)}</span>` : `<div>${avatarHtml(p, 40)}</div>`;
+      const head = grouped ? '' : `<div class="mh">${nameHtml(p)} <span class="ts">${formatDateTime(m.created_at)}</span></div>`;
+      const acts = !m._optimistic && (m.user_id === me.id || (!m.dm && can('manage_messages'))) && m.content !== '[call]' ? `<div class="acts">${m.user_id === me.id ? `<button class="ib" onclick="editMsg(${m.id})" title="Edit">✏️</button>` : ''}<button class="ib" onclick="delMsg(${m.id})" title="Delete">🗑</button></div>` : '';
+      const jumbo = !(m.dm && m.content === '[call]') && !m.attachment_url && isEmojiOnly(m.content);
+      const embeds = m.content === '[call]' ? '' : inviteEmbedsHtml(m.content);
+      const body = m.dm && m.content === '[call]'
+        ? `<button class="b" onclick="joinVoice('${dmRoom(m.user_id === me.id ? m.recipient : m.user_id)}','Call with ${escapeHtml(dmWith?.username || 'friend')}')">📞 ${m.user_id === me.id ? 'You started a call' : escapeHtml(p.username) + ' started a call'} · Join</button>`
+        : `${fmtText(m.content || '')}${attHtml(m)}${embeds}${m.edited ? ' <span class="ed">(edited)</span>' : ''}${rxHtml(m)}`;
+      const idAttr = typeof m.id === 'number' || typeof m.id === 'string' ? `data-mid="${escapeHtml(String(m.id))}"` : '';
+      const ctxFn = m._optimistic ? '' : `oncontextmenu="msgCtx(event,${m.id},'${m.user_id}')"`;
+      const rxAct = m._optimistic ? '' : `<div class="racts"><button class="ib" onclick="rxPick(event,${m.id},${m.dm ? 1 : 0})" title="Add reaction">😀</button></div>`;
+      return `<div class="msg ${grouped ? 'grouped grp' : ''} ${isNew ? 'new' : ''}" ${idAttr} onclick="tapMsg(event,this)" ${ctxFn}>${left}<div class="mb">${head}<div class="mc ${jumbo ? 'jumbo' : ''}">${body}</div></div>${acts}${rxAct}</div>`;
+    }
+
     function addMsg(m) {
+      if (!m) return;
       if (msgs.some(x => x.id === m.id)) return;
+      if (m.user_id === me?.id && !m._optimistic) {
+        const optIdx = msgs.findIndex(x => x._optimistic && (x.content || '') === (m.content || '') && (x.attachment_url || '') === (m.attachment_url || ''));
+        if (optIdx >= 0) {
+          msgs[optIdx] = m;
+          renderChat(true);
+          return;
+        }
+      }
+      const prev = msgs[msgs.length - 1];
       msgs.push(m);
       animateLast = true;
+      const el = $('#msgs');
+      const canAppend = el && (dmWith || (cur && curCh && !['voice', 'stage', 'forum'].includes(curCh.kind)) || curThread) && !el.querySelector('.empty') && el.children.length > 0;
+      if (canAppend && (!prev || new Date(prev.created_at).toDateString() === new Date(m.created_at).toDateString())) {
+        const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
+        const wrap = document.createElement('div');
+        wrap.innerHTML = msgRowHtml(m, prev);
+        const node = wrap.firstElementChild;
+        if (node) {
+          el.appendChild(node);
+          animateLast = false;
+          hydrateInviteEmbeds();
+          if (atBottom) el.scrollTop = el.scrollHeight;
+          return;
+        }
+      }
       renderChat();
     }
 
@@ -4858,6 +4973,62 @@
       if (!cur) { renderSide(); if (!dmWith) renderChat(true); }
     }
 
+    const seenFastMsgIds = new Set();
+    function handleIncomingDM(raw, fromOpenRoom = false) {
+      if (!raw || !raw.id) return;
+      const senderId = raw.sender || raw.user_id;
+      if (!senderId || senderId === me?.id) return;
+      if (seenFastMsgIds.has('dm:' + raw.id)) return;
+      seenFastMsgIds.add('dm:' + raw.id);
+      if (seenFastMsgIds.size > 400) seenFastMsgIds.clear();
+
+      let senderProf = fastProfileFor(senderId, raw.profiles);
+      const isViewingThisDM = !cur && dmWith && dmWith.id === senderId;
+      if (raw.content === '[call]') {
+        startIncomingCall(senderProf || { id: senderId, username: 'Friend' }, dmRoom(senderId));
+        if (isViewingThisDM) addMsg({ ...dmRow({ ...raw, sender: senderId }), profiles: senderProf || { id: senderId, username: 'Friend' } });
+        return;
+      }
+      beep();
+      if (isViewingThisDM) {
+        addMsg({ ...dmRow({ ...raw, sender: senderId }), profiles: senderProf || { id: senderId, username: 'Friend' } });
+        if (!senderProf) hydrateMissingProfileAsync(senderId);
+      }
+      if (!isViewingThisDM || document.hidden || !document.hasFocus()) {
+        unreadDMs[senderId] = (unreadDMs[senderId] || 0) + 1;
+        updateTabBadge();
+        renderRail();
+        renderSide();
+        const who = senderProf?.username || 'a friend';
+        if (!isViewingThisDM) toast(`New message from ${who}`);
+        if (document.hidden || !document.hasFocus()) {
+          showDesktopNotif(who, raw.content || 'Sent an attachment', () => openDM(senderId), 'dm-' + senderId);
+        }
+      }
+    }
+
+    function handleIncomingSrvNotif(raw) {
+      if (!raw || !raw.id || raw.user_id === me?.id) return;
+      if (seenFastMsgIds.has('ch:' + raw.id)) return;
+      const sid = raw.server_id || chanSrvMap[raw.channel_id] || (channels.some(c => c.id === raw.channel_id) ? cur?.id : null);
+      if (!sid) return;
+      const viewingHere = !document.hidden && document.hasFocus() && cur && curCh?.id === raw.channel_id && (raw.thread_id || null) === (curThread?.id || null);
+      if (viewingHere) return;
+      seenFastMsgIds.add('ch:' + raw.id);
+      unreadChans[raw.channel_id] = (unreadChans[raw.channel_id] || 0) + 1;
+      beep();
+      updateTabBadge();
+      renderRail();
+      renderSide();
+      if (document.hidden || !document.hasFocus()) {
+        const srv = servers.find(s => s.id === sid);
+        showDesktopNotif(srv ? `${srv.name}` : 'New message', raw.content || 'Sent an attachment', () => {
+          if (!cur || cur.id !== sid) selectServer(sid).then(() => selectChannel(raw.channel_id));
+          else selectChannel(raw.channel_id);
+        }, 'ch-' + raw.channel_id);
+      }
+    }
+
     function watchDMs() {
       watchers.forEach(c => supabaseClient.removeChannel(c));
       gp = supabaseClient.channel('procord-online', { config: { presence: { key: me.id } } });
@@ -4866,52 +5037,14 @@
         if (!cur) { renderSide(); if (!dmWith) renderChat(true); }
       }).subscribe(s => { if (s === 'SUBSCRIBED') gp.track(presenceTrackPayload()); });
       watchers = [gp,
-        supabaseClient.channel('dm-in-' + me.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages', filter: 'recipient=eq.' + me.id }, async p => {
-          let senderProf = myFriends().find(x => x.id === p.new.sender);
-          if (!senderProf) {
-            const { data } = await supabaseClient.from('profiles').select('*').eq('id', p.new.sender).single();
-            if (data) senderProf = data;
-          }
-          const isViewingThisDM = !cur && dmWith && dmWith.id === p.new.sender;
-          if (p.new.content === '[call]') {
-            startIncomingCall(senderProf || { id: p.new.sender, username: 'Friend' }, dmRoom(p.new.sender));
-            if (isViewingThisDM) addMsg(dmRow(p.new));
-            return;
-          }
-          beep();
-          if (isViewingThisDM) {
-            addMsg({ ...dmRow(p.new), profiles: senderProf || {} });
-          }
-          if (!isViewingThisDM || document.hidden || !document.hasFocus()) {
-            unreadDMs[p.new.sender] = (unreadDMs[p.new.sender] || 0) + 1;
-            updateTabBadge();
-            renderRail();
-            renderSide();
-            const who = senderProf?.username || 'a friend';
-            if (!isViewingThisDM) toast(`New message from ${who}`);
-            if (document.hidden || !document.hasFocus()) {
-              showDesktopNotif(who, p.new.content || 'Sent an attachment', () => openDM(p.new.sender), 'dm-' + p.new.sender);
-            }
-          }
+        supabaseClient.channel('dm-fast-' + me.id)
+          .on('broadcast', { event: 'new_dm' }, ({ payload }) => handleIncomingDM(payload, false))
+          .subscribe(),
+        supabaseClient.channel('dm-in-' + me.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dm_messages', filter: 'recipient=eq.' + me.id }, p => {
+          handleIncomingDM(p.new, false);
         }).subscribe(),
-        supabaseClient.channel('msg-notif-' + me.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async p => {
-          if (p.new.user_id === me.id) return;
-          const sid = chanSrvMap[p.new.channel_id] || (channels.some(c => c.id === p.new.channel_id) ? cur?.id : null);
-          if (!sid) return;
-          const viewingHere = !document.hidden && document.hasFocus() && cur && curCh?.id === p.new.channel_id && (p.new.thread_id || null) === (curThread?.id || null);
-          if (viewingHere) return;
-          unreadChans[p.new.channel_id] = (unreadChans[p.new.channel_id] || 0) + 1;
-          beep();
-          updateTabBadge();
-          renderRail();
-          renderSide();
-          if (document.hidden || !document.hasFocus()) {
-            const srv = servers.find(s => s.id === sid);
-            showDesktopNotif(srv ? `${srv.name}` : 'New message', p.new.content || 'Sent an attachment', () => {
-              if (!cur || cur.id !== sid) selectServer(sid).then(() => selectChannel(p.new.channel_id));
-              else selectChannel(p.new.channel_id);
-            }, 'ch-' + p.new.channel_id);
-          }
+        supabaseClient.channel('msg-notif-' + me.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => {
+          handleIncomingSrvNotif(p.new);
         }).subscribe(),
         supabaseClient.channel('friends-' + me.id).on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, payload => {
           if (payload.eventType === 'INSERT' && payload.new?.addressee === me.id && payload.new?.status === 'pending') {
@@ -4937,20 +5070,73 @@
       renderAll();
     }
 
-    function showFriends() { closeMob(); dmWith = null; msgs = []; renderAll(); }
+    function showFriends() {
+      closeMob();
+      if (rt) { supabaseClient.removeChannel(rt); rt = null; }
+      dmWith = null; msgs = []; typers = {};
+      renderAll();
+    }
 
     async function openDM(pid) {
       closeMob();
       const p = myFriends().find(x => x.id === pid);
       if (!p) return;
       if (cur) goHome();
+      if (rt) { supabaseClient.removeChannel(rt); rt = null; }
       if (unreadDMs[pid]) { delete unreadDMs[pid]; updateTabBadge(); renderRail(); }
-      dmWith = p; msgs = [];
+      dmWith = p; msgs = []; typers = {};
       const filter = `and(sender.eq.${me.id},recipient.eq.${pid}),and(sender.eq.${pid},recipient.eq.${me.id})`;
       const { data } = await supabaseClient.from('dm_messages').select('*').or(filter).order('id', { ascending: false }).limit(60);
       msgs = (data || []).reverse().map(dmRow);
       renderAll();
+      rt = supabaseClient.channel('dm-room-' + dmRoom(pid))
+        .on('broadcast', { event: 'new_msg' }, ({ payload }) => handleIncomingDM(payload, true))
+        .on('broadcast', { event: 'edit_msg' }, ({ payload }) => {
+          const m = payload && msgs.find(x => x.id === payload.id);
+          if (m) { Object.assign(m, payload); renderChat(true); }
+        })
+        .on('broadcast', { event: 'del_msg' }, ({ payload }) => {
+          if (!payload?.id) return;
+          if (msgs.some(m => m.id === payload.id)) { msgs = msgs.filter(m => m.id !== payload.id); renderChat(true); }
+        })
+        .on('broadcast', { event: 'typing' }, ({ payload }) => {
+          if (payload.id === me.id) return;
+          typers[payload.u] = Date.now();
+          renderTyping();
+          setTimeout(renderTyping, 3200);
+        })
+        .subscribe();
     }
+
+    async function catchUpActiveMessages() {
+      if (!supabaseClient || !me || activePlatformLock) return;
+      const numericIds = msgs.map(m => Number(m.id)).filter(n => Number.isFinite(n) && n > 0);
+      const afterId = numericIds.length ? Math.max(...numericIds) : 0;
+      try {
+        if (!cur && dmWith) {
+          const pid = dmWith.id;
+          const filter = `and(sender.eq.${me.id},recipient.eq.${pid}),and(sender.eq.${pid},recipient.eq.${me.id})`;
+          let q = supabaseClient.from('dm_messages').select('*').or(filter);
+          if (afterId) q = q.gt('id', afterId);
+          const { data } = await q.order('id', { ascending: true }).limit(60);
+          if (data && data.length) {
+            data.forEach(r => addMsg(dmRow(r)));
+          }
+        } else if (cur && curCh && !['voice', 'stage'].includes(curCh.kind) && (curCh.kind !== 'forum' || curThread)) {
+          let q = supabaseClient.from('messages').select('*,profiles(*)').eq('channel_id', curCh.id);
+          q = curThread ? q.eq('thread_id', curThread.id) : q.is('thread_id', null);
+          if (afterId) q = q.gt('id', afterId);
+          const { data } = await q.order('id', { ascending: true }).limit(60);
+          if (data && data.length) {
+            data.forEach(r => addMsg(r));
+          }
+        }
+      } catch (e) {}
+    }
+    window.addEventListener('focus', () => catchUpActiveMessages());
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) catchUpActiveMessages();
+    });
 
     function friendsHtml() {
       const label = { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb' };
@@ -5018,10 +5204,26 @@
     // One place that saves a message, whether it goes to a channel, a forum post or a DM
     async function postMessage(fields) {
       if (dmWith) {
-        const { data, error } = await supabaseClient.from('dm_messages').insert({ recipient: dmWith.id, ...fields }).select('*').single();
-        return error ? { error } : { data: dmRow(data) };
+        const targetId = dmWith.id;
+        const { data, error } = await supabaseClient.from('dm_messages').insert({ recipient: targetId, ...fields }).select('*').single();
+        if (error) return { error };
+        const full = { ...dmRow(data), profiles: me };
+        try {
+          if (rt) rt.send({ type: 'broadcast', event: 'new_msg', payload: full });
+          getFastChan('dm-fast-' + targetId).send({ type: 'broadcast', event: 'new_dm', payload: full });
+        } catch (e) {}
+        return { data: full };
       }
-      return await supabaseClient.from('messages').insert({ channel_id: curCh.id, thread_id: curThread ? curThread.id : null, ...fields }).select('*,profiles(*)').single();
+      const { data, error } = await supabaseClient.from('messages').insert({ channel_id: curCh.id, thread_id: curThread ? curThread.id : null, ...fields }).select('*,profiles(*)').single();
+      if (!error && data) {
+        const full = { ...data, profiles: data.profiles || me };
+        try {
+          if (rt) rt.send({ type: 'broadcast', event: 'new_msg', payload: full });
+          if (sl && cur) sl.send({ type: 'broadcast', event: 'new_srv_msg', payload: { ...full, server_id: cur.id } });
+        } catch (e) {}
+        return { data: full };
+      }
+      return { data, error };
     }
     // ---------- Roles ----------
     async function loadRoles(id) {
@@ -5090,6 +5292,7 @@
         saveS();
         renderRail(); renderSide(); renderMembers(); renderChat(true);
       });
+      sl.on('broadcast', { event: 'new_srv_msg' }, ({ payload }) => handleIncomingSrvNotif(payload));
       sl.subscribe();
     }
 
@@ -7250,20 +7453,10 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const bottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120 || !keep;
       let html = '', day = '';
       msgs.forEach((m, i) => {
-        const p = members.find(u => u.id === m.user_id) || m.profiles || {}, pv = msgs[i - 1], d = new Date(m.created_at).toDateString();
+        const pv = msgs[i - 1], d = new Date(m.created_at).toDateString();
         let divider = '';
         if (d !== day) { day = d; divider = `<div class="dd">${new Date(m.created_at).toLocaleDateString([], { dateStyle: 'long' })}</div>`; }
-        const grouped = !divider && pv && pv.user_id === m.user_id && new Date(m.created_at) - new Date(pv.created_at) < 3e5;
-        const isNew = animateLast && i === msgs.length - 1;
-        const left = grouped ? `<span class="gt">${formatTime(m.created_at)}</span>` : `<div>${avatarHtml(p, 40)}</div>`;
-        const head = grouped ? '' : `<div class="mh">${nameHtml(p)} <span class="ts">${formatDateTime(m.created_at)}</span></div>`;
-        const acts = (m.user_id === me.id || (!m.dm && can('manage_messages'))) && m.content !== '[call]' ? `<div class="acts">${m.user_id === me.id ? `<button class="ib" onclick="editMsg(${m.id})" title="Edit">✏️</button>` : ''}<button class="ib" onclick="delMsg(${m.id})" title="Delete">🗑</button></div>` : '';
-        const jumbo = !(m.dm && m.content === '[call]') && !m.attachment_url && isEmojiOnly(m.content);
-        const embeds = m.content === '[call]' ? '' : inviteEmbedsHtml(m.content);
-        const body = m.dm && m.content === '[call]'
-          ? `<button class="b" onclick="joinVoice('${dmRoom(m.user_id === me.id ? m.recipient : m.user_id)}','Call with ${escapeHtml(dmWith?.username || 'friend')}')">📞 ${m.user_id === me.id ? 'You started a call' : escapeHtml(p.username) + ' started a call'} · Join</button>`
-          : `${fmtText(m.content || '')}${attHtml(m)}${embeds}${m.edited ? ' <span class="ed">(edited)</span>' : ''}${rxHtml(m)}`;
-        html += divider + `<div class="msg ${grouped ? 'grouped grp' : ''} ${isNew ? 'new' : ''}" onclick="tapMsg(event,this)" oncontextmenu="msgCtx(event,${m.id},'${m.user_id}')">${left}<div class="mb">${head}<div class="mc ${jumbo ? 'jumbo' : ''}">${body}</div></div>${acts}<div class="racts"><button class="ib" onclick="rxPick(event,${m.id},${m.dm ? 1 : 0})" title="Add reaction">😀</button></div></div>`;
+        html += divider + msgRowHtml(m, divider ? null : pv);
       });
       animateLast = false;
       el.innerHTML = html || `<div class="empty"><h2>${isDM ? 'This is the start of your chat with ' + escapeHtml(dmWith.username) : 'Welcome to #' + escapeHtml(curCh?.name || '')}</h2><p>Say something!</p></div>`;
@@ -7366,9 +7559,38 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       }
       inp.value = ''; inp.style.height = 'auto'; $('#cnt').textContent = '';
       if ($('#eauto')) $('#eauto').classList.remove('on');
+      const optId = 'opt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      const optMsg = {
+        id: optId,
+        user_id: me.id,
+        channel_id: curCh?.id || null,
+        thread_id: curThread?.id || null,
+        recipient: dmWith?.id || null,
+        dm: !!dmWith,
+        content: t,
+        created_at: new Date().toISOString(),
+        profiles: me,
+        _optimistic: true
+      };
+      addMsg(optMsg);
       const { data, error } = await postMessage({ content: t });
-      if (error) { inp.value = t; return toast(error.message); }
-      addMsg(data);
+      if (error) {
+        msgs = msgs.filter(m => m.id !== optId);
+        renderChat(true);
+        inp.value = t;
+        return toast(error.message);
+      }
+      if (data) {
+        const idx = msgs.findIndex(m => m.id === optId);
+        if (msgs.some(m => m.id === data.id)) {
+          if (idx >= 0) { msgs.splice(idx, 1); renderChat(true); }
+        } else if (idx >= 0) {
+          msgs[idx] = data;
+          renderChat(true);
+        } else {
+          addMsg(data);
+        }
+      }
     }
 
     function editMsg(id) {
@@ -7383,6 +7605,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const { error } = await supabaseClient.from(m.dm ? 'dm_messages' : 'messages').update({ content: t, edited: true }).eq('id', id);
       if (error) return toast('Could not edit: ' + error.message);
       Object.assign(m, { content: t, edited: true });
+      try { if (rt) rt.send({ type: 'broadcast', event: 'edit_msg', payload: { id, content: t, edited: true } }); } catch (e) {}
       closeM(); renderChat(true);
     }
 
@@ -7391,6 +7614,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const { error } = await supabaseClient.from(m?.dm ? 'dm_messages' : 'messages').delete().eq('id', id);
       if (error) return toast(error.message);
       msgs = msgs.filter(x => x.id !== id);
+      try { if (rt) rt.send({ type: 'broadcast', event: 'del_msg', payload: { id } }); } catch (e) {}
       renderChat(true);
     }
 
@@ -8396,6 +8620,10 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       if (platformModChan) { supabaseClient.removeChannel(platformModChan); platformModChan = null; }
       watchers.forEach(w => supabaseClient.removeChannel(w));
       watchers = [];
+      fastBroadcastChans.forEach(ch => { try { supabaseClient.removeChannel(ch); } catch {} });
+      fastBroadcastChans.clear();
+      seenFastMsgIds.clear();
+      profileCache.clear();
       unreadDMs = {}; unreadChans = {}; unreadAlerts = 0; chanSrvMap = {}; vcFocus = null; mobPanel = null;
       badgeUsers = []; badgeUsersLoaded = false; badgeTargetId = null; badgeUserQ = ''; badgeNeedsSql = false;
       mgrDash = null; mgrLoaded = false; mgrTargetId = null; mgrUserQ = ''; mgrManualEmail = ''; mgrManualIp = ''; mgrReason = '';

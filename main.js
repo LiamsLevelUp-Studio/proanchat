@@ -22,6 +22,12 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
 
+// Keep Supabase Realtime WebSockets & timers running at full speed when unfocused, minimized, or behind other windows
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+
 function showMainWindow() {
   if (!mainWindow) return;
   if (mainWindow.isMinimized()) mainWindow.restore();
@@ -83,14 +89,14 @@ function createWindow() {
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: false,
+      backgroundThrottling: false
     }
   });
 
   const baseUa = mainWindow.webContents.getUserAgent();
   mainWindow.webContents.setUserAgent(`${baseUa} ProanchatDesktop/${app.getVersion()}`);
 
-  mainWindow.webContents.session.clearCache().catch(() => {});
   mainWindow.loadURL(APP_URL);
 
   mainWindow.webContents.on('dom-ready', () => {
@@ -189,9 +195,7 @@ function initAutoUpdater() {
       }
     });
 
-    autoUpdater.on('error', (err) => {
-      notifyRendererUpdater({ status: 'error', error: err?.message || 'Update check failed' });
-    });
+    autoUpdater.on('error', () => {});
 
     autoUpdater.checkForUpdatesAndNotify().catch(() => {});
     setInterval(() => {
