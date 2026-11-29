@@ -9254,7 +9254,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const row = p => `<div class="mm ${st(p) ? '' : 'off'}" onclick="showProfile('${p.id}')" oncontextmenu="memCtx(event,'${p.id}')"><div class="dot">${avatarHtml(p, 32)}${st(p) ? `<i class="${st(p)}"></i>` : ''}</div><div class="mn"><span ${roleAttr(p.id)} ${isFounder(p) ? 'data-f' : ''}>${escapeHtml(p.username)}</span>${roleIcon(p.id)}${srvTagPill(p.id)}${badgePills(p)}</div></div>`;
       if (!cur) { box.innerHTML = ''; return; }
 
-      const hoistedRoles = [...roles].filter(r => (r.perms || []).includes('hoist') || r.hoist).sort((a, b) => (b.position ?? 0) - (a.position ?? 0));
+      const hoistedRoles = [...roles].filter(r => (r.perms || []).includes('hoist') || r.hoist).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
       const assigned = new Set();
       let html = '';
 
@@ -10897,6 +10897,51 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const { data, error } = await postMessage({ content: $('#inp').value.trim(), attachment_url: url, attachment_name: f.name });
       if (error) return toast(error.message);
       $('#inp').value = '';
+      addMsg(data);
+    }
+
+    // ---------- Paste images from the clipboard ----------
+    let pasteFile = null, pasteObjUrl = null;
+
+    document.addEventListener('paste', e => {
+      const cd = e.clipboardData;
+      if (!cd || !me || (!curCh && !dmWith && !curGdm)) return;
+      const a = document.activeElement;
+      const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable);
+      if (typing && a.id !== 'inp') return;
+      if ($('#set') || $('#modal')?.classList.contains('on')) return;
+      const img = [...(cd.files || [])].find(f => f.type && f.type.startsWith('image/'));
+      if (!img || cd.getData('text/plain')) return;
+      e.preventDefault();
+      if (!dmWith && !curGdm && curCh && !canCh('attach_files')) return toast('You do not have permission to attach files here.');
+      const ext = (img.type.split('/')[1] || 'png').replace('jpeg', 'jpg').replace(/[^a-z0-9]/gi, '');
+      pasteFile = new File([img], `pasted-image-${Date.now()}.${ext}`, { type: img.type });
+      if (pasteObjUrl) URL.revokeObjectURL(pasteObjUrl);
+      pasteObjUrl = URL.createObjectURL(pasteFile);
+      modal(`<h2>Upload pasted image</h2>
+        <img src="${pasteObjUrl}" alt="Pasted image" style="max-width:100%;max-height:50vh;display:block;margin:0 auto 12px;border-radius:8px">
+        <input class="t" id="paste-cap" placeholder="Add a comment (optional)" value="${escapeHtml($('#inp')?.value || '')}" onkeydown="if(event.key==='Enter'){event.preventDefault();sendPastedImage()}">
+        <div class="row"><button class="b g" onclick="cancelPastedImage()">Cancel</button><button class="b" onclick="sendPastedImage()">Send</button></div>`);
+      setTimeout(() => $('#paste-cap')?.focus(), 30);
+    });
+
+    function cancelPastedImage() {
+      pasteFile = null;
+      if (pasteObjUrl) { URL.revokeObjectURL(pasteObjUrl); pasteObjUrl = null; }
+      closeM();
+    }
+
+    async function sendPastedImage() {
+      const f = pasteFile;
+      if (!f) return closeM();
+      const caption = ($('#paste-cap')?.value || '').trim();
+      cancelPastedImage();
+      toast('Uploading image…');
+      const url = await uploadFile(f);
+      if (!url) return toast('Image upload failed.');
+      const { data, error } = await postMessage({ content: caption, attachment_url: url, attachment_name: f.name });
+      if (error) return toast(error.message);
+      if ($('#inp')) { $('#inp').value = ''; $('#inp').style.height = 'auto'; }
       addMsg(data);
     }
 
