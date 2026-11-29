@@ -5043,10 +5043,13 @@
     }
 
     async function loadMembers() {
-      const { data } = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url,profiles(*)').eq('server_id', cur.id);
+      const { data } = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url').eq('server_id', cur.id);
       const rows = data || [];
       mySP = rows.find(x => x.user_id === me.id) || {};
-      let mems = rows.filter(x => x.profiles).map(x => ({ ...x.profiles, username: x.nick || x.profiles.username, avatar_url: x.avatar_url || x.profiles.avatar_url, bio: x.bio || x.profiles.bio, banner_url: x.banner_url || x.profiles.banner_url }));
+      let mems = rows.map(x => {
+        const p = fastProfileFor(x.user_id) || { id: x.user_id, username: 'User' };
+        return { ...p, ...x, username: x.nick || p.username, avatar_url: x.avatar_url || p.avatar_url, bio: x.bio || p.bio, banner_url: x.banner_url || p.banner_url };
+      });
       if (cur && ((cur.name || '').toLowerCase().includes('proanchat') || (cur.name || '').toLowerCase().includes('proanfun') || (cur.invite_code || '').toLowerCase() === 'proanchat')) {
         const { data: allProfs } = await supabaseClient.from('profiles').select('*');
         if (allProfs) {
@@ -5828,8 +5831,8 @@
 
     // ---------- Forum posts ----------
     async function loadThreads() {
-      const { data } = await supabaseClient.from('threads').select('*,profiles(*)').eq('channel_id', curCh.id).order('created_at', { ascending: false });
-      threads = data || [];
+      const { data } = await supabaseClient.from('threads').select('*').eq('channel_id', curCh.id).order('created_at', { ascending: false });
+      threads = (data || []).map(r => ({ ...r, profiles: fastProfileFor(r.author_id || r.user_id) || { id: r.author_id || r.user_id, username: 'User' } }));
       renderChat();
     }
 
@@ -5852,10 +5855,10 @@
     }
 
     async function loadMessages() {
-      let q = supabaseClient.from('messages').select('*,profiles(*)').eq('channel_id', curCh.id);
+      let q = supabaseClient.from('messages').select('*').eq('channel_id', curCh.id);
       q = curThread ? q.eq('thread_id', curThread.id) : q.is('thread_id', null);
       const { data } = await q.order('id', { ascending: false }).limit(60);
-      msgs = (data || []).reverse();
+      msgs = (data || []).reverse().map(r => ({ ...r, profiles: fastProfileFor(r.user_id) || { id: r.user_id, username: 'User' } }));
       await Promise.all([loadChannelThreads(), loadPollVotes(), loadReactions()]);
       renderChat();
     }
@@ -5875,11 +5878,12 @@
     async function createPost() {
       const title = $('#pt').value.trim(), body = $('#pb').value.trim();
       if (!title || !body) return $('#merr').textContent = 'Add a title and a message.';
-      const { data: t, error } = await supabaseClient.from('threads').insert({ channel_id: curCh.id, title }).select('*,profiles(*)').single();
+      const { data: t, error } = await supabaseClient.from('threads').insert({ channel_id: curCh.id, title, author_id: me.id }).select('*').single();
       if (error) return $('#merr').textContent = error.message + ' (Run update4.sql in Supabase first.)';
       await supabaseClient.from('messages').insert({ channel_id: curCh.id, thread_id: t.id, content: body });
       closeM();
-      threads.unshift(t);
+      const fullT = t ? { ...t, profiles: fastProfileFor(t.author_id || me.id) || me } : t;
+      threads.unshift(fullT);
       openThread(t.id);
     }
 
@@ -6117,10 +6121,10 @@
       dmWith = null; curGdm = g; msgs = []; typers = {};
       replyTarget = null; multiQuotes = []; sideDrawer = null; sideThread = null;
       const [mRes, msgRes] = await Promise.all([
-        supabaseClient.from('dm_group_members').select('user_id,profiles(*)').eq('group_id', gid),
+        supabaseClient.from('dm_group_members').select('user_id').eq('group_id', gid),
         supabaseClient.from('dm_group_messages').select('*').eq('group_id', gid).order('id', { ascending: false }).limit(60)
       ]);
-      gdmMembers = (mRes.data || []).map(x => x.profiles).filter(Boolean);
+      gdmMembers = (mRes.data || []).map(x => fastProfileFor(x.user_id) || { id: x.user_id, username: 'Member' }).filter(Boolean);
       msgs = (msgRes.data || []).reverse().map(r => ({
         ...r, user_id: r.sender, dm: true, gdm: true,
         profiles: gdmMembers.find(u => u.id === r.sender) || fastProfileFor(r.sender) || { id: r.sender, username: 'Member' }
@@ -6227,11 +6231,11 @@
           const { data } = await q.order('id', { ascending: true }).limit(60);
           if (data && data.length) data.forEach(r => addMsg(dmRow(r)));
         } else if (cur && curCh && !['voice', 'stage'].includes(curCh.kind) && (curCh.kind !== 'forum' || curThread)) {
-          let q = supabaseClient.from('messages').select('*,profiles(*)').eq('channel_id', curCh.id);
+          let q = supabaseClient.from('messages').select('*').eq('channel_id', curCh.id);
           q = curThread ? q.eq('thread_id', curThread.id) : q.is('thread_id', null);
           if (afterId) q = q.gt('id', afterId);
           const { data } = await q.order('id', { ascending: true }).limit(60);
-          if (data && data.length) data.forEach(r => addMsg(r));
+          if (data && data.length) data.forEach(r => addMsg({ ...r, profiles: fastProfileFor(r.user_id) || { id: r.user_id, username: 'User' } }));
         }
       } catch (e) {}
     }
@@ -6348,12 +6352,12 @@
 
       const baseRow = { channel_id: curCh.id, thread_id: curThread ? curThread.id : null, ...cleanFields };
       const extRow = { ...baseRow, ...(repId ? { reply_to_id: repId } : {}), ...(mergedMeta ? { meta: mergedMeta } : {}) };
-      let res = await supabaseClient.from('messages').insert(extRow).select('*,profiles(*)').single();
+      let res = await supabaseClient.from('messages').insert(extRow).select('*').single();
       if (isColErr(res.error)) {
-        res = await supabaseClient.from('messages').insert(baseRow).select('*,profiles(*)').single();
+        res = await supabaseClient.from('messages').insert(baseRow).select('*').single();
       }
       if (!res.error && res.data) {
-        const full = { ...res.data, profiles: res.data.profiles || me, ...(mergedMeta ? { meta: res.data.meta || mergedMeta } : {}), ...(repId ? { reply_to_id: res.data.reply_to_id || repId } : {}) };
+        const full = { ...res.data, profiles: fastProfileFor(res.data.user_id || me.id) || me, ...(mergedMeta ? { meta: res.data.meta || mergedMeta } : {}), ...(repId ? { reply_to_id: res.data.reply_to_id || repId } : {}) };
         if (mergedMeta && !res.data.meta) localMsgMeta.set(res.data.id, mergedMeta);
         replyTarget = null; multiQuotes = []; renderReplyBar();
         try {
@@ -12187,7 +12191,9 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         hidden.delete('*');
         owned.forEach(k => hidden.add(k));
       }
+      const sy = window.scrollY;
       await saveMyBadgeLoadout(owned, hidden);
+      window.scrollTo(0, sy);
     }
 
     function badgeMgrEditableList(target) {
@@ -12462,7 +12468,9 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       const tmp = curList[idx];
       curList[idx] = curList[to];
       curList[to] = tmp;
+      const sy = window.scrollY;
       await saveTargetBadges(target.id, curList, { optimistic: true });
+      window.scrollTo(0, sy);
     }
 
     function filterUSetNav(v) {
