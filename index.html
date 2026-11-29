@@ -821,6 +821,13 @@
     .pcmp .yes { color: var(--green); font-weight: 700; font-size: 16px; }
     .pcmp .no { color: var(--mute); opacity: .6; }
     .pcmp .val { color: var(--text); }
+    @media (max-width: 640px) {
+      .pcmp { grid-template-columns: 1.5fr repeat(3, 1fr); min-width: 0; }
+      .pcmp > div { padding: 9px 6px; font-size: 12px; }
+      .pcmp > div.ph { padding: 12px 6px; }
+      .pcmp > div.ph b { font-size: 12px; }
+      .pcmp > div.ph small { font-size: 11px; }
+    }
     .chw { position: relative; }
     .cog { position: absolute; right: 4px; top: 3px; display: none; font-size: 14px; }
     .chw:hover .cog { display: block; }
@@ -12684,19 +12691,14 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
 
     function perksCompareHtml() {
       const rows = [
-        ['Message length', '2,000 characters', '2,000 characters', '4,000 characters'],
         ['File upload size', '10 MB', '50 MB', '1 GB'],
-        ['Profile badge', false, true, true],
-        ['Custom profile themes & gradient banners', false, true, true],
-        ['Custom app colour themes', false, true, true],
-        ['Custom app icons', false, true, true],
+        ['Total cloud storage', '500 MB', '5 GB', '50 GB'],
+        ['Uploaded file retention', '30 days', '1 year', 'Forever'],
+        ['Custom emoji & sticker slots', '25', '100', '250'],
+        ['Soundboard sounds', '8', '24', '48'],
         ['Animated GIF avatars & banners', false, false, true],
-        ['Server-specific profile overrides', false, false, true],
-        ['Early access to beta features', false, false, true],
-        ['Custom emojis, stickers & reactions', true, true, true],
-        ['Join any number of servers', true, true, true],
-        ['Global soundboard', true, true, true],
-        ['HD streaming up to 4K 60 fps', true, true, true]
+        ['Stream & camera quality', '720p 30 fps', '1080p 60 fps', '4K 60 fps'],
+        ['Clip length', '30 sec', '1 min', '2 min']
       ];
       const cell = (v, hl, last) => {
         const inner = v === true ? '<span class="yes">✓</span>' : v === false ? '<span class="no">—</span>' : `<span class="val">${v}</span>`;
@@ -12710,7 +12712,13 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         const last = i === rows.length - 1;
         return `<div class="pf ${last ? 'last' : ''}">${r[0]}</div>${cell(r[1], false, last)}${cell(r[2], false, last)}${cell(r[3], true, last)}`;
       }).join('');
-      return `<div class="pcmp-wrap"><div class="pcmp">${head}${body}</div></div>`;
+      const free = ['Profile badges', 'Custom profile themes & gradient banners', 'Custom app colour themes', 'Custom app icons', 'Server-specific profiles', 'Join any number of servers', 'Reactions & Super Reactions', '4,000-character messages', 'Early access to beta features'];
+      return `<div class="pcmp-wrap"><div class="pcmp">${head}${body}</div></div>
+        <div class="card2" style="margin-top:14px">
+          <b>Free for everyone</b>
+          <p class="ts" style="margin:4px 0 10px">These cost almost nothing to run, so they stay free on every plan.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">${free.map(f => `<span class="mgr-pill" style="background:#23a55922;color:var(--green)">✓ ${f}</span>`).join('')}</div>
+        </div>`;
     }
 
     function subscriptionsPageHtml() {
@@ -12742,10 +12750,10 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
                 <span class="mgr-pill" style="background:#5865f222;color:#5865f2">$2.99 / mo (Planned)</span>
               </div>
               <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;color:var(--mute);line-height:1.6">
-                <li>Exclusive Supporter Profile Badge</li>
-                <li>Custom Profile Themes &amp; Gradient Banners</li>
                 <li>50 MB File Uploads (up from 10 MB)</li>
-                <li>Custom App Colour Themes</li>
+                <li>5 GB Cloud Storage &amp; 1-year file retention</li>
+                <li>100 Emoji &amp; Sticker slots, 24 Soundboard sounds</li>
+                <li>1080p 60 fps Streaming &amp; 1-minute Clips</li>
               </ul>
               <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>Tier Inactive (Preview Only)</button>
             </div>
@@ -12757,9 +12765,9 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
               <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;color:var(--mute);line-height:1.6">
                 <li>Animated GIF Avatars &amp; Banners</li>
                 <li>1 GB Large File Uploads</li>
-                <li>4,000-character long messages</li>
-                <li>Early access to Discord+ beta features</li>
-                <li>Custom Server Profile overrides</li>
+                <li>50 GB Cloud Storage &amp; permanent file retention</li>
+                <li>250 Emoji &amp; Sticker slots, 48 Soundboard sounds</li>
+                <li>4K 60 fps Streaming &amp; 2-minute Clips</li>
               </ul>
               <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>Tier Inactive (Preview Only)</button>
             </div>
@@ -13074,7 +13082,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
           <h3>Your emojis (${LIB.emojis.length})</h3><div class="libgrid">${libList('emojis', LIB.emojis)}</div>
           <h3 style="margin-top:28px">Add a sticker</h3>${libForm('stickers', 'image/*')}
           <h3>Your stickers (${LIB.stickers.length})</h3><div class="libgrid">${libList('stickers', LIB.stickers)}</div>`],
-        perks: ['Perks &amp; Proanchat Plus', `<p class="ts">Compare what you get with no subscription, Supporter, and Plus. Payments aren't active yet, so every perk is currently unlocked for everyone, free.</p>
+        perks: ['Perks &amp; Proanchat Plus', `<p class="ts">Only perks that cost real money to run (storage, bandwidth and streaming) are limited by plan. Payments aren't active yet, so everything is currently unlocked for everyone, free.</p>
           ${perksCompareHtml()}`],
         games: ['Registered Games', `<p class="ts">Set a custom game or activity status displayed under your username in the bottom-left bar.</p>
           <div class="card2">
