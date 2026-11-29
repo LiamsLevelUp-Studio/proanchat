@@ -5360,25 +5360,29 @@
       scopeVotes.forEach(v => uniq.set(`${v.user_id}:${v.option_idx}`, v));
       const allV = [...uniq.values()];
       const totalVotes = allV.length;
-      const expired = poll.expiresAt && new Date(poll.expiresAt).getTime() <= Date.now();
+      const endsAt = poll.expires_at || poll.expiresAt || null;
+      const isAnon = !!(poll.anonymous ?? poll.anon);
+      const expired = endsAt && new Date(endsAt).getTime() <= Date.now();
       return `<div class="poll-card">
         <div class="poll-q">📊 ${escapeHtml(poll.question)}</div>
         <div class="poll-opts">${poll.options.map((opt, idx) => {
           const votes = allV.filter(v => v.option_idx === idx);
           const pct = totalVotes ? Math.round((votes.length / totalVotes) * 100) : 0;
           const voted = votes.some(v => v.user_id === me.id);
-          return `<button type="button" class="poll-opt ${voted ? 'voted' : ''}" onclick="event.stopPropagation();votePoll('${escapeHtml(String(m.id))}',${idx},${m.dm ? 1 : 0})">
+          const optText = opt.label ?? opt.text ?? '';
+          const optImg = opt.image || opt.img || '';
+          return `<button type="button" class="poll-opt ${voted ? 'voted' : ''}" ${expired ? 'disabled' : ''} onclick="event.stopPropagation();votePoll('${escapeHtml(String(m.id))}',${idx},${m.dm ? 1 : 0})">
             <div class="poll-fill" style="width:${pct}%"></div>
             <div class="poll-opt-inner">
-              ${opt.img ? `<img class="poll-img" src="${escapeHtml(opt.img)}" alt="">` : ''}
-              <span style="flex:1;font-weight:600">${escapeHtml(opt.text || '')}</span>
+              ${optImg ? `<img class="poll-img" src="${escapeHtml(optImg)}" alt="">` : ''}
+              <span style="flex:1;font-weight:600">${escapeHtml(optText)}</span>
               <span style="font-size:12px;color:${voted ? '#fff' : 'var(--mute)'};font-weight:700">${votes.length} (${pct}%) ${voted ? '✓' : ''}</span>
             </div>
           </button>`;
         }).join('')}</div>
         <div class="poll-meta">
-          <span>${totalVotes} vote${totalVotes === 1 ? '' : 's'}${poll.multi ? ' · Multi-select' : ''}${poll.anon ? ' · Anonymous' : ''}</span>
-          <span>${expired ? 'Closed' : poll.expiresAt ? 'Ends ' + formatDateTime(poll.expiresAt) : 'Open Poll'}</span>
+          <span>${totalVotes} vote${totalVotes === 1 ? '' : 's'}${poll.multi ? ' · Multi-select' : ''}${isAnon ? ' · Anonymous' : ''}</span>
+          <span>${expired ? 'Closed' : endsAt ? 'Ends ' + formatDateTime(endsAt) : 'Open Poll'}</span>
         </div>
       </div>`;
     }
@@ -5942,6 +5946,9 @@
       try {
         const { data, error } = await supabaseClient.from('poll_votes').select('*').in('message_id', ids);
         if (!error && data) { pollVotes = data; renderChat(true); }
+        else if (error) {
+          try { pollVotes = JSON.parse(localStorage.getItem('pc_pollvotes') || '[]'); renderChat(true); } catch {}
+        }
       } catch {}
     }
 
@@ -10180,7 +10187,8 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const m = msgs.find(x => String(x.id) === String(msgId));
       const poll = getMsgMeta(m)?.poll;
       if (!poll) return;
-      if (poll.expires_at && Date.now() > new Date(poll.expires_at).getTime()) return toast('This poll has ended.');
+      const endsAt = poll.expires_at || poll.expiresAt;
+      if (endsAt && Date.now() > new Date(endsAt).getTime()) return toast('This poll has ended.');
       const key = String(msgId);
       const isDmBool = !!isDm;
       const existing = pollVotes.find(v => String(v.message_id) === key && !!v.is_dm === isDmBool && v.user_id === me.id && v.option_idx === optIdx);
