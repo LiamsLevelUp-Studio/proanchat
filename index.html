@@ -5043,19 +5043,64 @@
     }
 
     async function loadMembers() {
-      const { data } = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url').eq('server_id', cur.id);
-      const rows = data || [];
+      let rows = [];
+      try {
+        const res = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url,profiles(*)').eq('server_id', cur.id);
+        if (!res.error && res.data) {
+          rows = res.data;
+        } else {
+          const fallback = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url').eq('server_id', cur.id);
+          rows = fallback.data || [];
+        }
+      } catch (e) {
+        const fallback = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url').eq('server_id', cur.id);
+        rows = fallback.data || [];
+      }
       mySP = rows.find(x => x.user_id === me.id) || {};
-      let mems = rows.map(x => {
-        const p = fastProfileFor(x.user_id) || { id: x.user_id, username: 'User' };
-        return { ...p, ...x, username: x.nick || p.username, avatar_url: x.avatar_url || p.avatar_url, bio: x.bio || p.bio, banner_url: x.banner_url || p.banner_url };
+
+      rows.forEach(r => {
+        if (r.profiles && r.profiles.username && r.profiles.username !== 'User') {
+          profileCache.set(r.user_id, r.profiles);
+        }
       });
+
+      await ensureProfilesLoaded(rows.map(x => x.user_id));
+
+      let mems = rows.map(x => {
+        const prof = (x.profiles && x.profiles.username && x.profiles.username !== 'User' ? x.profiles : null)
+          || profileCache.get(x.user_id)
+          || (me && x.user_id === me.id ? me : null);
+        if (prof) {
+          return {
+            ...prof,
+            username: x.nick || prof.username || 'User',
+            avatar_url: x.avatar_url || prof.avatar_url,
+            bio: x.bio || prof.bio,
+            banner_url: x.banner_url || prof.banner_url
+          };
+        }
+        return {
+          id: x.user_id,
+          username: x.nick || 'User',
+          avatar_url: x.avatar_url || null,
+          bio: x.bio || '',
+          banner_url: x.banner_url || null
+        };
+      });
+
       if (cur && ((cur.name || '').toLowerCase().includes('proanchat') || (cur.name || '').toLowerCase().includes('proanfun') || (cur.invite_code || '').toLowerCase() === 'proanchat')) {
         const { data: allProfs } = await supabaseClient.from('profiles').select('*');
         if (allProfs) {
-          const existingIds = new Set(mems.map(m => m.id));
           allProfs.forEach(p => {
-            if (!existingIds.has(p.id)) mems.push(p);
+            profileCache.set(p.id, p);
+            const existing = mems.find(m => m.id === p.id);
+            if (existing) {
+              if (!existing.username || existing.username === 'User') {
+                Object.assign(existing, p, { username: existing.nick || p.username });
+              }
+            } else {
+              mems.push(p);
+            }
           });
         }
       }
@@ -5129,22 +5174,44 @@
       fastBroadcastChans.set(name, ch);
       return ch;
     }
+    async function ensureProfilesLoaded(uids) {
+      if (!supabaseClient || !uids || !uids.length) return;
+      const needed = [...new Set(uids.filter(uid => {
+        if (!uid) return false;
+        if (me && uid === me.id) return false;
+        const cached = profileCache.get(uid);
+        if (cached && cached.username && cached.username !== 'User') return false;
+        return true;
+      }))];
+      if (!needed.length) return;
+      try {
+        const { data } = await supabaseClient.from('profiles').select('*').in('id', needed);
+        if (data && data.length) {
+          data.forEach(p => {
+            if (p && p.id) profileCache.set(p.id, p);
+          });
+        }
+      } catch (e) {}
+    }
     function fastProfileFor(uid, hintProf = null) {
       if (!uid) return {};
-      if (hintProf && hintProf.username) {
+      if (hintProf && hintProf.username && hintProf.username !== 'User') {
         profileCache.set(uid, hintProf);
         return hintProf;
       }
       if (me && uid === me.id) return me;
       const mem = members.find(u => u.id === uid);
-      if (mem && mem.username) { profileCache.set(uid, mem); return mem; }
-      if (dmWith && dmWith.id === uid) { profileCache.set(uid, dmWith); return dmWith; }
+      if (mem && mem.username && mem.username !== 'User') { profileCache.set(uid, mem); return mem; }
+      if (dmWith && dmWith.id === uid && dmWith.username && dmWith.username !== 'User') { profileCache.set(uid, dmWith); return dmWith; }
       const gmem = gdmMembers.find(u => u.id === uid);
-      if (gmem && gmem.username) { profileCache.set(uid, gmem); return gmem; }
+      if (gmem && gmem.username && gmem.username !== 'User') { profileCache.set(uid, gmem); return gmem; }
       const fr = myFriends().find(u => u.id === uid);
-      if (fr && fr.username) { profileCache.set(uid, fr); return fr; }
-      if (profileCache.has(uid)) return profileCache.get(uid);
-      const prevMsg = msgs.find(m => m.user_id === uid && m.profiles?.username);
+      if (fr && fr.username && fr.username !== 'User') { profileCache.set(uid, fr); return fr; }
+      if (profileCache.has(uid)) {
+        const cp = profileCache.get(uid);
+        if (cp && cp.username && cp.username !== 'User') return cp;
+      }
+      const prevMsg = msgs.find(m => m.user_id === uid && m.profiles?.username && m.profiles.username !== 'User');
       if (prevMsg) { profileCache.set(uid, prevMsg.profiles); return prevMsg.profiles; }
       return null;
     }
@@ -5832,7 +5899,9 @@
     // ---------- Forum posts ----------
     async function loadThreads() {
       const { data } = await supabaseClient.from('threads').select('*').eq('channel_id', curCh.id).order('created_at', { ascending: false });
-      threads = (data || []).map(r => ({ ...r, profiles: fastProfileFor(r.author_id || r.user_id) || { id: r.author_id || r.user_id, username: 'User' } }));
+      const rawThreads = data || [];
+      await ensureProfilesLoaded(rawThreads.map(t => t.author_id || t.user_id));
+      threads = rawThreads.map(r => ({ ...r, profiles: fastProfileFor(r.author_id || r.user_id) || { id: r.author_id || r.user_id, username: 'User' } }));
       renderChat();
     }
 
@@ -5858,7 +5927,9 @@
       let q = supabaseClient.from('messages').select('*').eq('channel_id', curCh.id);
       q = curThread ? q.eq('thread_id', curThread.id) : q.is('thread_id', null);
       const { data } = await q.order('id', { ascending: false }).limit(60);
-      msgs = (data || []).reverse().map(r => ({ ...r, profiles: fastProfileFor(r.user_id) || { id: r.user_id, username: 'User' } }));
+      const rawMsgs = (data || []).reverse();
+      await ensureProfilesLoaded(rawMsgs.map(m => m.user_id));
+      msgs = rawMsgs.map(r => ({ ...r, profiles: fastProfileFor(r.user_id) || { id: r.user_id, username: 'User' } }));
       await Promise.all([loadChannelThreads(), loadPollVotes(), loadReactions()]);
       renderChat();
     }
@@ -6124,8 +6195,12 @@
         supabaseClient.from('dm_group_members').select('user_id').eq('group_id', gid),
         supabaseClient.from('dm_group_messages').select('*').eq('group_id', gid).order('id', { ascending: false }).limit(60)
       ]);
-      gdmMembers = (mRes.data || []).map(x => fastProfileFor(x.user_id) || { id: x.user_id, username: 'Member' }).filter(Boolean);
-      msgs = (msgRes.data || []).reverse().map(r => ({
+      const gUids = (mRes.data || []).map(x => x.user_id).filter(Boolean);
+      const rawGdmMsgs = (msgRes.data || []).reverse();
+      const allUids = [...gUids, ...rawGdmMsgs.map(m => m.sender).filter(Boolean)];
+      await ensureProfilesLoaded(allUids);
+      gdmMembers = gUids.map(uid => fastProfileFor(uid) || { id: uid, username: 'Member' });
+      msgs = rawGdmMsgs.map(r => ({
         ...r, user_id: r.sender, dm: true, gdm: true,
         profiles: gdmMembers.find(u => u.id === r.sender) || fastProfileFor(r.sender) || { id: r.sender, username: 'Member' }
       }));
@@ -6235,7 +6310,10 @@
           q = curThread ? q.eq('thread_id', curThread.id) : q.is('thread_id', null);
           if (afterId) q = q.gt('id', afterId);
           const { data } = await q.order('id', { ascending: true }).limit(60);
-          if (data && data.length) data.forEach(r => addMsg({ ...r, profiles: fastProfileFor(r.user_id) || { id: r.user_id, username: 'User' } }));
+          if (data && data.length) {
+            await ensureProfilesLoaded(data.map(m => m.user_id));
+            data.forEach(r => addMsg({ ...r, profiles: fastProfileFor(r.user_id) || { id: r.user_id, username: 'User' } }));
+          }
         }
       } catch (e) {}
     }
@@ -10154,7 +10232,9 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       sideThreadMsgs = [];
       renderSideDrawer();
       const { data } = await supabaseClient.from('messages').select('*').eq('thread_id', thr.id).order('created_at', { ascending: true }).limit(200);
-      sideThreadMsgs = (data || []).map(r => ({ ...r, profiles: fastProfileFor(r.user_id) || { id: r.user_id, username: 'User' } }));
+      const rawSideMsgs = data || [];
+      await ensureProfilesLoaded(rawSideMsgs.map(m => m.user_id));
+      sideThreadMsgs = rawSideMsgs.map(r => ({ ...r, profiles: fastProfileFor(r.user_id) || { id: r.user_id, username: 'User' } }));
       renderSideDrawer();
     }
 
