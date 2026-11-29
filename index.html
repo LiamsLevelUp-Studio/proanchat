@@ -889,6 +889,9 @@
     .bdg-u.on { border-color: var(--accent); background: #ffffff1a; box-shadow: 0 0 0 1px var(--accent) inset; }
     .bdg-u small { color: var(--mute); font-size: 11px; }
     .bdg-sql-warn { border-color: #f0b13266; background: #f0b13214; }
+    .bdg-mgr-row.is-hidden .bdg { opacity: .4; filter: grayscale(.65); }
+    .bdg-state { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #23a55926; color: #4ade80; }
+    .bdg-state.off { background: #ffffff14; color: var(--mute); }
 
     /* Roles */
     .mbox.wide { width: 600px; }
@@ -2288,10 +2291,18 @@
         : `background:${cb.color}2b;color:${cb.color};border-color:${cb.color}66`;
       return `<span class="bdg custom" style="${style}" title="${escapeHtml(cb.title)}">${ico}${ico && txt ? ' ' : ''}${txt}</span>`;
     };
-    const badgePills = (p, full) => [...(cur && cur.owner_id === p?.id ? ['owner'] : []), ...(p?.badges || [])]
-      .filter(k => BADGES[k] || parseCustomBadge(k))
-      .sort((a, b) => (b === 'site_owner') - (a === 'site_owner'))
-      .map(k => renderOneBadge(k, full)).join('');
+    const HIDDEN_BADGE_PFX = 'hb:';
+    const ownedBadges = p => (p?.badges || []).filter(k => typeof k === 'string' && !k.startsWith(HIDDEN_BADGE_PFX) && (BADGES[k] || parseCustomBadge(k)));
+    const hiddenBadgeSet = p => new Set((p?.badges || []).filter(k => typeof k === 'string' && k.startsWith(HIDDEN_BADGE_PFX)).map(k => k.slice(HIDDEN_BADGE_PFX.length)));
+    const visibleBadges = (p, includeServerOwner = true) => {
+      const hidden = hiddenBadgeSet(p);
+      if (hidden.has('*')) return [];
+      const base = [...(includeServerOwner && cur && cur.owner_id === p?.id ? ['owner'] : []), ...ownedBadges(p)];
+      return base
+        .filter(k => !hidden.has(k))
+        .sort((a, b) => (b === 'site_owner') - (a === 'site_owner'));
+    };
+    const badgePills = (p, full) => visibleBadges(p, true).map(k => renderOneBadge(k, full)).join('');
     const roleColor = uid => { if (!cur) return null; const r = roles.find(x => memberRoles.some(m => m.user_id === uid && m.role_id === x.id)); return r ? safeColor(r.color) : null; };
     const STYLES = [['solid', 'Solid'], ['gradient', 'Gradient'], ['holo', 'Holographic']];
     const roleStyleAttr = r => r.style === 'holo' ? 'class="holo"' : r.style === 'gradient'
@@ -2304,7 +2315,7 @@
     // the highest role that actually has a colour or style (plain grey roles are ignored, like Discord)
     const roleAttr = uid => { const r = userRoles(uid).find(x => x.style === 'gradient' || x.style === 'holo' || safeColor(x.color).toLowerCase() !== '#99aab5'); return r ? roleStyleAttr(r) : ''; };
     const roleIcon = uid => { const r = userRoles(uid).find(x => x.icon); return r ? iconHtml(r) : ''; };
-    const isFounder = p => (p?.badges || []).includes('site_owner');
+    const isFounder = p => ownedBadges(p).includes('site_owner');
     const nameHtml = p => `<b ${roleAttr(p?.id)} ${isFounder(p) ? 'data-f' : ''} onclick="showProfile('${p?.id}')">${escapeHtml(p?.username)}</b>${roleIcon(p?.id)}${srvTagPill(p?.id)}${badgePills(p)}`;
     const formatDateTime = d => new Date(d).toLocaleString([], { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: !S.h24 });
     const formatTime = d => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !S.h24 });
@@ -7995,6 +8006,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       system: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM7 9h2v2H7V9zm3 0h2v2h-2V9zm3 0h2v2h-2V9zm3 0h2v2h-2V9zm-9 4h10v2H7v-2z"/></svg>',
       language: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12.9 15l-2.5-2.5.1-.1A17.5 17.5 0 0 0 14 6h3V4h-7V2H8v2H1v2h11.2a15.7 15.7 0 0 1-3.1 5.4 15.6 15.6 0 0 1-2.3-3.4H4.8a17.6 17.6 0 0 0 3 4.6L3.3 17l1.4 1.4 4.5-4.5 2.5 2.5.7-1.4zM18.5 10h-2L12 22h2l1.1-3h4.8L21 22h2l-4.5-12zm-2.6 7l1.6-4.3 1.6 4.3h-3.2z"/></svg>',
       emojis: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm7 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm-3.5 7.5c-2.6 0-4.8-1.6-5.6-3.8h11.2c-.8 2.2-3 3.8-5.6 3.8z"/></svg>',
+      mybadges: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9-4.3-4.1 5.9-.9L12 2z"/></svg>',
       badges: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.9L12 15.4 6.8 18.2l1-5.9-4.3-4.1 5.9-.9L12 2z"/></svg>',
       perks: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2L4.5 7v10L12 22l7.5-5V7L12 2z"/></svg>',
       games: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M21 6H3a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>',
@@ -8103,18 +8115,157 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
       { icon: '🚀', label: 'BOOSTER', title: 'Early Supporter', color: '#ec4899' }
     ];
 
+    function syncBadgeStateLocally(targetId, fullBadges) {
+      if (targetId === me.id) me.badges = [...fullBadges];
+      badgeUsers = badgeUsers.map(u => u.id === targetId ? { ...u, badges: [...fullBadges] } : u);
+      members.forEach(m => { if (m.id === targetId) m.badges = [...fullBadges]; });
+      msgs.forEach(m => { if (m.user_id === targetId && m.profiles) m.profiles.badges = [...fullBadges]; });
+      friendRows.forEach(f => {
+        if (f.r?.id === targetId) f.r.badges = [...fullBadges];
+        if (f.a?.id === targetId) f.a.badges = [...fullBadges];
+      });
+      renderMe(); renderMembers(); renderChat(true);
+      if (!cur && !dmWith && typeof showFriends === 'function') renderAll();
+      pv();
+    }
+
+    function myBadgesCardHtml(compact = false) {
+      if (!me) return '';
+      const owned = ownedBadges(me);
+      const hidden = hiddenBadgeSet(me);
+      const ownsAnyServer = servers.some(s => s.owner_id === me.id);
+      const items = [
+        ...(ownsAnyServer ? [{ key: 'owner', isOwner: true, idx: -1, desc: 'Server Owner (shown in servers you own)' }] : []),
+        ...owned.map((k, idx) => {
+          const cb = parseCustomBadge(k);
+          return { key: k, isOwner: false, idx, desc: BADGES[k] ? BADGES[k][1] : (cb ? (cb.title || cb.label || 'Custom Badge') : k) };
+        })
+      ];
+      if (!items.length) {
+        return `<p class="ts" style="margin:0">You haven't been given any badges yet. Once a badge is granted to your account, you can choose whether to wear or hide it here.</p>`;
+      }
+      const wornCount = items.filter(it => !hidden.has('*') && !hidden.has(it.key)).length;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="ts" style="margin:0">Wearing <b>${wornCount}</b> of <b>${items.length}</b> ${items.length === 1 ? 'badge' : 'badges'} you own.</span>
+          <div style="display:flex;gap:6px">
+            <button class="b g" style="padding:4px 10px;font-size:12px" ${wornCount === items.length ? 'disabled' : ''} onclick="setAllMyBadgesHidden(false)">Wear All</button>
+            <button class="b g" style="padding:4px 10px;font-size:12px" ${wornCount === 0 ? 'disabled' : ''} onclick="setAllMyBadgesHidden(true)">Hide All</button>
+          </div>
+        </div>
+        ${items.map(it => {
+          const isHidden = hidden.has('*') || hidden.has(it.key);
+          const enc = encodeURIComponent(it.key).replace(/'/g, '%27');
+          return `<div class="bdg-mgr-row ${isHidden ? 'is-hidden' : ''}">
+            ${renderOneBadge(it.key, !compact)}
+            <span class="ts" style="margin:0;flex:1;min-width:120px">${escapeHtml(it.desc)}</span>
+            <span class="bdg-state ${isHidden ? 'off' : ''}">${isHidden ? 'Hidden' : 'Wearing'}</span>
+            ${!it.isOwner && owned.length > 1 ? `
+              <button class="b g" style="padding:4px 8px;font-size:12px" ${it.idx === 0 ? 'disabled' : ''} onclick="moveMyBadge(${it.idx},-1)" title="Move up">↑</button>
+              <button class="b g" style="padding:4px 8px;font-size:12px" ${it.idx === owned.length - 1 ? 'disabled' : ''} onclick="moveMyBadge(${it.idx},1)" title="Move down">↓</button>
+            ` : ''}
+            <input type="checkbox" class="tg" ${!isHidden ? 'checked' : ''} title="${isHidden ? 'Wear this badge' : 'Hide this badge'}" onchange="toggleMyBadgeVisibility('${enc}',this.checked)">
+          </div>`;
+        }).join('')}`;
+    }
+
+    function refreshMyBadgesViews() {
+      const box = $('#my-badges-box');
+      if (box) box.innerHTML = myBadgesCardHtml(true);
+      const page = $('#my-badges-page');
+      if (page) page.innerHTML = `<p class="ts">Choose which of your earned or granted badges to wear publicly or hide from your profile and messages.</p><div class="card2">${myBadgesCardHtml(false)}</div>`;
+    }
+
+    async function saveMyBadgeLoadout(nextOwned, nextHiddenSet) {
+      if (!me) return false;
+      const actualOwned = ownedBadges(me);
+      const actualSet = new Set(actualOwned);
+      const cleanOwned = [];
+      const seen = new Set();
+      for (const k of (nextOwned || actualOwned)) {
+        if (!actualSet.has(k) || seen.has(k)) continue;
+        seen.add(k);
+        cleanOwned.push(k);
+      }
+      for (const k of actualOwned) {
+        if (!seen.has(k)) { seen.add(k); cleanOwned.push(k); }
+      }
+      const allowedHidden = new Set([...cleanOwned, ...(servers.some(s => s.owner_id === me.id) ? ['owner'] : [])]);
+      const hiddenMarkers = [...nextHiddenSet]
+        .filter(k => allowedHidden.has(k))
+        .map(k => HIDDEN_BADGE_PFX + k);
+      const finalBadges = [...cleanOwned, ...hiddenMarkers];
+      const { error } = await supabaseClient.from('profiles').update({ badges: finalBadges }).eq('id', me.id);
+      if (error) { toast(error.message); return false; }
+      syncBadgeStateLocally(me.id, finalBadges);
+      refreshMyBadgesViews();
+      return true;
+    }
+
+    async function toggleMyBadgeVisibility(encodedKey, show) {
+      if (!me) return;
+      let key = '';
+      try { key = decodeURIComponent(encodedKey); } catch (e) { return; }
+      const owned = ownedBadges(me);
+      const ownsServer = key === 'owner' && servers.some(s => s.owner_id === me.id);
+      if (!ownsServer && !owned.includes(key)) return toast("You don't own that badge.");
+      const hidden = hiddenBadgeSet(me);
+      if (hidden.has('*')) {
+        hidden.delete('*');
+        owned.forEach(k => hidden.add(k));
+        if (servers.some(s => s.owner_id === me.id)) hidden.add('owner');
+      }
+      if (show) hidden.delete(key);
+      else hidden.add(key);
+      if (await saveMyBadgeLoadout(owned, hidden)) {
+        toast(show ? 'Badge equipped' : 'Badge hidden');
+      }
+    }
+
+    async function setAllMyBadgesHidden(hideAll) {
+      if (!me) return;
+      const owned = ownedBadges(me);
+      const hidden = new Set();
+      if (hideAll) {
+        owned.forEach(k => hidden.add(k));
+        if (servers.some(s => s.owner_id === me.id)) hidden.add('owner');
+      }
+      if (await saveMyBadgeLoadout(owned, hidden)) {
+        toast(hideAll ? 'All badges hidden' : 'All badges equipped');
+      }
+    }
+
+    async function moveMyBadge(idx, dir) {
+      if (!me) return;
+      const owned = [...ownedBadges(me)];
+      const to = idx + dir;
+      if (idx < 0 || idx >= owned.length || to < 0 || to >= owned.length) return;
+      [owned[idx], owned[to]] = [owned[to], owned[idx]];
+      const hidden = hiddenBadgeSet(me);
+      if (hidden.has('*')) {
+        hidden.delete('*');
+        owned.forEach(k => hidden.add(k));
+      }
+      await saveMyBadgeLoadout(owned, hidden);
+    }
+
     async function saveTargetBadges(targetId, nextBadges) {
       if (!isBadgeOwner()) return toast('Only Proanfun can manage badges.');
       if (!targetId) return false;
+      const existingUser = targetId === me.id ? me : (badgeUsers.find(u => u.id === targetId) || members.find(u => u.id === targetId));
+      const existingHidden = hiddenBadgeSet(existingUser);
       const seen = new Set();
-      const clean = [];
+      const cleanOwned = [];
       for (const b of (nextBadges || [])) {
-        if (typeof b !== 'string' || !b) continue;
+        if (typeof b !== 'string' || !b || b.startsWith(HIDDEN_BADGE_PFX)) continue;
         if (!(BADGES[b] || parseCustomBadge(b))) continue;
         if (seen.has(b)) continue;
         seen.add(b);
-        clean.push(b);
+        cleanOwned.push(b);
       }
+      const preservedHidden = [...existingHidden]
+        .filter(k => k === '*' || k === 'owner' || seen.has(k))
+        .map(k => HIDDEN_BADGE_PFX + k);
+      const clean = [...cleanOwned, ...preservedHidden];
 
       let ok = false;
       const { error: rpcErr } = await supabaseClient.rpc('set_user_badges', { target_user_id: targetId, new_badges: clean });
@@ -8139,16 +8290,7 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
       }
 
       if (!ok) return false;
-      if (targetId === me.id) me.badges = [...clean];
-      badgeUsers = badgeUsers.map(u => u.id === targetId ? { ...u, badges: [...clean] } : u);
-      members.forEach(m => { if (m.id === targetId) m.badges = [...clean]; });
-      msgs.forEach(m => { if (m.user_id === targetId && m.profiles) m.profiles.badges = [...clean]; });
-      friendRows.forEach(f => {
-        if (f.r?.id === targetId) f.r.badges = [...clean];
-        if (f.a?.id === targetId) f.a.badges = [...clean];
-      });
-      renderMe(); renderMembers(); renderChat(true);
-      if (!cur && !dmWith && typeof showFriends === 'function') renderAll();
+      syncBadgeStateLocally(targetId, clean);
       return true;
     }
 
@@ -8187,7 +8329,7 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
         if (err) err.textContent = 'Enter an emoji / image URL or a badge label.';
         return;
       }
-      const existing = [...(target.badges || [])];
+      const existing = ownedBadges(target);
       const dup = existing.some(k => {
         const cb = parseCustomBadge(k);
         return cb && cb.icon === icon && cb.label.toLowerCase() === label.toLowerCase();
@@ -8207,7 +8349,7 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
       if (!isBadgeOwner() || !BADGES[key] || key === 'owner') return;
       const target = getBadgeTarget();
       if (!target) return;
-      const curList = [...(target.badges || [])];
+      const curList = ownedBadges(target);
       const has = curList.includes(key);
       const next = has ? curList.filter(k => k !== key) : [...curList, key];
       if (await saveTargetBadges(target.id, next)) {
@@ -8221,7 +8363,7 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
       const target = getBadgeTarget();
       const p = BADGE_PRESETS[idx];
       if (!target || !p) return;
-      const curList = [...(target.badges || [])];
+      const curList = ownedBadges(target);
       const matchIdx = curList.findIndex(k => {
         const cb = parseCustomBadge(k);
         return cb && cb.icon === p.icon && cb.label === p.label;
@@ -8243,7 +8385,7 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
       try { raw = decodeURIComponent(encodedRaw); } catch (e) { return; }
       const want = parseCustomBadge(raw);
       if (!want) return;
-      const curList = [...(target.badges || [])];
+      const curList = ownedBadges(target);
       const matchIdx = curList.findIndex(k => {
         const cb = parseCustomBadge(k);
         return cb && cb.icon === want.icon && cb.label.toLowerCase() === want.label.toLowerCase();
@@ -8260,7 +8402,7 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
       if (!isBadgeOwner()) return;
       const target = getBadgeTarget();
       if (!target) return;
-      const curList = [...(target.badges || [])];
+      const curList = ownedBadges(target);
       if (idx < 0 || idx >= curList.length) return;
       curList.splice(idx, 1);
       if (await saveTargetBadges(target.id, curList)) { toast(`Took badge away from ${target.username}`); settings('badges'); }
@@ -8270,7 +8412,7 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
       if (!isBadgeOwner()) return;
       const target = getBadgeTarget();
       if (!target) return;
-      const curList = [...(target.badges || [])];
+      const curList = ownedBadges(target);
       const to = idx + dir;
       if (to < 0 || to >= curList.length) return;
       const tmp = curList[idx];
@@ -8386,6 +8528,10 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
                     return `<option value="${s.id}" ${S.activeServerTag === s.id ? 'selected' : ''}>[${sm.tag_text}] ${escapeHtml(s.name)}</option>`;
                   }).join('')}
                 </select>
+              </div>
+              <div class="prof-sec">
+                <div class="prof-sec-h"><span>My Badges</span></div>
+                <div id="my-badges-box">${myBadgesCardHtml(true)}</div>
               </div>
               <div class="prof-sec">
                 <label class="f" style="margin-top:0">About Me</label>
@@ -8601,18 +8747,19 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
             ${cur ? `<div class="perk"><span>Current Server ID</span><i><code class="mono">${escapeHtml(cur.id)}</code> <button class="b g" style="padding:3px 8px;font-size:11px;margin-left:6px" onclick="copyId('Server','${cur.id}')">Copy</button></i></div>` : ''}
             ${curCh ? `<div class="perk" style="border:0"><span>Current Channel ID</span><i><code class="mono">${escapeHtml(curCh.id)}</code> <button class="b g" style="padding:3px 8px;font-size:11px;margin-left:6px" onclick="copyId('Channel','${curCh.id}')">Copy</button></i></div>` : ''}
           </div>` : ''}`],
+        mybadges: ['My Badges', `<div id="my-badges-page"><p class="ts">Choose which of your earned or granted badges to wear publicly or hide from your profile and messages.</p><div class="card2">${myBadgesCardHtml(false)}</div></div>`],
         ...(isBadgeOwner() ? {
           badges: ['Badges (Owner Only)', (() => {
             if (!badgeTargetId && me) badgeTargetId = me.id;
             const allPeople = allKnownBadgeUsers();
             const target = getBadgeTarget();
-            const active = target?.badges || [];
+            const active = ownedBadges(target);
             const isSelf = target?.id === me.id;
             const quickEmojis = ['⚡', '🔥', '👑', '💎', '🛡️', '🎮', '✨', '🚀', '🏆', '❤️', '🌟', '🎵'];
             const builtIns = ['site_owner', 'og', 'tester'];
             const sharedCustom = [];
             const seenCustom = new Set();
-            allPeople.forEach(u => (u.badges || []).forEach(raw => {
+            allPeople.forEach(u => ownedBadges(u).forEach(raw => {
               const cb = parseCustomBadge(raw);
               if (!cb) return;
               const isPreset = BADGE_PRESETS.some(p => p.icon === cb.icon && p.label === cb.label);
@@ -8636,7 +8783,7 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
                   ${allPeople.map(u => `<button class="bdg-u ${u.id === target?.id ? 'on' : ''}" data-name="${escapeHtml((u.username || '').toLowerCase())}" onclick="selectBadgeTarget('${u.id}')">
                     ${avatarHtml(u, 22)}
                     <span>${escapeHtml(u.username)}${u.id === me.id ? ' <small>(You)</small>' : ''}</span>
-                    ${(u.badges || []).length ? `<small>· ${(u.badges || []).length}</small>` : ''}
+                    ${ownedBadges(u).length ? `<small>· ${ownedBadges(u).length}</small>` : ''}
                   </button>`).join('')}
                 </div>
               </div>
@@ -8734,7 +8881,8 @@ GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;
         { sep: 1 },
         { g: 'Expression' },
         ['emojis', 'Emojis &amp; Stickers'],
-        ...(isBadgeOwner() ? [['badges', 'Badges']] : []),
+        ['mybadges', 'My Badges'],
+        ...(isBadgeOwner() ? [['badges', 'Manage Badges']] : []),
         ['perks', 'Perks &amp; Nitro'],
         { sep: 1 },
         { g: 'Games & Apps' },
