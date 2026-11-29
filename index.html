@@ -890,6 +890,13 @@
     .bdg-u small { color: var(--mute); font-size: 11px; }
     .bdg-sql-warn { border-color: #f0b13266; background: #f0b13214; }
     .bdg-mgr-row.is-hidden .bdg { opacity: .4; filter: grayscale(.65); }
+    .bdg-mgr-row[draggable="true"], #rlist .frow[draggable="true"] { cursor: grab; user-select: none; -webkit-user-select: none; transition: box-shadow .12s, opacity .12s, background .12s; }
+    .bdg-mgr-row[draggable="true"]:hover, #rlist .frow[draggable="true"]:hover { background: #ffffff0c; }
+    .bdg-mgr-row.dragging, #rlist .frow.dragging { opacity: .45; }
+    .bdg-mgr-row.drop-before, #rlist .frow.drop-before { box-shadow: inset 0 2px 0 var(--green, #23a559); }
+    .bdg-mgr-row.drop-after, #rlist .frow.drop-after { box-shadow: inset 0 -2px 0 var(--green, #23a559); }
+    .bdg-drag-grip { font-size: 13px; letter-spacing: -1px; color: var(--mute); opacity: .55; flex: none; cursor: grab; line-height: 1; padding: 2px 3px; transition: opacity .12s, color .12s; }
+    .bdg-mgr-row[draggable="true"]:hover .bdg-drag-grip, #rlist .frow[draggable="true"]:hover .bdg-drag-grip { opacity: 1; color: var(--text); }
     .bdg-state { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #23a55926; color: #4ade80; }
     .bdg-state.off { background: #ffffff14; color: var(--mute); }
 
@@ -2515,6 +2522,7 @@
     let platformModChan = null;
     let managerSqlMissing = false;
     const isPlatformManager = () => Boolean(me && platformAccess?.is_manager && platformAccess?.manager_id === me.id);
+    const canManageBadges = () => Boolean(isBadgeOwner() || isPlatformManager());
     const canAccessManagerTab = () => Boolean(isBadgeOwner() || isPlatformManager());
     let servers = [];        // servers I belong to
     let cur = null;          // the selected server
@@ -3667,10 +3675,15 @@
           const prevMgr = isPlatformManager();
           await checkPlatformAccess(meEmail);
           const nowMgr = isPlatformManager();
-          if (!prevMgr && nowMgr) toast('You were assigned as the Proanchat Site Manager!');
-          else if (prevMgr && !nowMgr) {
+          if (!prevMgr && nowMgr) {
+            toast('You were assigned as the Proanchat Site Manager!');
+            if ($('#set') && !$('#set').dataset.kind) settings($('#set').dataset.tab || 'account');
+          } else if (prevMgr && !nowMgr) {
             toast('Your Site Manager role was removed.');
-            if ($('#set') && $('#mgr-panel')) settings('account');
+            if ($('#set') && !$('#set').dataset.kind) {
+              const curTab = $('#set').dataset.tab || 'account';
+              settings(['manager', 'badges'].includes(curTab) && !isBadgeOwner() ? 'account' : curTab);
+            }
           }
           return;
         }
@@ -5565,10 +5578,17 @@
       const mob = `<div class="tabs mob" style="overflow-x:auto;flex-wrap:nowrap">${NAV.filter(Array.isArray).map(n => `<button class="tab ${n[0] === tab ? 'on' : ''}" style="white-space:nowrap;${n[0] === '__del' ? 'color:var(--red)' : ''}" onclick="${go(n[0])}">${n[1]}</button>`).join('')}</div>`;
       const wide = ['profile', 'tag', 'insights', 'webpage'].includes(tab);
       let el = $('#set');
+      const sameServerTab = Boolean(el && el.dataset.kind === 'server' && el.dataset.tab === tab);
+      const prevMainScroll = sameServerTab ? ($('#setmain')?.scrollTop || 0) : 0;
+      const prevNavScroll = (!firstOpen && el && el.dataset.kind === 'server') ? ($('#setnav')?.scrollTop || 0) : 0;
       if (!el) { el = document.createElement('div'); el.id = 'set'; document.body.append(el); }
       el.dataset.kind = 'server';
+      el.dataset.tab = tab;
       const renderFn = pages[tab] || srvProfileHtml;
       el.innerHTML = `<div id="setnav"><div>${nav}</div></div><div id="setmain"><div class="${wide ? 'wide' : ''}">${mob}${renderFn()}</div></div><button id="setx" title="Close (Esc)" onclick="closeSet()">✕</button><span class="esc">ESC</span>`;
+      if (prevNavScroll && $('#setnav')) $('#setnav').scrollTop = prevNavScroll;
+      if (prevMainScroll && $('#setmain')) $('#setmain').scrollTop = prevMainScroll;
+      if (tab === 'roles' && !sset.rid && typeof wireRoleDrag === 'function') wireRoleDrag();
     }
 
     function ensureSrvDraft() {
@@ -6204,15 +6224,15 @@
       return roles.filter(r => r.name.toLowerCase().includes(q)).map(r => {
         const n = memberRoles.filter(m => m.role_id === r.id).length, c = safeColor(r.color);
         const copyR = S.devMode ? `<button class="ib" title="Copy Role ID" onclick="copyId('Role','${r.id}')"><span class="id-badge">ID</span></button>` : '';
-        return `<div class="frow"><span class="dotc" style="background:${c}"></span><b ${roleStyleAttr(r)}>${escapeHtml(r.name)}</b>${iconHtml(r)}${(r.perms || []).includes('administrator') ? '<span class="ts">🛡️ Administrator</span>' : ''}<span style="flex:1"></span><span class="ts">${n} 👥</span>${copyR}${canR ? `<button class="ib" title="Move up" onclick="moveRole('${r.id}',-1)">▲</button><button class="ib" title="Move down" onclick="moveRole('${r.id}',1)">▼</button><button class="ib" title="Edit role" onclick="editRole('${r.id}')">✎</button>` : ''}</div>`;
+        return `<div class="frow" ${canR && roles.length > 1 ? `draggable="true" data-drag-key="${r.id}" title="Drag to reorder role"` : ''}>${canR && roles.length > 1 ? '<span class="bdg-drag-grip" title="Drag to reorder">⋮⋮</span>' : ''}<span class="dotc" style="background:${c}"></span><b ${roleStyleAttr(r)}>${escapeHtml(r.name)}</b>${iconHtml(r)}${(r.perms || []).includes('administrator') ? '<span class="ts">🛡️ Administrator</span>' : ''}<span style="flex:1"></span><span class="ts">${n} 👥</span>${copyR}${canR ? `<button class="ib" title="Move up" onclick="moveRole('${r.id}',-1)">▲</button><button class="ib" title="Move down" onclick="moveRole('${r.id}',1)">▼</button><button class="ib" title="Edit role" onclick="editRole('${r.id}')">✎</button>` : ''}</div>`;
       }).join('') || '<p class="ts">No roles yet.</p>';
     }
 
     function rolesHtml() {
       if (sset.rid) return roleEditHtml();
       return `<h2>Roles</h2><p>Use roles to group your server members and assign permissions.</p>
-        <div class="srow" style="gap:8px"><div class="nm2" style="flex:1"><span>🔍</span><input placeholder="Search Roles" value="${escapeHtml(sset.q)}" oninput="sset.q=this.value;$('#rlist').innerHTML=rolesListHtml()"></div>${can('manage_roles') ? '<button class="b" onclick="newRole()">Create Role</button>' : ''}</div>
-        <p class="ts">Members use the colour of the highest role they have on this list. Use the arrows to reorder roles.</p><div id="rlist">${rolesListHtml()}</div>`;
+        <div class="srow" style="gap:8px"><div class="nm2" style="flex:1"><span>🔍</span><input placeholder="Search Roles" value="${escapeHtml(sset.q)}" oninput="sset.q=this.value;$('#rlist').innerHTML=rolesListHtml();wireRoleDrag()"></div>${can('manage_roles') ? '<button class="b" onclick="newRole()">Create Role</button>' : ''}</div>
+        <p class="ts">Members use the colour of the highest role they have on this list. Drag roles or use the arrows to reorder.</p><div id="rlist">${rolesListHtml()}</div>`;
     }
 
     function roleEditHtml() {
@@ -6277,12 +6297,52 @@
       serverSettings('roles'); renderMembers(); renderChat(true); renderSide();
     }
 
+    function refreshRolesListView() {
+      const rl = $('#rlist');
+      if (rl) {
+        rl.innerHTML = rolesListHtml();
+        wireRoleDrag();
+      } else if ($('#set')?.dataset.kind === 'server' && sset.tab === 'roles' && !sset.rid) {
+        serverSettings('roles');
+      }
+      renderMembers();
+      renderChat(true);
+    }
+
+    let roleSaveChain = Promise.resolve();
+    function persistRolePositions() {
+      const snapshot = roles.map((r, k) => ({ id: r.id, position: k, changed: r.position !== k }));
+      roles.forEach((r, k) => { r.position = k; });
+      roleSaveChain = roleSaveChain.then(() =>
+        Promise.all(snapshot.map(it => it.changed ? supabaseClient.from('roles').update({ position: it.position }).eq('id', it.id) : null))
+      ).catch(() => {});
+    }
+
+    function wireRoleDrag() {
+      wireRowDragList('#rlist', '.frow[data-drag-key]', (srcId, targetId, after) => {
+        reorderRoles(srcId, targetId, after);
+      });
+    }
+
+    function reorderRoles(srcId, targetId, after = false) {
+      if (!can('manage_roles') || !srcId || !targetId || srcId === targetId) return;
+      const from = roles.findIndex(r => r.id === srcId);
+      if (from < 0) return;
+      const [moved] = roles.splice(from, 1);
+      let to = roles.findIndex(r => r.id === targetId);
+      if (to < 0) { roles.splice(from, 0, moved); return; }
+      if (after) to += 1;
+      roles.splice(to, 0, moved);
+      refreshRolesListView();
+      persistRolePositions();
+    }
+
     async function moveRole(id, dir) {
       const i = roles.findIndex(r => r.id === id), j = i + dir;
-      if (j < 0 || j >= roles.length) return;
+      if (i < 0 || j < 0 || j >= roles.length) return;
       [roles[i], roles[j]] = [roles[j], roles[i]];
-      await Promise.all(roles.map((r, k) => { if (r.position === k) return null; r.position = k; return supabaseClient.from('roles').update({ position: k }).eq('id', r.id); }));
-      serverSettings('roles'); renderMembers(); renderChat(true);
+      refreshRolesListView();
+      persistRolePositions();
     }
 
     function filterRows(v) { document.querySelectorAll('#msgs .frow[data-n]').forEach(r => { r.style.display = r.dataset.n.includes(v.toLowerCase()) ? '' : 'none'; }); }
@@ -9020,7 +9080,25 @@ BEGIN
   RETURN true;
 END;
 $$;
-GRANT EXECUTE ON FUNCTION public.revoke_platform_moderation(bigint) TO authenticated;`;
+GRANT EXECUTE ON FUNCTION public.revoke_platform_moderation(bigint) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.set_user_badges(target_user_id uuid, new_badges text[])
+RETURNS text[] LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth AS $$
+DECLARE uid uuid := auth.uid(); caller_is_owner boolean := false; caller_is_mgr boolean := false; clean_badges text[] := COALESCE(new_badges, ARRAY[]::text[]); is_jsonb boolean := false;
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  caller_is_owner := public.is_platform_owner(uid);
+  caller_is_mgr := public.is_platform_manager(uid);
+  IF NOT caller_is_owner AND NOT caller_is_mgr THEN RAISE EXCEPTION 'Only Proanfun or the assigned Site Manager can manage badges for other users.'; END IF;
+  IF public.is_platform_owner(target_user_id) AND NOT caller_is_owner AND NOT ('site_owner' = ANY(clean_badges)) THEN clean_badges := array_prepend('site_owner', clean_badges); END IF;
+  SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'profiles' AND column_name = 'badges' AND data_type = 'jsonb') INTO is_jsonb;
+  IF is_jsonb THEN UPDATE public.profiles SET badges = to_jsonb(clean_badges) WHERE id = target_user_id;
+  ELSE UPDATE public.profiles SET badges = clean_badges WHERE id = target_user_id; END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Target user profile not found.'; END IF;
+  RETURN clean_badges;
+END;
+$$;
+GRANT EXECUTE ON FUNCTION public.set_user_badges(uuid, text[]) TO authenticated;`;
 
     function copyManagerAdminSql() {
       navigator.clipboard.writeText(MANAGER_ADMIN_SQL).then(
@@ -9205,7 +9283,10 @@ GRANT EXECUTE ON FUNCTION public.revoke_platform_moderation(bigint) TO authentic
         <div class="card2">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
             <b>Site Manager Slot (1 Max)</b>
-            ${isBadgeOwner() ? '<span class="mgr-pill owner">Owner Control</span>' : '<span class="mgr-pill manager">Active Site Manager</span>'}
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              ${canManageBadges() ? `<button class="b g" style="padding:4px 10px;font-size:12px" onclick="settings('badges')">★ Manage Badges</button>` : ''}
+              ${isBadgeOwner() ? '<span class="mgr-pill owner">Owner Control</span>' : '<span class="mgr-pill manager">Active Site Manager</span>'}
+            </div>
           </div>
           <div class="mgr-slot">
             ${curMgr ? `${avatarHtml(curMgr, 36)}<div class="mgr-row-meta"><b>${escapeHtml(curMgr.username)} <span class="mgr-pill manager">Manager</span></b><small>${escapeHtml(curMgr.email || 'Active Manager')}${curMgr.last_ip ? ` · IP: ${escapeHtml(curMgr.last_ip)}` : ''}</small></div>` : `<div class="mgr-row-meta"><b>No Site Manager Assigned</b><small>Only 1 person can hold this role at a time.</small></div>`}
@@ -9359,17 +9440,28 @@ GRANT EXECUTE ON FUNCTION public.revoke_platform_moderation(bigint) TO authentic
 RETURNS text[]
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, auth
 AS $$
 DECLARE
+  uid uuid := auth.uid();
   caller_email text := lower(coalesce(auth.jwt() ->> 'email', ''));
   is_proanfun boolean := false;
+  is_mgr boolean := false;
+  target_is_owner boolean := false;
   clean_badges text[] := COALESCE(new_badges, ARRAY[]::text[]);
   is_jsonb boolean := false;
 BEGIN
-  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
-  SELECT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND lower(trim(p.username)) = 'proanfun') INTO is_proanfun;
-  IF caller_email <> 'proanfunyt@gmail.com' OR NOT is_proanfun THEN RAISE EXCEPTION 'Only Proanfun can manage badges.'; END IF;
+  IF uid IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  SELECT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = uid AND lower(trim(p.username)) = 'proanfun') INTO is_proanfun;
+  IF caller_email <> 'proanfunyt@gmail.com' THEN
+    SELECT lower(coalesce(au.email, '')) = 'proanfunyt@gmail.com' INTO is_proanfun FROM auth.users au WHERE au.id = uid AND is_proanfun;
+  END IF;
+  IF NOT is_proanfun AND to_regclass('public.platform_manager') IS NOT NULL THEN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.platform_manager WHERE id = 1 AND manager_id = $1)' INTO is_mgr USING uid;
+  END IF;
+  IF NOT is_proanfun AND NOT is_mgr THEN RAISE EXCEPTION 'Only Proanfun or the assigned Site Manager can manage badges for other users.'; END IF;
+  SELECT EXISTS (SELECT 1 FROM public.profiles p LEFT JOIN auth.users au ON au.id = p.id WHERE p.id = target_user_id AND lower(trim(coalesce(p.username, ''))) = 'proanfun' AND lower(coalesce(au.email, '')) = 'proanfunyt@gmail.com') INTO target_is_owner;
+  IF target_is_owner AND NOT is_proanfun AND NOT ('site_owner' = ANY(clean_badges)) THEN clean_badges := array_prepend('site_owner', clean_badges); END IF;
   SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'profiles' AND column_name = 'badges' AND data_type = 'jsonb') INTO is_jsonb;
   IF is_jsonb THEN
     UPDATE public.profiles SET badges = to_jsonb(clean_badges) WHERE id = target_user_id;
@@ -9455,7 +9547,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
     }
 
     async function loadBadgeUsers(forceRender = false) {
-      if (!isBadgeOwner()) return;
+      if (!canManageBadges()) return;
       const { data, error } = await supabaseClient.from('profiles').select('id,username,avatar_url,badges').order('username');
       if (!error && Array.isArray(data)) {
         badgeUsers = data;
@@ -9467,7 +9559,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
     }
 
     function selectBadgeTarget(uid) {
-      if (!isBadgeOwner()) return;
+      if (!canManageBadges()) return;
       badgeTargetId = uid;
       settings('badges');
     }
@@ -9489,7 +9581,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       { icon: '🚀', label: 'BOOSTER', title: 'Early Supporter', color: '#ec4899' }
     ];
 
-    function syncBadgeStateLocally(targetId, fullBadges) {
+    function syncBadgeStateLocally(targetId, fullBadges, cleanOwnedOrder = null) {
       if (targetId === me.id) me.badges = [...fullBadges];
       badgeUsers = badgeUsers.map(u => u.id === targetId ? { ...u, badges: [...fullBadges] } : u);
       members.forEach(m => { if (m.id === targetId) m.badges = [...fullBadges]; });
@@ -9498,9 +9590,72 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         if (f.r?.id === targetId) f.r.badges = [...fullBadges];
         if (f.a?.id === targetId) f.a.badges = [...fullBadges];
       });
+      if (Array.isArray(cleanOwnedOrder)) {
+        const p1 = online.get(targetId);
+        if (p1 && typeof p1 === 'object') p1.badgeOrder = [...cleanOwnedOrder];
+        const p2 = onlineAll.get(targetId);
+        if (p2 && typeof p2 === 'object') p2.badgeOrder = [...cleanOwnedOrder];
+      }
       renderMe(); renderMembers(); renderChat(true);
       if (!cur && !dmWith && typeof showFriends === 'function') renderAll();
       pv();
+    }
+
+    function wireRowDragList(containerSel, rowSel, onDropMove) {
+      const box = $(containerSel);
+      if (!box) return;
+      let dragKey = null;
+      const clear = () => box.querySelectorAll(rowSel).forEach(el => el.classList.remove('drop-before', 'drop-after', 'dragging'));
+      box.querySelectorAll(rowSel).forEach(row => {
+        const key = row.dataset.dragKey;
+        if (key === undefined || key === '') return;
+        let downInCtrl = false;
+        row.onmousedown = e => { downInCtrl = Boolean(e.target.closest('button, input, select, textarea, a')); };
+        row.ondragstart = e => {
+          if (downInCtrl) { e.preventDefault(); return; }
+          dragKey = key;
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', key);
+          }
+          requestAnimationFrame(() => row.classList.add('dragging'));
+        };
+        row.ondragend = () => {
+          dragKey = null;
+          clear();
+        };
+        row.ondragover = e => {
+          if (!dragKey || dragKey === key) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          const rect = row.getBoundingClientRect();
+          const after = e.clientY > rect.top + rect.height / 2;
+          box.querySelectorAll(rowSel).forEach(el => { if (el !== row) el.classList.remove('drop-before', 'drop-after'); });
+          row.classList.toggle('drop-before', !after);
+          row.classList.toggle('drop-after', after);
+        };
+        row.ondragleave = e => {
+          if (!row.contains(e.relatedTarget)) row.classList.remove('drop-before', 'drop-after');
+        };
+        row.ondrop = e => {
+          e.preventDefault();
+          if (!dragKey || dragKey === key) { clear(); return; }
+          const rect = row.getBoundingClientRect();
+          const after = e.clientY > rect.top + rect.height / 2;
+          const src = dragKey;
+          dragKey = null;
+          clear();
+          onDropMove(src, key, after);
+        };
+      });
+    }
+
+    function wireMyBadgesDrag() {
+      const handleDrop = (srcIdxStr, targetIdxStr, after) => {
+        reorderMyBadges(Number(srcIdxStr), Number(targetIdxStr), after);
+      };
+      wireRowDragList('#my-badges-box', '.bdg-mgr-row[data-drag-key]', handleDrop);
+      wireRowDragList('#my-badges-page', '.bdg-mgr-row[data-drag-key]', handleDrop);
     }
 
     function myBadgesCardHtml(compact = false) {
@@ -9520,7 +9675,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       }
       const wornCount = items.filter(it => !hidden.has('*') && !hidden.has(it.key)).length;
       return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-          <span class="ts" style="margin:0">Wearing <b>${wornCount}</b> of <b>${items.length}</b> ${items.length === 1 ? 'badge' : 'badges'} you own.</span>
+          <span class="ts" style="margin:0">Wearing <b>${wornCount}</b> of <b>${items.length}</b> ${items.length === 1 ? 'badge' : 'badges'} you own.${owned.length > 1 ? ' Drag rows or use arrows to reorder.' : ''}</span>
           <div style="display:flex;gap:6px">
             <button class="b g" style="padding:4px 10px;font-size:12px" ${wornCount === items.length ? 'disabled' : ''} onclick="setAllMyBadgesHidden(false)">Wear All</button>
             <button class="b g" style="padding:4px 10px;font-size:12px" ${wornCount === 0 ? 'disabled' : ''} onclick="setAllMyBadgesHidden(true)">Hide All</button>
@@ -9529,11 +9684,13 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         ${items.map(it => {
           const isHidden = hidden.has('*') || hidden.has(it.key);
           const enc = encodeURIComponent(it.key).replace(/'/g, '%27');
-          return `<div class="bdg-mgr-row ${isHidden ? 'is-hidden' : ''}">
+          const canDrag = !it.isOwner && owned.length > 1;
+          return `<div class="bdg-mgr-row ${isHidden ? 'is-hidden' : ''}" ${canDrag ? `draggable="true" data-drag-key="${it.idx}" title="Drag to reorder"` : ''}>
+            ${canDrag ? '<span class="bdg-drag-grip" title="Drag to reorder">⋮⋮</span>' : ''}
             ${renderOneBadge(it.key, !compact)}
             <span class="ts" style="margin:0;flex:1;min-width:120px">${escapeHtml(it.desc)}</span>
             <span class="bdg-state ${isHidden ? 'off' : ''}">${isHidden ? 'Hidden' : 'Wearing'}</span>
-            ${!it.isOwner && owned.length > 1 ? `
+            ${canDrag ? `
               <button class="b g" style="padding:4px 8px;font-size:12px" ${it.idx === 0 ? 'disabled' : ''} onclick="moveMyBadge(${it.idx},-1)" title="Move up">↑</button>
               <button class="b g" style="padding:4px 8px;font-size:12px" ${it.idx === owned.length - 1 ? 'disabled' : ''} onclick="moveMyBadge(${it.idx},1)" title="Move down">↓</button>
             ` : ''}
@@ -9546,9 +9703,11 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       const box = $('#my-badges-box');
       if (box) box.innerHTML = myBadgesCardHtml(true);
       const page = $('#my-badges-page');
-      if (page) page.innerHTML = `<p class="ts">Choose which of your earned or granted badges to wear publicly or hide from your profile and messages.</p><div class="card2">${myBadgesCardHtml(false)}</div>`;
+      if (page) page.innerHTML = `<p class="ts">Choose which of your earned or granted badges to wear publicly or hide from your profile and messages. Drag rows to reorder them.</p><div class="card2">${myBadgesCardHtml(false)}</div>`;
+      wireMyBadgesDrag();
     }
 
+    let myBadgeSaveChain = Promise.resolve();
     async function saveMyBadgeLoadout(nextOwned, nextHiddenSet) {
       if (!me) return false;
       const actualOwned = rawOwnedBadges(me);
@@ -9573,18 +9732,21 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       saveS();
       if (pr) pr.track(presenceTrackPayload());
       if (gp) gp.track(presenceTrackPayload());
-      syncBadgeStateLocally(me.id, finalBadges);
+      syncBadgeStateLocally(me.id, finalBadges, cleanOwned);
       refreshMyBadgesViews();
 
-      try {
-        const { error: myRpcErr } = await supabaseClient.rpc('set_my_badge_loadout', {
-          badge_order: cleanOwned,
-          hidden_badges: cleanHidden
-        });
-        if (myRpcErr && isBadgeOwner()) {
-          await supabaseClient.rpc('set_user_badges', { target_user_id: me.id, new_badges: finalBadges });
-        }
-      } catch (e) {}
+      myBadgeSaveChain = myBadgeSaveChain.then(async () => {
+        try {
+          const { error: myRpcErr } = await supabaseClient.rpc('set_my_badge_loadout', {
+            badge_order: cleanOwned,
+            hidden_badges: cleanHidden
+          });
+          if (myRpcErr && canManageBadges()) {
+            await supabaseClient.rpc('set_user_badges', { target_user_id: me.id, new_badges: finalBadges });
+          }
+        } catch (e) {}
+      });
+      await myBadgeSaveChain;
       return true;
     }
 
@@ -9621,6 +9783,23 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       }
     }
 
+    function reorderMyBadges(fromIdx, toIdx, after = false) {
+      if (!me || fromIdx === toIdx) return;
+      const owned = [...ownedBadges(me)];
+      if (fromIdx < 0 || fromIdx >= owned.length || toIdx < 0 || toIdx >= owned.length) return;
+      const [moved] = owned.splice(fromIdx, 1);
+      let insertAt = fromIdx < toIdx ? toIdx - 1 : toIdx;
+      if (after) insertAt += 1;
+      insertAt = Math.max(0, Math.min(owned.length, insertAt));
+      owned.splice(insertAt, 0, moved);
+      const hidden = hiddenBadgeSet(me);
+      if (hidden.has('*')) {
+        hidden.delete('*');
+        owned.forEach(k => hidden.add(k));
+      }
+      saveMyBadgeLoadout(owned, hidden);
+    }
+
     async function moveMyBadge(idx, dir) {
       if (!me) return;
       const owned = [...ownedBadges(me)];
@@ -9635,9 +9814,59 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       await saveMyBadgeLoadout(owned, hidden);
     }
 
-    async function saveTargetBadges(targetId, nextBadges) {
-      if (!isBadgeOwner()) return toast('Only Proanfun can manage badges.');
-      if (!targetId) return false;
+    function badgeMgrEditableList(target) {
+      if (!target) return [];
+      return target.id === me?.id ? ownedBadges(target) : rawOwnedBadges(target);
+    }
+
+    function badgeMgrActiveCardHtml(target) {
+      const active = badgeMgrEditableList(target);
+      return `<b style="display:block;margin-bottom:6px">${escapeHtml(target.username)}'s Equipped Badges (${active.length})${active.length > 1 ? ' <small class="ts" style="font-weight:400">· Drag to reorder</small>' : ''}</b>
+        <div id="bdg-active-list">
+        ${active.length ? active.map((k, i) => {
+          const cb = parseCustomBadge(k);
+          const desc = BADGES[k] ? BADGES[k][1] : (cb ? cb.title : k);
+          const canDrag = active.length > 1;
+          return `<div class="bdg-mgr-row" ${canDrag ? `draggable="true" data-drag-key="${i}" title="Drag to reorder"` : ''}>
+            ${canDrag ? '<span class="bdg-drag-grip" title="Drag to reorder">⋮⋮</span>' : ''}
+            ${renderOneBadge(k, true)}
+            <span class="ts" style="margin:0;flex:1">${escapeHtml(desc)}</span>
+            <button class="b g" style="padding:4px 8px;font-size:12px" ${i === 0 ? 'disabled' : ''} onclick="moveProfileBadge(${i},-1)" title="Move up">↑</button>
+            <button class="b g" style="padding:4px 8px;font-size:12px" ${i === active.length - 1 ? 'disabled' : ''} onclick="moveProfileBadge(${i},1)" title="Move down">↓</button>
+            <button class="b r" style="padding:4px 10px;font-size:12px" onclick="removeProfileBadge(${i})">Take Away</button>
+          </div>`;
+        }).join('') : `<p class="ts" style="margin:4px 0 0">${escapeHtml(target.username)} has no badges yet. Give one above!</p>`}
+        </div>`;
+    }
+
+    function wireBadgeMgrDrag() {
+      wireRowDragList('#bdg-active-list', '.bdg-mgr-row[data-drag-key]', (srcIdxStr, targetIdxStr, after) => {
+        reorderProfileBadges(Number(srcIdxStr), Number(targetIdxStr), after);
+      });
+    }
+
+    function refreshManageBadgesViews() {
+      const target = getBadgeTarget();
+      if (!target) return;
+      const prev = $('#bdg-live-preview');
+      if (prev) prev.innerHTML = `${avatarHtml(target, 28)} ${nameHtml(target)}`;
+      const card = $('#bdg-active-card');
+      if (card) {
+        card.innerHTML = badgeMgrActiveCardHtml(target);
+        wireBadgeMgrDrag();
+      } else if ($('#set') && !$('#set').dataset.kind && $('#set').dataset.tab === 'badges') {
+        settings('badges');
+      }
+      const uBtn = $(`#bdg-user-list .bdg-u[data-uid="${target.id}"]`);
+      if (uBtn) {
+        const cntEl = uBtn.querySelector('.bdg-u-cnt');
+        const cnt = badgeMgrEditableList(target).length;
+        if (cntEl) cntEl.textContent = cnt ? `· ${cnt}` : '';
+      }
+    }
+
+    let badgeSaveChain = Promise.resolve();
+    function buildTargetBadgesPayload(targetId, nextBadges) {
       const existingUser = targetId === me.id ? me : (badgeUsers.find(u => u.id === targetId) || members.find(u => u.id === targetId));
       const existingHidden = hiddenBadgeSet(existingUser);
       const seen = new Set();
@@ -9653,39 +9882,68 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         .filter(k => k === '*' || k === 'owner' || seen.has(k))
         .map(k => HIDDEN_BADGE_PFX + k);
       const clean = [...cleanOwned, ...preservedHidden];
+      return { cleanOwned, clean, existingHidden, seen };
+    }
 
-      let ok = false;
-      const { error: rpcErr } = await supabaseClient.rpc('set_user_badges', { target_user_id: targetId, new_badges: clean });
-      if (!rpcErr) {
-        ok = true;
-        badgeNeedsSql = false;
-      } else if (targetId === me.id) {
-        const { error: selfErr } = await supabaseClient.from('profiles').update({ badges: clean }).eq('id', me.id);
-        if (selfErr) { toast(selfErr.message); return false; }
-        ok = true;
-      } else {
-        const { data: upData, error: upErr } = await supabaseClient.from('profiles').update({ badges: clean }).eq('id', targetId).select('id,badges');
-        if (!upErr && Array.isArray(upData) && upData.length) {
+    async function saveTargetBadges(targetId, nextBadges, opts = {}) {
+      if (!canManageBadges()) { toast('Only Proanfun or the assigned Site Manager can manage badges.'); return false; }
+      if (!targetId) return false;
+      const { cleanOwned, clean, existingHidden, seen } = buildTargetBadgesPayload(targetId, nextBadges);
+
+      if (opts.optimistic) {
+        if (targetId === me.id) {
+          S.badgeOrder = cleanOwned;
+          S.hiddenBadges = [...existingHidden].filter(k => k === '*' || k === 'owner' || seen.has(k));
+          saveS();
+          if (pr) pr.track(presenceTrackPayload());
+          if (gp) gp.track(presenceTrackPayload());
+        }
+        syncBadgeStateLocally(targetId, clean, cleanOwned);
+        refreshManageBadgesViews();
+      }
+
+      const task = badgeSaveChain.then(async () => {
+        let ok = false;
+        const { data: rpcData, error: rpcErr } = await supabaseClient.rpc('set_user_badges', { target_user_id: targetId, new_badges: clean });
+        if (!rpcErr) {
           ok = true;
           badgeNeedsSql = false;
+          if (Array.isArray(rpcData)) {
+            syncBadgeStateLocally(targetId, rpcData, rpcData.filter(k => typeof k === 'string' && !k.startsWith(HIDDEN_BADGE_PFX)));
+            refreshManageBadgesViews();
+          }
+        } else if (targetId === me.id) {
+          const { error: selfErr } = await supabaseClient.from('profiles').update({ badges: clean }).eq('id', me.id);
+          if (selfErr) { toast(selfErr.message); return false; }
+          ok = true;
         } else {
-          badgeNeedsSql = true;
-          toast('Run badges-admin.sql in Supabase SQL Editor once to edit other users\' badges.');
-          settings('badges');
-          return false;
+          const { data: upData, error: upErr } = await supabaseClient.from('profiles').update({ badges: clean }).eq('id', targetId).select('id,badges');
+          if (!upErr && Array.isArray(upData) && upData.length) {
+            ok = true;
+            badgeNeedsSql = false;
+          } else {
+            badgeNeedsSql = true;
+            toast(rpcErr.message && rpcErr.message.includes('Only Proanfun') ? 'Re-run updated badges-admin.sql (or manager-admin.sql) in Supabase so the Manager can edit others\' badges.' : 'Run badges-admin.sql in Supabase SQL Editor once to edit other users\' badges.');
+            settings('badges');
+            return false;
+          }
         }
-      }
 
-      if (!ok) return false;
-      if (targetId === me.id) {
-        S.badgeOrder = cleanOwned;
-        S.hiddenBadges = [...existingHidden].filter(k => k === '*' || k === 'owner' || seen.has(k));
-        saveS();
-        if (pr) pr.track(presenceTrackPayload());
-        if (gp) gp.track(presenceTrackPayload());
-      }
-      syncBadgeStateLocally(targetId, clean);
-      return true;
+        if (!ok) return false;
+        if (!opts.optimistic) {
+          if (targetId === me.id) {
+            S.badgeOrder = cleanOwned;
+            S.hiddenBadges = [...existingHidden].filter(k => k === '*' || k === 'owner' || seen.has(k));
+            saveS();
+            if (pr) pr.track(presenceTrackPayload());
+            if (gp) gp.track(presenceTrackPayload());
+          }
+          syncBadgeStateLocally(targetId, clean, cleanOwned);
+        }
+        return true;
+      });
+      badgeSaveChain = task.catch(() => false);
+      return task;
     }
 
     function updateNewBadgePreview() {
@@ -9710,7 +9968,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
     }
 
     async function addCustomBadge() {
-      if (!isBadgeOwner()) return toast('Only Proanfun can manage badges.');
+      if (!canManageBadges()) return toast('Only Proanfun or the assigned Site Manager can manage badges.');
       const target = getBadgeTarget();
       if (!target) return;
       const err = $('#bdg-err');
@@ -9723,7 +9981,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         if (err) err.textContent = 'Enter an emoji / image URL or a badge label.';
         return;
       }
-      const existing = ownedBadges(target);
+      const existing = badgeMgrEditableList(target);
       const dup = existing.some(k => {
         const cb = parseCustomBadge(k);
         return cb && cb.icon === icon && cb.label.toLowerCase() === label.toLowerCase();
@@ -9735,15 +9993,15 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       const entry = serializeCustomBadge({ icon, label, title, color });
       if (await saveTargetBadges(target.id, [...existing, entry])) {
         toast(`Badge given to ${target.username}!`);
-        settings('badges');
+        refreshManageBadgesViews();
       }
     }
 
     async function toggleBuiltinBadge(key) {
-      if (!isBadgeOwner() || !BADGES[key] || key === 'owner') return;
+      if (!canManageBadges() || !BADGES[key] || key === 'owner') return;
       const target = getBadgeTarget();
       if (!target) return;
-      const curList = ownedBadges(target);
+      const curList = badgeMgrEditableList(target);
       const has = curList.includes(key);
       const next = has ? curList.filter(k => k !== key) : [...curList, key];
       if (await saveTargetBadges(target.id, next)) {
@@ -9753,11 +10011,11 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
     }
 
     async function quickAddPresetBadge(idx) {
-      if (!isBadgeOwner()) return;
+      if (!canManageBadges()) return;
       const target = getBadgeTarget();
       const p = BADGE_PRESETS[idx];
       if (!target || !p) return;
-      const curList = ownedBadges(target);
+      const curList = [...badgeMgrEditableList(target)];
       const matchIdx = curList.findIndex(k => {
         const cb = parseCustomBadge(k);
         return cb && cb.icon === p.icon && cb.label === p.label;
@@ -9772,14 +10030,14 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
     }
 
     async function quickToggleSharedBadge(encodedRaw) {
-      if (!isBadgeOwner()) return;
+      if (!canManageBadges()) return;
       const target = getBadgeTarget();
       if (!target) return;
       let raw = '';
       try { raw = decodeURIComponent(encodedRaw); } catch (e) { return; }
       const want = parseCustomBadge(raw);
       if (!want) return;
-      const curList = ownedBadges(target);
+      const curList = [...badgeMgrEditableList(target)];
       const matchIdx = curList.findIndex(k => {
         const cb = parseCustomBadge(k);
         return cb && cb.icon === want.icon && cb.label.toLowerCase() === want.label.toLowerCase();
@@ -9793,26 +10051,42 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
     }
 
     async function removeProfileBadge(idx) {
-      if (!isBadgeOwner()) return;
+      if (!canManageBadges()) return;
       const target = getBadgeTarget();
       if (!target) return;
-      const curList = ownedBadges(target);
+      const curList = [...badgeMgrEditableList(target)];
       if (idx < 0 || idx >= curList.length) return;
       curList.splice(idx, 1);
-      if (await saveTargetBadges(target.id, curList)) { toast(`Took badge away from ${target.username}`); settings('badges'); }
+      if (await saveTargetBadges(target.id, curList, { optimistic: true })) {
+        toast(`Took badge away from ${target.username}`);
+      }
+    }
+
+    async function reorderProfileBadges(fromIdx, toIdx, after = false) {
+      if (!canManageBadges() || fromIdx === toIdx) return;
+      const target = getBadgeTarget();
+      if (!target) return;
+      const curList = [...badgeMgrEditableList(target)];
+      if (fromIdx < 0 || fromIdx >= curList.length || toIdx < 0 || toIdx >= curList.length) return;
+      const [moved] = curList.splice(fromIdx, 1);
+      let insertAt = fromIdx < toIdx ? toIdx - 1 : toIdx;
+      if (after) insertAt += 1;
+      insertAt = Math.max(0, Math.min(curList.length, insertAt));
+      curList.splice(insertAt, 0, moved);
+      await saveTargetBadges(target.id, curList, { optimistic: true });
     }
 
     async function moveProfileBadge(idx, dir) {
-      if (!isBadgeOwner()) return;
+      if (!canManageBadges()) return;
       const target = getBadgeTarget();
       if (!target) return;
-      const curList = ownedBadges(target);
+      const curList = [...badgeMgrEditableList(target)];
       const to = idx + dir;
-      if (to < 0 || to >= curList.length) return;
+      if (idx < 0 || idx >= curList.length || to < 0 || to >= curList.length) return;
       const tmp = curList[idx];
       curList[idx] = curList[to];
       curList[to] = tmp;
-      if (await saveTargetBadges(target.id, curList)) settings('badges');
+      await saveTargetBadges(target.id, curList, { optimistic: true });
     }
 
     function filterUSetNav(v) {
@@ -9849,7 +10123,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
     function settings(tab = 'account', voiceSub = null) {
       closeMob();
       if (tab === 'look') tab = 'appearance';
-      if (tab === 'badges' && !isBadgeOwner()) tab = 'account';
+      if (tab === 'badges' && !canManageBadges()) tab = 'account';
       if (tab === 'manager' && !canAccessManagerTab()) tab = 'account';
       if (voiceSub) usetVoiceSub = voiceSub;
       if (tab !== 'voice') stopMicTest();
@@ -9865,7 +10139,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       const profileEditorHtml = () => {
         const c1 = safeColor(me.banner_color || '#e11d2e');
         const c2 = fl.color2 ? safeColor(fl.color2) : '#111216';
-        return `<div class="tabs" style="margin-top:0"><button class="tab on" onclick="settings('profile')">Main Profile</button>${cur ? `<button class="tab" onclick="settings('server')">Per-Server (${escapeHtml(cur.name)})</button>` : ''}${isBadgeOwner() ? `<button class="tab" onclick="settings('badges')">★ Badges</button>` : ''}</div>
+        return `<div class="tabs" style="margin-top:0"><button class="tab on" onclick="settings('profile')">Main Profile</button>${cur ? `<button class="tab" onclick="settings('server')">Per-Server (${escapeHtml(cur.name)})</button>` : ''}${canManageBadges() ? `<button class="tab" onclick="settings('badges')">★ Badges</button>` : ''}</div>
           <div class="prof-split">
             <div class="prof-controls">
               <div class="prof-sec">
@@ -10142,19 +10416,19 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
             ${cur ? `<div class="perk"><span>Current Server ID</span><i><code class="mono">${escapeHtml(cur.id)}</code> <button class="b g" style="padding:3px 8px;font-size:11px;margin-left:6px" onclick="copyId('Server','${cur.id}')">Copy</button></i></div>` : ''}
             ${curCh ? `<div class="perk" style="border:0"><span>Current Channel ID</span><i><code class="mono">${escapeHtml(curCh.id)}</code> <button class="b g" style="padding:3px 8px;font-size:11px;margin-left:6px" onclick="copyId('Channel','${curCh.id}')">Copy</button></i></div>` : ''}
           </div>` : ''}`],
-        mybadges: ['My Badges', `<div id="my-badges-page"><p class="ts">Choose which of your earned or granted badges to wear publicly or hide from your profile and messages.</p><div class="card2">${myBadgesCardHtml(false)}</div></div>`],
-        ...(isBadgeOwner() ? {
-          badges: ['Badges (Owner Only)', (() => {
+        mybadges: ['My Badges', `<div id="my-badges-page"><p class="ts">Choose which of your earned or granted badges to wear publicly or hide from your profile and messages. Drag rows to reorder them.</p><div class="card2">${myBadgesCardHtml(false)}</div></div>`],
+        ...(canManageBadges() ? {
+          badges: [isBadgeOwner() ? 'Manage Badges' : 'Manage Badges (Manager)', (() => {
             if (!badgeTargetId && me) badgeTargetId = me.id;
             const allPeople = allKnownBadgeUsers();
             const target = getBadgeTarget();
-            const active = ownedBadges(target);
+            const active = badgeMgrEditableList(target);
             const isSelf = target?.id === me.id;
             const quickEmojis = ['⚡', '🔥', '👑', '💎', '🛡️', '🎮', '✨', '🚀', '🏆', '❤️', '🌟', '🎵'];
             const builtIns = ['site_owner', 'og', 'tester'];
             const sharedCustom = [];
             const seenCustom = new Set();
-            allPeople.forEach(u => ownedBadges(u).forEach(raw => {
+            allPeople.forEach(u => rawOwnedBadges(u).forEach(raw => {
               const cb = parseCustomBadge(raw);
               if (!cb) return;
               const isPreset = BADGE_PRESETS.some(p => p.icon === cb.icon && p.label === cb.label);
@@ -10162,10 +10436,10 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
               const sig = `${cb.icon}|${cb.label.toLowerCase()}`;
               if (!seenCustom.has(sig)) { seenCustom.add(sig); sharedCustom.push({ raw, cb }); }
             }));
-            return `<p class="ts">Create, give, or take away badges for yourself or any Proanchat user. Changes save to their account immediately.</p>
+            return `<p class="ts">Create, give, reorder, or take away badges for yourself or any Proanchat user. Changes save to their account immediately.</p>
               ${badgeNeedsSql ? `<div class="card2 bdg-sql-warn">
                 <b style="color:#f0b132;display:block;margin-bottom:4px">One-time Supabase Setup Required for Editing Other Users</b>
-                <p class="ts" style="margin:0 0 10px">Supabase Row Level Security blocks updating other people's profiles until you run <b>badges-admin.sql</b> once in your Supabase SQL Editor.</p>
+                <p class="ts" style="margin:0 0 10px">Supabase Row Level Security blocks updating other people's profiles until you run <b>badges-admin.sql</b> (or <b>manager-admin.sql</b>) once in your Supabase SQL Editor.</p>
                 <button class="b" onclick="copyBadgesAdminSql()">Copy SQL for Supabase</button>
               </div>` : ''}
               <div class="card2">
@@ -10175,16 +10449,19 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
                 </div>
                 <input class="t" id="bdg-user-q" placeholder="Search people by username…" value="${escapeHtml(badgeUserQ)}" oninput="filterBadgeUsers(this.value)">
                 <div class="bdg-users" id="bdg-user-list">
-                  ${allPeople.map(u => `<button class="bdg-u ${u.id === target?.id ? 'on' : ''}" data-name="${escapeHtml((u.username || '').toLowerCase())}" onclick="selectBadgeTarget('${u.id}')">
-                    ${avatarHtml(u, 22)}
-                    <span>${escapeHtml(u.username)}${u.id === me.id ? ' <small>(You)</small>' : ''}</span>
-                    ${ownedBadges(u).length ? `<small>· ${ownedBadges(u).length}</small>` : ''}
-                  </button>`).join('')}
+                  ${allPeople.map(u => {
+                    const cnt = badgeMgrEditableList(u).length;
+                    return `<button class="bdg-u ${u.id === target?.id ? 'on' : ''}" data-uid="${u.id}" data-name="${escapeHtml((u.username || '').toLowerCase())}" onclick="selectBadgeTarget('${u.id}')">
+                      ${avatarHtml(u, 22)}
+                      <span>${escapeHtml(u.username)}${u.id === me.id ? ' <small>(You)</small>' : ''}</span>
+                      <small class="bdg-u-cnt">${cnt ? `· ${cnt}` : ''}</small>
+                    </button>`;
+                  }).join('')}
                 </div>
               </div>
               <div class="card2">
                 <b style="display:block;margin-bottom:8px">Live Chat Preview for ${escapeHtml(target.username)}${isSelf ? ' (You)' : ''}</b>
-                <div class="bdg-prev-box">${avatarHtml(target, 28)} ${nameHtml(target)}</div>
+                <div class="bdg-prev-box" id="bdg-live-preview">${avatarHtml(target, 28)} ${nameHtml(target)}</div>
               </div>
               <div class="card2">
                 <h3 style="margin-top:0">Create &amp; Give New Badge to ${escapeHtml(target.username)}</h3>
@@ -10241,19 +10518,8 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
                   }).join('')}
                 </div>
               </div>
-              <div class="card2">
-                <b style="display:block;margin-bottom:6px">${escapeHtml(target.username)}'s Equipped Badges (${active.length})</b>
-                ${active.length ? active.map((k, i) => {
-                  const cb = parseCustomBadge(k);
-                  const desc = BADGES[k] ? BADGES[k][1] : (cb ? cb.title : k);
-                  return `<div class="bdg-mgr-row">
-                    ${renderOneBadge(k, true)}
-                    <span class="ts" style="margin:0;flex:1">${escapeHtml(desc)}</span>
-                    <button class="b g" style="padding:4px 8px;font-size:12px" ${i === 0 ? 'disabled' : ''} onclick="moveProfileBadge(${i},-1)" title="Move up">↑</button>
-                    <button class="b g" style="padding:4px 8px;font-size:12px" ${i === active.length - 1 ? 'disabled' : ''} onclick="moveProfileBadge(${i},1)" title="Move down">↓</button>
-                    <button class="b r" style="padding:4px 10px;font-size:12px" onclick="removeProfileBadge(${i})">Take Away</button>
-                  </div>`;
-                }).join('') : `<p class="ts" style="margin:4px 0 0">${escapeHtml(target.username)} has no badges yet. Give one above!</p>`}
+              <div class="card2" id="bdg-active-card">
+                ${badgeMgrActiveCardHtml(target)}
               </div>`;
           })()]
         } : {}),
@@ -10280,7 +10546,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         { g: 'Expression' },
         ['emojis', 'Emojis &amp; Stickers'],
         ['mybadges', 'My Badges'],
-        ...(isBadgeOwner() ? [['badges', 'Manage Badges']] : []),
+        ...(canManageBadges() ? [['badges', 'Manage Badges']] : []),
         ...(canAccessManagerTab() ? [['manager', 'Manager']] : []),
         ['perks', 'Perks &amp; Nitro'],
         { sep: 1 },
@@ -10317,18 +10583,26 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       const mobItems = [['profile', 'Profiles'], ...(cur ? [['server', 'Server Profile']] : []), ...NAV.filter(Array.isArray)];
       const mob = `<div class="tabs mob" style="overflow-x:auto;flex-wrap:nowrap">${mobItems.map(([k, l]) => `<button class="tab ${k === tab ? 'on' : ''}" style="white-space:nowrap;${k === '__logout' ? 'color:var(--red)' : ''}" onclick="${k === '__logout' ? 'logout()' : `settings('${k}')`}">${l}</button>`).join('')}</div>`;
       let el = $('#set');
+      const sameUserTab = Boolean(el && !el.dataset.kind && el.dataset.tab === tab);
+      const prevMainScroll = sameUserTab ? ($('#setmain')?.scrollTop || 0) : 0;
+      const prevNavScroll = (el && !el.dataset.kind) ? ($('#setnav')?.scrollTop || 0) : 0;
       if (!el) { el = document.createElement('div'); el.id = 'set'; document.body.append(el); }
       delete el.dataset.kind;
+      el.dataset.tab = tab;
       const isWide = tab === 'profile' || tab === 'server';
       el.innerHTML = `<div id="setnav"><div>${profHead}${navHtml}</div></div><div id="setmain"><div class="${isWide ? 'wide' : ''}">${mob}<h2>${title}</h2>${body}</div></div><button id="setx" title="Close (Esc)" onclick="closeSet()">✕</button><span class="esc">ESC</span>`;
+      if (prevNavScroll && $('#setnav')) $('#setnav').scrollTop = prevNavScroll;
+      if (prevMainScroll && $('#setmain')) $('#setmain').scrollTop = prevMainScroll;
       if (usetQ) {
         const qEl = $('#uset-q');
         if (qEl) qEl.value = usetQ;
         filterUSetNav(usetQ);
       }
-      if (tab === 'profile' || tab === 'server') pv();
+      if (tab === 'profile' || tab === 'server') { pv(); wireMyBadgesDrag(); }
+      if (tab === 'mybadges') wireMyBadgesDrag();
       if (tab === 'voice') populateVoiceDevices();
       if (tab === 'badges') {
+        wireBadgeMgrDrag();
         if (badgeUserQ) filterBadgeUsers(badgeUserQ);
         if (!badgeUsersLoaded) loadBadgeUsers(true);
       }
