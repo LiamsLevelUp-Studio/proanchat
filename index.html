@@ -790,20 +790,29 @@
     .badge { background: linear-gradient(135deg, #ff4d5a, #b3091a); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 700; vertical-align: middle; }
     #set { position: fixed; inset: 0; z-index: 12; background: var(--main); display: grid; grid-template-columns: minmax(220px, 36%) 1fr; grid-template-rows: minmax(0, 1fr); min-height: 0; overflow: hidden; animation: fade .15s; }
     #setnav { background: var(--side); padding: 60px 8px 20px; display: flex; justify-content: flex-end; min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
-    #setnav > div { width: 192px; margin-right: 12px; }
+    #setnav > .setnav-wrap { width: 192px; margin-right: 12px; }
     .sg { font-size: 12px; font-weight: 700; color: var(--mute); text-transform: uppercase; padding: 6px 10px; margin-top: 12px; }
     .sn { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 4px; padding: 6px 10px; color: var(--mute); font-weight: 500; margin: 1px 0; transition: background .12s; }
     .sn:hover { background: var(--hover); color: var(--text); }
     .sn.on { background: #ffffff1c; color: #fff; }
     #setmain { min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 60px 40px 80px; }
-    #setmain > div { max-width: 660px; }
+    #setmain > .setmain-body { max-width: 660px; }
     #setx { position: fixed; top: 40px; right: 40px; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--mute); background: none; color: var(--mute); font-size: 16px; }
     #setx:hover { color: #fff; border-color: #fff; }
     .srow { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; }
     .srow b { display: block; }
     .card2 { background: var(--side); border-radius: 8px; padding: 16px; margin: 12px 0; overflow: hidden; }
     .pc .ban { margin: -16px -16px 0; }
-    .mob { display: none; }
+    .mob { display: none !important; }
+    .set-mob-top { display: none; }
+    .sn-arr { display: none; }
+    .mob-send-btn { display: none; }
+    .mob-srv-strip { display: none; }
+    .sd-hd { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); font-weight: 700; }
+    .sd-hd b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sd-bd { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .sd-ft { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .pin-card { padding: 10px 12px; border-radius: 10px; background: #14151b; border: 1px solid var(--border); }
     .perk { padding: 8px 0; border-bottom: 1px solid #ffffff12; display: flex; justify-content: space-between; gap: 12px; }
     .perk i { font-style: normal; color: var(--mute); font-size: 13px; text-align: right; }
 
@@ -835,7 +844,6 @@
     .att { max-width: min(420px, 100%); max-height: 320px; border-radius: 8px; margin-top: 6px; display: block; }
     .file { display: inline-block; background: var(--side); border: 1px solid #ffffff18; border-radius: 8px; padding: 10px 14px; margin-top: 6px; }
     #inp:disabled { cursor: not-allowed; }
-    @media (max-width: 700px) { #set { grid-template-columns: 1fr; } #setnav { display: none; } .mob { display: flex; } #setmain { padding: 60px 16px 80px; } #setx { top: 12px; right: 12px; } }
 
     /* Right-click menu and Discord-style create dialogs */
     #ctx { position: fixed; z-index: 30; background: #111214; border-radius: 6px; padding: 6px 8px; min-width: 190px; box-shadow: 0 8px 16px #0009; animation: pop .1s; }
@@ -1183,13 +1191,25 @@
       }
     }
 
+    @keyframes sheetUp { from { transform: translateY(100%); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
     @media (max-width: 768px) {
       #app, #app.nomem {
         grid-template-columns: 1fr;
         height: 100%;
         height: 100dvh;
       }
-      .mob-btn { display: inline-flex; min-width: 40px; min-height: 40px; }
+      .mob-btn { display: inline-flex; min-width: 40px; min-height: 40px; position: relative; }
+      .mob-unr-dot {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--red);
+        border: 2px solid var(--main);
+        pointer-events: none;
+      }
       #rail {
         position: fixed;
         top: 0;
@@ -1199,7 +1219,8 @@
         max-height: 100dvh;
         z-index: 42;
         transform: translateX(-100%);
-        transition: transform .22s cubic-bezier(.16, 1, .3, 1);
+        transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+        padding-top: max(12px, env(safe-area-inset-top));
         padding-bottom: max(16px, env(safe-area-inset-bottom));
         overflow-y: auto;
       }
@@ -1208,22 +1229,56 @@
         top: 0;
         bottom: 0;
         left: 72px;
-        width: min(268px, calc(100vw - 84px));
+        width: min(296px, calc(100vw - 80px));
         height: 100dvh;
         max-height: 100dvh;
         min-height: 0;
         overflow: hidden;
         z-index: 42;
-        border-top-left-radius: 0;
+        border-top-left-radius: 18px;
+        border-bottom-left-radius: 18px;
         border-right: 1px solid var(--border);
         transform: translateX(calc(-100% - 72px));
-        transition: transform .22s cubic-bezier(.16, 1, .3, 1);
+        transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+        padding-top: env(safe-area-inset-top);
         padding-bottom: env(safe-area-inset-bottom);
       }
-      #sh { border-top-left-radius: 0; }
+      #sh { border-top-left-radius: 18px; height: 52px; padding: 0 14px; }
+      .mob-srv-strip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 8px 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .mob-srv-strip::-webkit-scrollbar { display: none; }
+      .mob-srv-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #ffffff0e;
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex: none;
+        min-height: 32px;
+      }
+      .mob-srv-pill:active { background: #ffffff1f; }
+      #me {
+        height: 58px;
+        margin: 0 8px 8px;
+        padding: 0 10px;
+        border-radius: 14px;
+      }
+      #me .ib { min-width: 42px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; }
       #app.mob-nav #rail, #app.mob-nav #side {
         transform: translateX(0);
-        box-shadow: 8px 0 32px #000c;
+        box-shadow: 10px 0 36px #000d;
       }
       #app.mob-nav #mob-scrim, #app.mob-mem #mob-scrim {
         display: block;
@@ -1234,31 +1289,173 @@
         backdrop-filter: blur(2px);
       }
       #ch {
-        padding: 0 10px;
-        gap: 6px;
-        height: 52px;
+        padding: env(safe-area-inset-top) 8px 0;
+        gap: 4px;
+        min-height: calc(52px + env(safe-area-inset-top));
+        height: auto;
       }
+      #ch .ib { min-width: 38px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+      .ch-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
       .topic { display: none; }
+      .hide-mob { display: none !important; }
       #comp {
-        padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+        padding: 4px 10px calc(10px + env(safe-area-inset-bottom));
       }
-      #cbox { padding: 0 6px; }
-      #cbox .ib { min-width: 42px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; }
-      #inp { font-size: 16px; padding: 11px 6px; }
+      #reply-bar { margin: 0 0 6px; }
+      #cbox {
+        border-radius: 22px;
+        padding: 3px 6px;
+        min-height: 44px;
+        align-items: center;
+      }
+      .cbox-add-btn { width: 36px; height: 36px; margin-bottom: 0; margin-right: 2px; }
+      .cbox-btns { margin-bottom: 0; gap: 2px; }
+      .cbox-icon-btn { width: 36px; height: 36px; }
+      #cbox.has-txt #gif-btn, #cbox.has-txt #stk-btn { display: none; }
+      .mob-send-btn {
+        display: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--accent);
+        color: #fff;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        margin-left: 2px;
+        box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 45%, transparent);
+      }
+      .mob-send-btn:active { transform: scale(.93); }
+      #cbox.has-txt .mob-send-btn { display: inline-flex; }
+      #inp { font-size: 16px; padding: 9px 6px; line-height: 20px; }
+      #typ:empty, #cnt:empty { display: none; }
       input, textarea, select { font-size: 16px; }
-      .msg { gap: 10px; padding: 4px 10px; margin: 10px 4px 0; }
+      .msg { gap: 10px; padding: 5px 10px; margin: 10px 4px 0; }
       .msg > div:first-child, .gt { width: 36px; }
-      .ch { min-height: 40px; padding: 8px 10px; }
-      .mm { min-height: 42px; }
-      .rbtn { width: 40px; height: 40px; }
+      .ch { min-height: 42px; padding: 8px 10px; }
+      .mm { min-height: 44px; }
+      .rbtn { width: 42px; height: 42px; }
       .vroom, .forum, .fr { padding: 14px; }
-      .esc { display: none; }
-      #set { grid-template-columns: 1fr; }
-      #setnav { display: none; }
-      .mob { display: flex; padding-bottom: 6px; margin-bottom: 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-      .mob::-webkit-scrollbar { display: none; }
-      #setmain { padding: 54px 14px calc(36px + env(safe-area-inset-bottom)); }
-      #setx { top: 10px; right: 10px; width: 38px; height: 38px; z-index: 5; background: #16171da8; backdrop-filter: blur(6px); }
+      #side-drawer.on {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: 100%;
+        z-index: 46;
+        border-left: 0;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .esc, #setx { display: none !important; }
+
+      /* Discord Mobile Settings: Desktop Sidebar Parity + Drill-Down */
+      #set {
+        grid-template-columns: 1fr;
+        background: var(--side);
+      }
+      #set.mob-detail {
+        background: var(--main);
+      }
+      .set-mob-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        position: sticky;
+        top: 0;
+        z-index: 8;
+        min-height: calc(52px + env(safe-area-inset-top));
+        padding: env(safe-area-inset-top) 12px 0;
+        background: color-mix(in srgb, var(--side) 92%, #000);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        flex: none;
+      }
+      #set.mob-detail .set-mob-top {
+        background: color-mix(in srgb, var(--main) 92%, #000);
+      }
+      .set-mob-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #fff;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .set-mob-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 40px;
+        padding: 6px 10px 6px 4px;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 600;
+        flex: none;
+      }
+      .set-mob-back:active { background: #ffffff14; }
+      .set-mob-x {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: #ffffff0e;
+        color: var(--text);
+        font-size: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+      }
+      .set-mob-x:active { background: #ffffff20; }
+      #set:not(.mob-detail) #setnav {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding: 0;
+        border-right: 0;
+        background: var(--side);
+        height: 100%;
+        overflow-y: auto;
+      }
+      #set:not(.mob-detail) #setnav > .setnav-wrap {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 12px 14px calc(32px + env(safe-area-inset-bottom));
+      }
+      #set:not(.mob-detail) #setmain { display: none; }
+      #set.mob-detail #setnav { display: none; }
+      #set.mob-detail #setmain {
+        display: block;
+        padding: 0;
+        height: 100%;
+        overflow-y: auto;
+      }
+      #set.mob-detail #setmain > .setmain-body {
+        padding: 14px 14px calc(40px + env(safe-area-inset-bottom));
+        max-width: 100%;
+      }
+      #setmain h2:first-child { margin-top: 2px; }
+      #setnav .uset-prof { padding: 10px 12px; border-radius: 12px; min-height: 58px; margin-bottom: 10px; }
+      #setnav .uset-search { padding: 8px 12px; border-radius: 10px; min-height: 44px; margin-bottom: 10px; }
+      #setnav .sg { padding: 10px 8px 4px; margin-top: 8px; font-size: 12px; }
+      #setnav .sn { min-height: 44px; padding: 10px 12px; font-size: 15px; border-radius: 10px; gap: 12px; }
+      #setnav .sn .sn-ic { width: 20px; height: 20px; }
+      #setnav .sn .sn-ic svg { width: 19px; height: 19px; }
+      #setnav .sn-arr { display: inline-flex; margin-left: auto; color: var(--mute); opacity: .55; font-size: 18px; line-height: 1; }
+      #setnav .sn.danger .sn-arr { display: none; }
+      #setnav .sn-sub-wrap { margin: 4px 0 8px 18px; padding-left: 12px; }
+      #setnav .sn-sub { min-height: 42px; padding: 8px 12px; font-size: 14px; border-radius: 8px; }
+      #setnav .ssep { margin: 10px 4px; }
     }
 
     @media (hover: none), (max-width: 768px) {
@@ -1270,9 +1467,87 @@
       .tw .tedit { display: flex; align-items: center; justify-content: center; }
     }
 
+    /* Mobile Bottom Action Sheet */
+    #modal.sheet-mode { align-items: flex-end; padding: 0; }
+    .mbox.mob-sheet {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 22px 22px 0 0;
+      border: 1px solid var(--border);
+      border-bottom: 0;
+      background: #14151a;
+      padding: 10px 14px calc(18px + env(safe-area-inset-bottom));
+      max-height: 82dvh;
+      animation: sheetUp .2s cubic-bezier(.16, 1, .3, 1);
+    }
+    .sheet-grip {
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: #ffffff30;
+      margin: 2px auto 12px;
+    }
+    .sheet-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .sheet-preview-txt { flex: 1; min-width: 0; }
+    .sheet-preview-txt b { display: block; font-size: 14px; color: #fff; }
+    .sheet-preview-txt small { display: block; font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sheet-rx-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .sheet-rx-btn {
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #1c1d24;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sheet-rx-btn:active { transform: scale(.94); background: #262832; }
+    .sheet-act-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #1b1c22;
+      border-radius: 14px;
+      padding: 6px;
+      border: 1px solid var(--border);
+    }
+    .sheet-act {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: none;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .sheet-act:active { background: #ffffff14; }
+    .sheet-act.dg { color: #f23f43; }
+    .sheet-act-ic { width: 24px; text-align: center; font-size: 17px; flex: none; }
+
     @media (max-width: 600px) {
+      .hide-xs { display: none !important; }
       #modal { padding: 10px; }
       .mbox, .mbox.wide { width: 100%; padding: 18px; border-radius: 18px; max-height: 88dvh; }
+      .mbox.mob-sheet { border-radius: 22px 22px 0 0; padding: 10px 14px calc(18px + env(safe-area-inset-bottom)); }
       .mbox.ppop-box { width: min(372px, 100%); padding: 0; max-height: 88dvh; overflow-y: auto; }
       .card { padding: 24px 18px; border-radius: 20px; }
       #auth { overflow-y: auto; align-items: flex-start; padding: 24px 14px; }
@@ -1304,9 +1579,6 @@
       #side { padding-top: env(safe-area-inset-top); }
       #main { padding-top: env(safe-area-inset-top); }
       #mem { padding-top: max(8px, env(safe-area-inset-top)); }
-      #setnav { padding-top: max(60px, calc(20px + env(safe-area-inset-top))); }
-      #setmain { padding-top: max(54px, calc(42px + env(safe-area-inset-top))); }
-      #setx { top: max(12px, env(safe-area-inset-top)); }
       #auth { padding-top: max(24px, env(safe-area-inset-top)); }
     }
     .pwa-inst { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 55%, #ffffff22); background: color-mix(in srgb, var(--accent) 22%, #18181d); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; flex: none; cursor: pointer; transition: background .15s, transform .12s; }
@@ -1611,7 +1883,7 @@
     .vol-row span { font-size: 12px; color: var(--mute); min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
 
     /* ---- 2-Column Discord Profile Customizer (Settings) ---- */
-    #setmain > div.wide { max-width: 960px; }
+    #setmain > .setmain-body.wide { max-width: 960px; }
     .prof-split { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 28px; align-items: start; margin-top: 12px; }
     .prof-controls { display: flex; flex-direction: column; gap: 18px; }
     .prof-sec { border-bottom: 1px solid var(--border); padding-bottom: 16px; }
@@ -3739,6 +4011,7 @@
     // ---------- Pop-ups and themes ----------
     function modal(h, cls = '') {
       const m = $('#modal');
+      m.classList.toggle('sheet-mode', String(cls).includes('mob-sheet'));
       m.innerHTML = `<div class="mbox ${cls}">${h}</div>`;
       m.classList.add('on');
       m.onmousedown = e => {
@@ -3748,7 +4021,8 @@
     }
 
     function closeM() {
-      $('#modal').classList.remove('on');
+      const m = $('#modal');
+      if (m) m.classList.remove('on', 'sheet-mode');
     }
 
     function theme(t) {
@@ -4395,6 +4669,9 @@
                   <path fill-rule="evenodd" d="M3.2 4.5a1 1 0 0 1 1.6-.2l2.3 2.3A10.4 10.4 0 0 1 12 5.5c1.8 0 3.5.4 5 1.1l2.2-2.3a1 1 0 0 1 1.6.3 1 1 0 0 1-.2 1.1l-1.8 2.4A9.8 9.8 0 0 1 21.8 14c0 5.4-4.4 9.8-9.8 9.8S2.2 19.4 2.2 14c0-2.2.7-4.2 2-5.8L2.4 5.8a1 1 0 0 1 .8-1.3zm6.6 6.8a1 1 0 0 0-1.4-.2l-1.8 1.4a1 1 0 0 0 1.2 1.6l1.8-1.4a1 1 0 0 0 .2-1.4zm5.6 0a1 1 0 0 1 1.4-.2l1.8 1.4a1 1 0 0 1-1.2 1.6l-1.8-1.4a1 1 0 0 1-.2-1.4zm-4.9 5.2a1 1 0 0 0 0 2 3 3 0 0 0 3 0 1 1 0 1 0 0-2 1 1 0 0 1-1.5-.4 1 1 0 0 1-1.5.4z"/>
                 </svg>
               </button>
+              <button class="mob-send-btn" id="mob-send-btn" type="button" onclick="send()" title="Send message" aria-label="Send message">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              </button>
             </div>
           </div>
           <div id="typ"></div>
@@ -4418,6 +4695,7 @@
       inp.oninput = () => {
         inp.style.height = 'auto';
         inp.style.height = inp.scrollHeight + 'px';
+        $('#cbox')?.classList.toggle('has-txt', inp.value.trim().length > 0);
         const n = inp.value.length;
         $('#cnt').textContent = n > 3800 ? `${n}/4000` : '';
         updateEmojiAuto();
@@ -5489,32 +5767,64 @@
       const app = $('#app');
       if (!app || app.dataset.swiped) return;
       app.dataset.swiped = '1';
-      let sx = 0, sy = 0;
+      let sx = 0, sy = 0, blocked = false;
       app.addEventListener('touchstart', e => {
         if (e.touches.length !== 1) return;
+        blocked = !!e.target.closest('.pcmp-wrap, .vstrip, .fr-scroll, .mob-srv-strip, input[type="range"], canvas');
         sx = e.touches[0].clientX;
         sy = e.touches[0].clientY;
       }, { passive: true });
       app.addEventListener('touchend', e => {
-        if (!e.changedTouches.length || window.innerWidth > 960) return;
+        if (blocked || !e.changedTouches.length || window.innerWidth > 960) return;
+        if ($('#set') || $('#modal')?.classList.contains('on')) return;
         const dx = e.changedTouches[0].clientX - sx;
         const dy = e.changedTouches[0].clientY - sy;
-        if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
         if (dx > 0) {
           if (mobPanel === 'mem') closeMob();
-          else if (!mobPanel && sx < 52 && window.innerWidth <= 768) setMobPanel('nav');
+          else if (!mobPanel && window.innerWidth <= 768) setMobPanel('nav');
         } else {
           if (mobPanel === 'nav') closeMob();
-          else if (!mobPanel && cur && sx > window.innerWidth - 52) setMobPanel('mem');
+          else if (!mobPanel && cur && sx > window.innerWidth * 0.25) setMobPanel('mem');
         }
       }, { passive: true });
     }
     function tapMsg(ev, el) {
       if (!window.matchMedia('(max-width: 768px), (hover: none)').matches) return;
-      if (ev.target.closest('a,button,img,video,audio,b,.rx,.ce,.inv-embed')) return;
+      if (ev.target.closest('a,button,img,video,audio,b,.rx,.ce,.inv-embed,.poll-opt,.thr-pill')) return;
+      if (window.innerWidth <= 768) {
+        const mid = el?.dataset?.mid;
+        if (mid != null) { openMobMsgSheet(mid); return; }
+      }
       const was = el.classList.contains('sel');
       document.querySelectorAll('.msg.sel').forEach(x => x.classList.remove('sel'));
       if (!was) el.classList.add('sel');
+    }
+    function openMobMsgSheet(id) {
+      const m = msgs.find(x => String(x.id) === String(id));
+      if (!m || m._optimistic) return;
+      const p = m.profiles || fastProfileFor(m.user_id) || { id: m.user_id, username: 'User' };
+      const preview = (m.content === '[call]' ? 'Voice Call' : (m.content || m.attachment_name || 'Attachment')).slice(0, 90);
+      const quickRx = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
+      const isDmInt = m.dm ? 1 : 0;
+      const canDel = m.user_id === me.id || (!m.dm && !curGdm && canCh('manage_messages'));
+      const canPin = m.content !== '[call]' && (m.dm || curGdm || canCh('manage_messages'));
+      const acts = [];
+      if (m.content !== '[call]') {
+        acts.push(['↩', 'Reply', `closeM();setReplyTarget(${JSON.stringify(m.id)})`]);
+        acts.push(['❝', 'Quote', `closeM();addMultiQuote(${JSON.stringify(m.id)})`]);
+        if (!m.dm && !curGdm && curCh?.kind === 'text') acts.push(['🧵', chanThreads.get(m.id) ? 'Open Thread' : 'Create Thread', `closeM();createThreadFromMsg(${JSON.stringify(m.id)})`]);
+        if (canPin) acts.push(['📌', isMsgPinned(m) ? 'Unpin Message' : 'Pin Message', `closeM();togglePinMsg(${JSON.stringify(m.id)})`]);
+        acts.push(['↪', 'Forward Message', `closeM();openForwardModal(${JSON.stringify(m.id)})`]);
+        if (m.content) acts.push(['📄', 'Copy Text', `closeM();copyInvite(null,${JSON.stringify(m.content)},'Message copied')`]);
+      }
+      if (m.user_id === me.id && m.content !== '[call]') acts.push(['✏️', 'Edit Message', `closeM();editMsg(${JSON.stringify(m.id)})`]);
+      if (canDel && m.content !== '[call]') acts.push(['🗑', 'Delete Message', `closeM();delMsg(${JSON.stringify(m.id)})`, true]);
+      const rxRow = !curGdm ? `<div class="sheet-rx-row">${quickRx.map(em => `<button type="button" class="sheet-rx-btn" onclick="closeM();toggleRx(${JSON.stringify(m.id)},${isDmInt},'${em}')">${em}</button>`).join('')}<button type="button" class="sheet-rx-btn" title="More reactions" onclick="closeM();rxPick({currentTarget:document.querySelector('.msg[data-mid=\\'${escapeHtml(String(m.id))}\\']')||document.body},${JSON.stringify(m.id)},${isDmInt})">😀</button></div>` : '';
+      modal(`<div class="sheet-grip"></div>
+        <div class="sheet-preview">${avatarHtml(p, 36)}<div class="sheet-preview-txt"><b>${escapeHtml(p.username)}</b><small>${escapeHtml(preview)}</small></div><button class="ib" onclick="closeM()" aria-label="Close">✕</button></div>
+        ${rxRow}
+        <div class="sheet-act-list">${acts.map(([ic, lbl, fn, dg]) => `<button type="button" class="sheet-act ${dg ? 'dg' : ''}" onclick="${fn}"><span class="sheet-act-ic">${ic}</span><span>${lbl}</span></button>`).join('')}</div>`, 'mob-sheet');
     }
 
     function renderAll() {
@@ -6624,7 +6934,7 @@
       const items = [it('🔗', 'Invite to Server', 'serverMenu()')];
       if (can('manage_roles') || can('manage_channels')) items.push(it('⚙️', 'Server Settings', 'serverSettings()'));
       if (can('manage_channels')) items.push('-', it('➕', 'Create Channel', "channelModal('')"), it('📁', 'Create Category', 'categoryModal()'));
-      items.push('-', it('🧑', 'Edit Per-server Profile', "settings('server')"));
+      items.push('-', it('🧑', 'Edit Per-server Profile', "settings('server',null,{mob:true})"));
       const sid = devIdItem('Server', cur.id);
       if (sid) items.push('-', sid);
       items.push('-', cur.owner_id === me.id ? it('🗑️', 'Delete Server', 'delServer()', true) : it('🚪', 'Leave Server', 'leave()', true));
@@ -6745,7 +7055,7 @@
         <div class="inv-link-box"><input readonly value="${escapeHtml(link)}" onfocus="this.select()" onclick="this.select()"><button class="b" style="padding:7px 14px;font-size:13px" onclick="copyInvite(this,'${escapeHtml(link)}')">Copy</button></div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;flex-wrap:wrap">
           <small style="color:var(--mute)">Code: <code class="mono" style="color:var(--text);cursor:pointer" title="Click to copy code" onclick="copyInvite(null,'${escapeHtml(cur.invite_code)}','Invite code copied')">${escapeHtml(cur.invite_code)}</code></small>
-          <div style="display:flex;gap:6px">${canRegen ? `<button class="b g" style="padding:4px 10px;font-size:12px" onclick="closeM();serverSettings('invites')">Customize URL</button><button class="b g" style="padding:4px 10px;font-size:12px" onclick="regenerateInvite()">New link</button>` : ''}</div>
+          <div style="display:flex;gap:6px">${canRegen ? `<button class="b g" style="padding:4px 10px;font-size:12px" onclick="closeM();serverSettings('invites',{mob:true})">Customize URL</button><button class="b g" style="padding:4px 10px;font-size:12px" onclick="regenerateInvite()">New link</button>` : ''}</div>
         </div>`);
     }
 
@@ -6777,11 +7087,13 @@
       del: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>'
     };
 
-    function serverSettings(tab = 'profile') {
+    function serverSettings(tab = 'profile', opts = {}) {
       if (!cur) return;
       closeMob();
       if (tab === 'overview') tab = 'profile';
       const firstOpen = !$('#set') || $('#set').dataset.kind !== 'server';
+      if (opts && typeof opts.mob === 'boolean') setMobDetail = opts.mob;
+      else if (firstOpen) setMobDetail = false;
       if (firstOpen) {
         sset.sdraft = null;
         sset.sdirty = false;
@@ -6851,11 +7163,14 @@
         webpage: srvWebPageHtml,
         template: srvTemplateHtml
       };
-      const go = k => k === '__del' ? 'delServer()' : `sset.rid=null;sset.dirty=false;sset.sdraft=null;sset.sdirty=false;serverSettings('${k}')`;
+      const go = k => k === '__del' ? 'delServer()' : `sset.rid=null;sset.dirty=false;sset.sdraft=null;sset.sdirty=false;serverSettings('${k}',{mob:true})`;
       const nav = NAV.map(n => n.sep ? '<div class="ssep"></div>'
         : n.g ? `<div class="sg">${escapeHtml(n.g)}</div>`
-        : `<button class="sn ${n[0] === '__del' ? 'danger' : ''} ${n[0] === tab ? 'on' : ''}" onclick="${go(n[0])}"><span class="sn-ic">${SSET_IC[n[0] === '__del' ? 'del' : n[0]] || ''}</span><span>${n[1]}</span>${n[2] ? `<span class="sn-ext">${n[2]}</span>` : ''}</button>`).join('');
-      const mob = `<div class="tabs mob" style="overflow-x:auto;flex-wrap:nowrap">${NAV.filter(Array.isArray).map(n => `<button class="tab ${n[0] === tab ? 'on' : ''}" style="white-space:nowrap;${n[0] === '__del' ? 'color:var(--red)' : ''}" onclick="${go(n[0])}">${n[1]}</button>`).join('')}</div>`;
+        : `<button class="sn ${n[0] === '__del' ? 'danger' : ''} ${n[0] === tab ? 'on' : ''}" onclick="${go(n[0])}"><span class="sn-ic">${SSET_IC[n[0] === '__del' ? 'del' : n[0]] || ''}</span><span>${n[1]}</span>${n[2] ? `<span class="sn-ext">${n[2]}</span>` : '<span class="sn-arr">›</span>'}</button>`).join('');
+      const activeNav = NAV.find(n => Array.isArray(n) && n[0] === tab);
+      const mobTitle = activeNav ? activeNav[1] : 'Server Settings';
+      const navMobHdr = `<div class="set-mob-top"><span class="set-mob-title">${escapeHtml(cur.name)} · Settings</span><button class="set-mob-x" title="Close" onclick="closeSet()">✕</button></div>`;
+      const mainMobHdr = `<div class="set-mob-top"><button class="set-mob-back" onclick="serverSettings('${tab}',{mob:false})"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M15.4 7.4L14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg><span>Settings</span></button><span class="set-mob-title">${escapeHtml(mobTitle)}</span><button class="set-mob-x" title="Close" onclick="closeSet()">✕</button></div>`;
       const wide = ['profile', 'tag', 'insights', 'webpage'].includes(tab);
       let el = $('#set');
       const sameServerTab = Boolean(el && el.dataset.kind === 'server' && el.dataset.tab === tab);
@@ -6864,8 +7179,9 @@
       if (!el) { el = document.createElement('div'); el.id = 'set'; document.body.append(el); }
       el.dataset.kind = 'server';
       el.dataset.tab = tab;
+      el.classList.toggle('mob-detail', !!setMobDetail);
       const renderFn = pages[tab] || srvProfileHtml;
-      el.innerHTML = `<div id="setnav"><div>${nav}</div></div><div id="setmain"><div class="${wide ? 'wide' : ''}">${mob}${renderFn()}</div></div><button id="setx" title="Close (Esc)" onclick="closeSet()">✕</button><span class="esc">ESC</span>`;
+      el.innerHTML = `<div id="setnav">${navMobHdr}<div class="setnav-wrap">${nav}</div></div><div id="setmain">${mainMobHdr}<div class="setmain-body ${wide ? 'wide' : ''}">${renderFn()}</div></div><button id="setx" title="Close (Esc)" onclick="closeSet()">✕</button><span class="esc">ESC</span>`;
       if (prevNavScroll && $('#setnav')) $('#setnav').scrollTop = prevNavScroll;
       if (prevMainScroll && $('#setmain')) $('#setmain').scrollTop = prevMainScroll;
       if (tab === 'roles' && !sset.rid && typeof wireRoleDrag === 'function') wireRoleDrag();
@@ -8159,7 +8475,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
           <select class="t" onchange="switchAudioOut(this.value)">${opts(spks, S.audioOut, 'Speaker')}</select>
           <label class="f">Output Volume</label>
           <div class="vol-row"><input type="range" min="0" max="100" value="${S.outVol ?? 100}" oninput="this.nextElementSibling.textContent=this.value+'%';setOutVol(this.value)"><span>${S.outVol ?? 100}%</span></div>
-          <div class="row" style="margin-top:12px"><button class="b g" onclick="closeVcPop();settings('voice')">Voice &amp; Video Settings</button></div>`;
+          <div class="row" style="margin-top:12px"><button class="b g" onclick="closeVcPop();settings('voice',null,{mob:true})">Voice &amp; Video Settings</button></div>`;
       } else {
         pop.innerHTML = `<h4>Camera &amp; Stream Quality</h4>
           <label class="f" style="margin-top:0">Camera</label>
@@ -9128,8 +9444,9 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       catList = getOrderedCatList();
       chl.oncontextmenu = e => { if (!e.target.closest('.chw, .lbl')) sideCtx(e); };
       const upEv = srvEvents.filter(ev => ev.status !== 'ended').length;
+      const mobStrip = `<div class="mob-srv-strip"><button class="mob-srv-pill" onclick="closeMob();openSearchModal()">🔍 Search</button><button class="mob-srv-pill" onclick="closeMob();serverMenu()">🔗 Invite</button>${canEdit || can('manage_roles') ? `<button class="mob-srv-pill" onclick="serverSettings()">⚙️ Settings</button>` : ''}</div>`;
       const evBar = `<button class="ch" style="margin-bottom:6px;background:#ffffff08" onclick="openEventsModal()">📅 <span class="ch-txt">Events</span>${upEv ? `<span class="ch-ubadge" style="background:var(--brand)">${upEv}</span>` : ''}</button>`;
-      chl.innerHTML = evBar + catList.map((cat, i) => {
+      chl.innerHTML = mobStrip + evBar + catList.map((cat, i) => {
         const row = cats.find(c => c.name === cat);
         const list = getOrderedChannelsInCat(cat).filter(c => canCh('view_channel', c));
         if (!list.length && !canEdit) return '';
@@ -9147,16 +9464,17 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
     function renderChat(keep) {
       const el = $('#msgs'), ch = $('#ch'), comp = $('#comp');
       if (!el) return;
-      const navBtn = `<button class="ib mob-btn" title="Channels &amp; Servers" onclick="setMobPanel('nav')" aria-label="Open navigation"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button>`;
+      const hasUnr = totalUnreadCount() > 0;
+      const navBtn = `<button class="ib mob-btn" title="Channels &amp; Servers" onclick="setMobPanel('nav')" aria-label="Open navigation"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>${hasUnr ? '<i class="mob-unr-dot"></i>' : ''}</button>`;
       const memBtn = cur ? `<button class="ib mob-btn mem-btn" title="Members" onclick="setMobPanel('mem')" aria-label="Show members">👥</button>` : '';
-      const pwaBtn = pwaInstallBtnHtml();
+      const pwaBtn = pwaInstallBtnHtml('hide-xs');
       const pinCnt = pinnedSet().size;
       const pinsBtn = `<button class="ib" title="Pinned Messages" onclick="togglePinsDrawer()" style="${sideDrawer === 'pins' ? 'color:var(--brand)' : ''}">📌${pinCnt ? `<small style="font-size:11px;margin-left:2px">${pinCnt}</small>` : ''}</button>`;
       const searchBtn = `<button class="ib" title="Search Messages (Ctrl+F)" onclick="openSearchModal()">🔍</button>`;
-      const switchBtn = `<button class="ib" title="Quick Switcher (Ctrl+K)" onclick="openQuickSwitcher()">⌘K</button>`;
-      const wrapRight = inner => inner ? `<div style="margin-left:auto;display:flex;align-items:center;gap:6px;flex:none">${inner}</div>` : '';
+      const switchBtn = `<button class="ib hide-mob" title="Quick Switcher (Ctrl+K)" onclick="openQuickSwitcher()">⌘K</button>`;
+      const wrapRight = inner => inner ? `<div style="margin-left:auto;display:flex;align-items:center;gap:4px;flex:none">${inner}</div>` : '';
       if (!cur && !dmWith && !curGdm) {
-        ch.innerHTML = navBtn + friendHeaderHtml() + wrapRight(`${switchBtn}${searchBtn}${pwaBtn}`);
+        ch.innerHTML = navBtn + friendHeaderHtml() + wrapRight(`${switchBtn}${searchBtn}${pwaInstallBtnHtml()}`);
         comp.style.display = 'none';
         $('#call').classList.remove('expanded'); $('#call').innerHTML = '';
         el.style.display = ''; el.classList.remove('stage');
@@ -9170,13 +9488,13 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const composer = isDM || isGdm || ['text', 'announcement', 'rules'].includes(kind) || (kind === 'forum' && curThread);
       const locked = !isDM && !isGdm && !canCh('send_messages');
       if (isGdm) {
-        ch.innerHTML = `${navBtn}<span style="font-size:20px">👥</span> <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(curGdm.name || 'Group DM')}</span><small style="color:var(--mute);font-size:12px">${gdmMembers.length} members</small>${vc && vc.room === gdmRoom(curGdm.id) ? '<span class="incall">In a call</span>' : ''}${wrapRight(`${pinsBtn}${searchBtn}${switchBtn}${pwaBtn}<button class="ib" title="Group members" onclick="gdmMembersModal()">👥</button><button class="ib" title="Start group call" onclick="startGdmCall()">📞</button>`)}`;
+        ch.innerHTML = `${navBtn}<span style="font-size:20px;flex:none">👥</span> <span class="ch-title">${escapeHtml(curGdm.name || 'Group DM')}</span><small class="hide-xs" style="color:var(--mute);font-size:12px">${gdmMembers.length} members</small>${vc && vc.room === gdmRoom(curGdm.id) ? '<span class="incall hide-xs">In a call</span>' : ''}${wrapRight(`${pinsBtn}${searchBtn}${switchBtn}${pwaBtn}<button class="ib" title="Group members" onclick="gdmMembersModal()">👥</button><button class="ib" title="Start group call" onclick="startGdmCall()">📞</button>`)}`;
       } else if (isDM) {
-        ch.innerHTML = `${navBtn}<span style="color:var(--mute);font-size:22px">@</span> <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" ${isFounder(dmWith) ? 'data-f' : ''}>${escapeHtml(dmWith.username)}</span>${vc && vc.room === dmRoom(dmWith.id) ? '<span class="incall">In a call</span>' : ''}${wrapRight(`${pinsBtn}${searchBtn}${switchBtn}${pwaBtn}<button class="ib" title="Start a voice call" onclick="startCall()">📞</button>`)}`;
+        ch.innerHTML = `${navBtn}<span style="color:var(--mute);font-size:22px;flex:none">@</span> <span class="ch-title" ${isFounder(dmWith) ? 'data-f' : ''}>${escapeHtml(dmWith.username)}</span>${vc && vc.room === dmRoom(dmWith.id) ? '<span class="incall hide-xs">In a call</span>' : ''}${wrapRight(`${pinsBtn}${searchBtn}${switchBtn}${pwaBtn}<button class="ib" title="Start a voice call" onclick="startCall()">📞</button>`)}`;
       } else if (curThread) {
-        ch.innerHTML = `${navBtn}<button class="ib" onclick="closeThread()">‹ Back</button> <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(curThread.title)}</span>${wrapRight(`${pinsBtn}${searchBtn}${switchBtn}${pwaBtn}${memBtn}`)}`;
+        ch.innerHTML = `${navBtn}<button class="ib" onclick="closeThread()">‹ Back</button> <span class="ch-title">${escapeHtml(curThread.title)}</span>${wrapRight(`${pinsBtn}${searchBtn}${switchBtn}${pwaBtn}${memBtn}`)}`;
       } else {
-        ch.innerHTML = `${navBtn}<span style="color:var(--mute);font-size:22px">${ICON[kind] || '#'}</span> <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(curCh?.name || '')}</span>${curCh?.topic ? `<span class="topic">${escapeHtml(curCh.topic)}</span>` : ''}${wrapRight(`${pinsBtn}${searchBtn}${switchBtn}${pwaBtn}${memBtn}`)}`;
+        ch.innerHTML = `${navBtn}<span style="color:var(--mute);font-size:22px;flex:none">${ICON[kind] || '#'}</span> <span class="ch-title">${escapeHtml(curCh?.name || '')}</span>${curCh?.topic ? `<span class="topic">${escapeHtml(curCh.topic)}</span>` : ''}${wrapRight(`${pinsBtn}${searchBtn}${switchBtn}${pwaBtn}${memBtn}`)}`;
       }
       comp.style.display = composer ? '' : 'none';
       el.classList.toggle('stage', kind === 'voice' || kind === 'stage');
@@ -9299,7 +9617,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       if (t.startsWith('/') && !t.startsWith('//')) {
         const handled = await runSlashCommand(t);
         if (handled) {
-          inp.value = ''; inp.style.height = 'auto'; $('#cnt').textContent = '';
+          inp.value = ''; inp.style.height = ''; $('#cnt').textContent = ''; $('#cbox')?.classList.remove('has-txt');
           if ($('#eauto')) $('#eauto').classList.remove('on');
           return;
         }
@@ -9320,7 +9638,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
           slowLast[curCh.id] = Date.now();
         }
       }
-      inp.value = ''; inp.style.height = 'auto'; $('#cnt').textContent = '';
+      inp.value = ''; inp.style.height = ''; $('#cnt').textContent = ''; $('#cbox')?.classList.remove('has-txt');
       if ($('#eauto')) $('#eauto').classList.remove('on');
       const optMeta = {};
       if (replyTarget) optMeta.reply_to = { id: replyTarget.id, username: replyTarget.username, content: replyTarget.content };
@@ -9348,6 +9666,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         msgs = msgs.filter(m => m.id !== optId);
         renderChat(true);
         inp.value = t;
+        $('#cbox')?.classList.toggle('has-txt', t.trim().length > 0);
         return toast(error.message);
       }
       if (data) {
@@ -10051,22 +10370,31 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       if (locked) return toast('Messaging is disabled for your role in this channel');
       const items = [
         { ic: '📎', lbl: 'Upload a File / Image', fn: () => $('#file').click() },
+        { ic: '🖼️', lbl: 'Send a GIF', fn: () => openPickerTab('gifs') },
+        { ic: '🧩', lbl: 'Send a Sticker', fn: () => openPickerTab('stickers') },
         { ic: '📊', lbl: 'Create a Poll', fn: () => openPollModal() },
-        { ic: '⚡', lbl: 'Slash Commands (/)', fn: () => { const i = $('#inp'); i.value = '/'; i.focus(); updateEmojiAuto(); } },
+        { ic: '⚡', lbl: 'Slash Commands (/)', fn: () => { const i = $('#inp'); i.value = '/'; i.focus(); $('#cbox')?.classList.add('has-txt'); updateEmojiAuto(); } },
         { ic: '📌', lbl: 'View Pinned Messages', fn: () => togglePinsDrawer() }
       ];
       if (!dmWith && !curGdm && curCh?.kind === 'text' && msgs.length) {
         items.push({ ic: '🧵', lbl: 'Create Thread from Last Message', fn: () => createThreadFromMsg(msgs[msgs.length - 1].id) });
       }
+      window.__plusActs = items.map(x => x.fn);
+      if (window.innerWidth <= 768) {
+        modal(`<div class="sheet-grip"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px"><b style="font-size:16px">Channel Actions</b><button class="ib" onclick="closeM()" aria-label="Close">✕</button></div>
+          <div class="sheet-act-list">${items.map((x, idx) => `<button type="button" class="sheet-act" onclick="closeM();window.__plusActs[${idx}]()"><span class="sheet-act-ic">${x.ic}</span><span>${x.lbl}</span></button>`).join('')}</div>`, 'mob-sheet');
+        return;
+      }
       const btn = event?.currentTarget || $('#comp');
       const r = btn.getBoundingClientRect();
-      const menu = $('#ctx');
-      menu.innerHTML = items.map((x, idx) => `<button onclick="closeCtx();window.__plusActs[${idx}]()"><span>${x.ic}</span><span>${x.lbl}</span></button>`).join('');
-      window.__plusActs = items.map(x => x.fn);
-      menu.style.display = 'block';
-      menu.style.left = Math.min(r.left, window.innerWidth - 240) + 'px';
+      closeCtx();
+      const menu = document.createElement('div');
+      menu.id = 'ctx';
+      menu.innerHTML = items.map((x, idx) => `<button onclick="closeCtx();window.__plusActs[${idx}]()"><span class="ci">${x.ic}</span>${x.lbl}</button>`).join('');
+      document.body.append(menu);
+      menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - menu.offsetWidth - 8)) + 'px';
       menu.style.top = Math.max(12, r.top - menu.offsetHeight - 8) + 'px';
-      menu.classList.add('on');
     }
 
     function setReplyTarget(id) {
@@ -11068,7 +11396,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const blk = userBlocks.get(p.id);
       const topActs = opts.preview ? '' : `<div class="ppop-top-acts">
         ${S.devMode ? `<button class="ppop-cbtn" title="Copy User ID" onclick="copyId('User','${p.id}')"><span class="id-badge">ID</span></button>` : ''}
-        ${p.id === me.id ? `<button class="ppop-cbtn" title="Edit Profile" onclick="closeM();settings('${cur ? 'server' : 'profile'}')">✎</button>`
+        ${p.id === me.id ? `<button class="ppop-cbtn" title="Edit Profile" onclick="closeM();settings('${cur ? 'server' : 'profile'}',null,{mob:true})">✎</button>`
         : `${isFriend
           ? `<button class="ppop-cbtn" title="Open DM" onclick="closeM();openDM('${p.id}')">💬</button>`
           : `<button class="ppop-cbtn" title="Add Friend" onclick="quickAdd('${p.id}')">🧑+</button>`}
@@ -11195,6 +11523,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
 
     function closeSet() {
       stopMicTest();
+      setMobDetail = false;
       if (tdraft) { tdraft = null; applyS(); }
       const e = $('#set');
       if (e) e.remove();
@@ -11307,6 +11636,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
     };
     let usetQ = '';
     let usetVoiceSub = 'voice';
+    let setMobDetail = false;
 
     let mgrDash = null;
     let mgrLoaded = false;
@@ -12860,12 +13190,15 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       </div>`;
     }
 
-    function settings(tab = 'account', voiceSub = null) {
+    function settings(tab = 'account', voiceSub = null, opts = {}) {
       closeMob();
       if (tab === 'look') tab = 'appearance';
       if (tab === 'badges' && !canManageBadges()) tab = 'account';
       if (tab === 'manager' && !canAccessManagerTab()) tab = 'account';
       if (tab === 'subscriptions' && !canAccessManagerTab()) tab = 'account';
+      const firstOpen = !$('#set') || $('#set').dataset.kind === 'server';
+      if (opts && typeof opts.mob === 'boolean') setMobDetail = opts.mob;
+      else if (firstOpen) setMobDetail = false;
       if (voiceSub) usetVoiceSub = voiceSub;
       if (tab !== 'voice') stopMicTest();
       const chk = (k, label) => `<label class="opt"><span>${label}</span><input type="checkbox" class="tg" ${S[k] ? 'checked' : ''} onchange="S.${k}=this.checked;saveS();renderChat(true)"></label>`;
@@ -13342,21 +13675,21 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         if (n.g) return `<div class="sg">${n.g}</div>`;
         const [k, label] = n;
         const isOut = k === '__logout';
-        const click = isOut ? 'logout()' : `settings('${k}')`;
-        const btn = `<button class="sn ${isOut ? 'danger' : ''} ${k === tab ? 'on' : ''}" data-label="${escapeHtml(label.toLowerCase().replace(/&amp;/g, '&'))}" onclick="${click}"><span class="sn-ic">${USET_IC[isOut ? 'logout' : k] || ''}</span><span>${label}</span></button>`;
+        const click = isOut ? 'logout()' : `settings('${k}',null,{mob:true})`;
+        const btn = `<button class="sn ${isOut ? 'danger' : ''} ${k === tab ? 'on' : ''}" data-label="${escapeHtml(label.toLowerCase().replace(/&amp;/g, '&'))}" onclick="${click}"><span class="sn-ic">${USET_IC[isOut ? 'logout' : k] || ''}</span><span>${label}</span>${isOut ? '' : '<span class="sn-arr">›</span>'}</button>`;
         if (k === 'voice' && tab === 'voice') {
-          return btn + `<div class="sn-sub-wrap">${voiceSubs.map(([sk, sl]) => `<button class="sn-sub ${usetVoiceSub === sk ? 'on' : ''}" data-label="${sl.toLowerCase()}" onclick="settings('voice','${sk}')">${sl}</button>`).join('')}</div>`;
+          return btn + `<div class="sn-sub-wrap">${voiceSubs.map(([sk, sl]) => `<button class="sn-sub ${usetVoiceSub === sk ? 'on' : ''}" data-label="${sl.toLowerCase()}" onclick="settings('voice','${sk}',{mob:true})">${sl}</button>`).join('')}</div>`;
         }
         return btn;
       }).join('');
 
       const profActive = tab === 'profile' || tab === 'server';
-      const profHead = `<button class="uset-prof" style="${profActive ? 'border-color:var(--accent);background:#ffffff14' : ''}" onclick="settings('profile')">${avatarDecoHtml(me, 36, fl.deco)}<span class="up-meta"><b>${escapeHtml(me.username)}</b><small>Edit Profiles ✎</small></span></button>
+      const profHead = `<button class="uset-prof" style="${profActive ? 'border-color:var(--accent);background:#ffffff14' : ''}" onclick="settings('profile',null,{mob:true})">${avatarDecoHtml(me, 36, fl.deco)}<span class="up-meta"><b>${escapeHtml(me.username)}</b><small>Edit Profiles ✎</small></span><span class="sn-arr">›</span></button>
         <div class="uset-search"><span>🔍</span><input id="uset-q" type="search" name="q_uset_search" autocomplete="new-password" placeholder="Search" value="${escapeHtml(usetQ)}" oninput="filterUSetNav(this.value)"></div>`;
 
       const [title, body] = pages[tab] || pages.account;
-      const mobItems = [['profile', 'Profiles'], ...(cur ? [['server', 'Server Profile']] : []), ...NAV.filter(Array.isArray)];
-      const mob = `<div class="tabs mob" style="overflow-x:auto;flex-wrap:nowrap">${mobItems.map(([k, l]) => `<button class="tab ${k === tab ? 'on' : ''}" style="white-space:nowrap;${k === '__logout' ? 'color:var(--red)' : ''}" onclick="${k === '__logout' ? 'logout()' : `settings('${k}')`}">${l}</button>`).join('')}</div>`;
+      const navMobHdr = `<div class="set-mob-top"><span class="set-mob-title">User Settings</span><button class="set-mob-x" title="Close" onclick="closeSet()">✕</button></div>`;
+      const mainMobHdr = `<div class="set-mob-top"><button class="set-mob-back" onclick="settings('${tab}',null,{mob:false})"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M15.4 7.4L14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg><span>Settings</span></button><span class="set-mob-title">${title}</span><button class="set-mob-x" title="Close" onclick="closeSet()">✕</button></div>`;
       let el = $('#set');
       const sameUserTab = Boolean(el && !el.dataset.kind && el.dataset.tab === tab);
       const prevMainScroll = sameUserTab ? ($('#setmain')?.scrollTop || 0) : 0;
@@ -13364,8 +13697,9 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       if (!el) { el = document.createElement('div'); el.id = 'set'; document.body.append(el); }
       delete el.dataset.kind;
       el.dataset.tab = tab;
+      el.classList.toggle('mob-detail', !!setMobDetail);
       const isWide = tab === 'profile' || tab === 'server';
-      el.innerHTML = `<div id="setnav"><div>${profHead}${navHtml}</div></div><div id="setmain"><div class="${isWide ? 'wide' : ''}">${mob}<h2>${title}</h2>${body}</div></div><button id="setx" title="Close (Esc)" onclick="closeSet()">✕</button><span class="esc">ESC</span>`;
+      el.innerHTML = `<div id="setnav">${navMobHdr}<div class="setnav-wrap">${profHead}${navHtml}</div></div><div id="setmain">${mainMobHdr}<div class="setmain-body ${isWide ? 'wide' : ''}"><h2>${title}</h2>${body}</div></div><button id="setx" title="Close (Esc)" onclick="closeSet()">✕</button><span class="esc">ESC</span>`;
       if (prevNavScroll && $('#setnav')) $('#setnav').scrollTop = prevNavScroll;
       if (prevMainScroll && $('#setmain')) $('#setmain').scrollTop = prevMainScroll;
       if (usetQ) {
