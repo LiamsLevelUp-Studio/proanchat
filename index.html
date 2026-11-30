@@ -930,6 +930,23 @@
     .bdg-state { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #23a55926; color: #4ade80; }
     .bdg-state.off { background: #ffffff14; color: var(--mute); }
 
+    /* Bot System & Developer Portal */
+    .bot-av { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #5865f2, #3b44a8); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; flex: none; user-select: none; }
+    .bot-card { border: 1px solid var(--border); background: #ffffff06; border-radius: 10px; padding: 14px; margin-top: 10px; transition: border-color .15s, background .15s; }
+    .bot-card:hover { border-color: #ffffff26; background: #ffffff09; }
+    .bot-head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .bot-ico { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #5865f2, #3b44a8); color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }
+    .bot-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bot-meta { flex: 1; min-width: 180px; }
+    .bot-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; font-size: 15px; }
+    .bot-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #ffffff12; color: var(--mute); }
+    .bot-dot.on { background: #23a55926; color: #4ade80; }
+    .bot-cmds { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .bot-cmd-pill { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px 7px; border-radius: 5px; background: #5865f222; color: #b8c0ff; border: 1px solid #5865f244; }
+    .bot-tok-box { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #0c0c10; border: 1px solid var(--border); }
+    .bot-tok-box code { flex: 1; min-width: 160px; font-size: 12px; word-break: break-all; color: #e4e4e7; }
+    .bot-code-pre { background: #0c0c10; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; color: #d4d4d8; overflow-x: auto; white-space: pre; margin: 8px 0 0; max-height: 260px; overflow-y: auto; }
+
     /* Roles */
     .mbox.wide { width: 600px; }
     .nm2 input[type=color] { flex: none; width: 32px; height: 28px; padding: 0; cursor: pointer; }
@@ -3288,6 +3305,68 @@
     let vcActivity = null;   // active voice/call activity { kind, ... }
     let pttHeld = false;
     let permTestUid = '';
+    let srvBots = [];         // live bots installed in current server (Supabase server_bots)
+    let publicBots = [];      // public community bots (Supabase list_public_bots)
+    let myBots = [];          // user's own bots (Supabase list_my_bots)
+    let myBotsLoaded = false;
+    let botsSqlMissing = false;
+    let botTokReveal = {};
+    let botInviteCache = {};
+
+    const CURATED_BOTS = [
+      {
+        id: 'funbox',
+        name: 'FunBox Bot',
+        avatar: '🎲',
+        script: 'funbox_bot.py',
+        bio: 'Mini-games, Magic 8-Ball, developer jokes, fun facts, Rock-Paper-Scissors, quotes, and custom dice.',
+        commands: [
+          { name: '8ball', description: 'Ask the Magic 8-Ball (/8ball question)' },
+          { name: 'joke', description: 'Get a random developer joke' },
+          { name: 'fact', description: 'Learn a random fun fact' },
+          { name: 'quote', description: 'Get an inspirational quote' },
+          { name: 'rps', description: 'Play Rock Paper Scissors (/rps rock)' },
+          { name: 'dice', description: 'Roll custom dice (/dice 20)' }
+        ]
+      },
+      {
+        id: 'levelup',
+        name: 'LevelUp & Economy',
+        avatar: '🏆',
+        script: 'levelup_bot.py',
+        bio: 'Tracks chat XP, automatic level-ups, daily 150 coin rewards, rank cards, and server leaderboards.',
+        commands: [
+          { name: 'rank', description: 'Check your XP level and coin balance' },
+          { name: 'daily', description: 'Claim your daily 150 bonus coins' },
+          { name: 'leaderboard', description: 'Show top chatters in this server' }
+        ]
+      },
+      {
+        id: 'proanmod',
+        name: 'ProanMod',
+        avatar: '🛡️',
+        script: 'proanmod_bot.py',
+        bio: 'Server moderation & info assistant: issue/check warnings, inspect server stats, and view user roles.',
+        commands: [
+          { name: 'warn', description: 'Warn a user (/warn @username reason)' },
+          { name: 'warnings', description: 'View warnings for a user (/warnings @username)' },
+          { name: 'serverinfo', description: 'Show stats for this server' },
+          { name: 'userinfo', description: 'Show roles for a member (/userinfo @username)' }
+        ]
+      },
+      {
+        id: 'welcomer',
+        name: 'Welcomer & Utility',
+        avatar: '👋',
+        script: 'welcomer_bot.py',
+        bio: 'Utility toolkit with random choice picker, safe math calculator, coin flips, and friendly greeting reactions.',
+        commands: [
+          { name: 'choose', description: 'Pick randomly (/choose Pizza | Burgers | Tacos)' },
+          { name: 'calc', description: 'Calculate a math expression (/calc (12+8)*3)' },
+          { name: 'coinflip', description: 'Flip a coin (Heads or Tails)' }
+        ]
+      }
+    ];
 
     // ---------- Settings (saved in this browser) ----------
     const DEFAULTS = {
@@ -3424,7 +3503,10 @@
       stageTopics: {},
       chanPerms: {},
       botCommands: [],
-      autoResponders: []
+      autoResponders: [],
+      installedBots: [],
+      botStats: {},
+      botWarns: {}
     });
     const hasIconImg = u => Boolean(u && (/^(?:https?:\/\/|data:image\/|\/|blob:)/i.test(String(u).trim()) || String(u).trim().length > 10));
 
@@ -3457,6 +3539,9 @@
         : { ...base.chanPerms, ...(remote.chanPerms || {}), ...(local.chanPerms || {}) };
       if (!Array.isArray(m.botCommands)) m.botCommands = [];
       if (!Array.isArray(m.autoResponders)) m.autoResponders = [];
+      if (!Array.isArray(m.installedBots)) m.installedBots = [];
+      if (!m.botStats || typeof m.botStats !== 'object') m.botStats = {};
+      if (!m.botWarns || typeof m.botWarns !== 'object') m.botWarns = {};
       if (!Array.isArray(m.traits) || m.traits.length < 5) m.traits = [...(m.traits || []), ...base.traits].slice(0, 5);
       return m;
     }
@@ -3560,6 +3645,50 @@
         if (!bRes.error && bRes.data) srvBans = bRes.data.map(x => ({ user_id: x.user_id, username: x.profiles?.username || x.user_id, reason: x.reason || '', created_at: x.created_at }));
         if (!aRes.error && aRes.data) srvAudits = aRes.data.map(x => ({ ...x, actor_name: x.profiles?.username || 'Moderator' }));
       } catch (e) {}
+      await loadServerBots(cur.id);
+    }
+
+    async function loadServerBots(srvId = cur?.id) {
+      if (!srvId || !supabaseClient) return;
+      try {
+        const [sbRes, pbRes] = await Promise.all([
+          supabaseClient.rpc('list_server_bots', { srv_id: srvId }),
+          supabaseClient.rpc('list_public_bots')
+        ]);
+        if (!sbRes.error && Array.isArray(sbRes.data)) {
+          srvBots = sbRes.data;
+          botsSqlMissing = false;
+        } else if (sbRes.error && /function|does not exist|schema cache/i.test(sbRes.error.message || '')) {
+          srvBots = [];
+          botsSqlMissing = true;
+        }
+        if (!pbRes.error && Array.isArray(pbRes.data)) {
+          publicBots = pbRes.data;
+        }
+      } catch (e) {
+        srvBots = [];
+      }
+    }
+
+    async function loadMyBots(refreshUi = false) {
+      if (!me || !supabaseClient) return [];
+      try {
+        const { data, error } = await supabaseClient.rpc('list_my_bots');
+        if (error) {
+          if (/function|does not exist|schema cache/i.test(error.message || '')) botsSqlMissing = true;
+          myBots = [];
+        } else {
+          botsSqlMissing = false;
+          myBots = Array.isArray(data) ? data : [];
+        }
+        myBotsLoaded = true;
+      } catch (e) {
+        myBots = [];
+      }
+      if (refreshUi && $('#set') && !$('#set').dataset.kind && $('#set').dataset.tab === 'developer') {
+        settings('developer');
+      }
+      return myBots;
     }
 
     // Profile flair (persisted locally so existing Supabase schemas never error)
@@ -4113,6 +4242,115 @@
       } catch (e) {}
     }
     let pendingInvite = readUrlInvite();
+
+    function readUrlBotInvite() {
+      try {
+        const sp = new URLSearchParams(location.search);
+        const raw = (sp.get('addbot') || '').trim();
+        if (raw) {
+          sessionStorage.setItem('procord-addbot', raw);
+          return raw;
+        }
+        return sessionStorage.getItem('procord-addbot') || '';
+      } catch (e) { return ''; }
+    }
+    function clearUrlBotInvite() {
+      pendingBotInvite = '';
+      try { sessionStorage.removeItem('procord-addbot'); } catch (e) {}
+      try {
+        const u = new URL(location.href);
+        if (u.searchParams.has('addbot')) {
+          u.searchParams.delete('addbot');
+          history.replaceState(null, '', u.pathname + u.search + u.hash);
+        }
+      } catch (e) {}
+    }
+    let pendingBotInvite = readUrlBotInvite();
+    const botInviteUrl = id => `${location.origin}/?addbot=${encodeURIComponent(id)}`;
+
+    async function fetchBotInviteInfo(botId) {
+      if (!botId) return null;
+      const preset = CURATED_BOTS.find(b => b.id === botId);
+      if (preset) return { ...preset, curated: true, slash_commands: preset.commands, owner_name: 'Proanchat Official' };
+      if (botInviteCache[botId]) return botInviteCache[botId];
+      const localKnown = [...publicBots, ...myBots].find(b => b.id === botId);
+      if (localKnown) {
+        botInviteCache[botId] = localKnown;
+        return localKnown;
+      }
+      try {
+        const { data, error } = await supabaseClient.rpc('get_bot_invite_info', { target_bot_id: botId });
+        if (!error && data) {
+          botInviteCache[botId] = data;
+          return data;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function openAddBotModal(botId) {
+      if (!botId) return clearUrlBotInvite();
+      const info = await fetchBotInviteInfo(botId);
+      if (!info) {
+        clearUrlBotInvite();
+        return toast('Bot not found or set to private. Make sure bots-system.sql is installed.');
+      }
+      const manageable = servers.filter(s => s.owner_id === me?.id || true);
+      if (!manageable.length) {
+        clearUrlBotInvite();
+        return toast('Join or create a server first to add a bot.');
+      }
+      const av = hasIconImg(info.avatar_url)
+        ? `<img src="${escapeHtml(info.avatar_url)}" alt="">`
+        : escapeHtml(info.avatar || info.avatar_url || '🤖');
+      const cmds = (info.slash_commands || info.commands || []).slice(0, 8);
+      modal(`<button class="ib mx" onclick="clearUrlBotInvite();closeM()" title="Close">✕</button>
+        <div style="text-align:center;padding:6px 0">
+          <div class="bot-ico" style="width:68px;height:68px;font-size:32px;border-radius:18px;margin:0 auto 12px">${av}</div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);margin-bottom:4px">Add Bot to Server</div>
+          <h2 style="margin:0 0 6px">${escapeHtml(info.name)} <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">BOT</span></h2>
+          <p class="ts" style="margin:0 0 12px">${escapeHtml(info.bio || 'Custom Proanchat Python Bot')}</p>
+          ${cmds.length ? `<div class="bot-cmds" style="justify-content:center;margin-bottom:14px">${cmds.map(c => `<span class="bot-cmd-pill">/${escapeHtml(c.name)}</span>`).join('')}</div>` : ''}
+          <label class="f" style="text-align:left">Select Server</label>
+          <select class="t" id="addbot-srv">
+            ${manageable.map(s => `<option value="${s.id}" ${s.id === cur?.id ? 'selected' : ''}>${escapeHtml(s.name)}${s.owner_id === me?.id ? ' (Owner)' : ''}</option>`).join('')}
+          </select>
+          <div class="err" id="merr" style="margin-top:8px"></div>
+          <button class="b" style="width:100%;padding:12px;margin-top:12px;background:var(--green)" onclick="installBotFromModal('${escapeHtml(botId)}')">Authorize &amp; Add to Server</button>
+          <button class="b g" style="width:100%;margin-top:8px" onclick="clearUrlBotInvite();closeM()">Cancel</button>
+        </div>`);
+    }
+
+    async function installBotFromModal(botId) {
+      const srvId = $('#addbot-srv')?.value;
+      if (!srvId) return;
+      const preset = CURATED_BOTS.find(b => b.id === botId);
+      if (preset) {
+        const prevCur = cur;
+        const targetSrv = servers.find(s => s.id === srvId);
+        if (targetSrv) {
+          cur = targetSrv;
+          const m = srvMeta(targetSrv);
+          const nextList = [...new Set([...(m.installedBots || []), preset.id])];
+          await saveSrvMeta({ installedBots: nextList });
+          if (prevCur && prevCur.id !== targetSrv.id) cur = prevCur;
+        }
+        clearUrlBotInvite();
+        closeM();
+        if (srvId !== cur?.id) selectServer(srvId);
+        return toast(`${preset.name} added!`);
+      }
+      const { error } = await supabaseClient.rpc('install_server_bot', { srv_id: srvId, target_bot_id: botId });
+      if (error) {
+        if ($('#merr')) $('#merr').textContent = error.message;
+        return;
+      }
+      clearUrlBotInvite();
+      closeM();
+      if (srvId !== cur?.id) selectServer(srvId);
+      else await loadServerBots(srvId);
+      toast('Bot added to server!');
+    }
 
     async function fetchInvitePreview(code) {
       const k = (code || '').toLowerCase();
@@ -4745,6 +4983,9 @@
       if (pendingInvite) {
         const inv = pendingInvite;
         openPendingInvite(inv);
+      } else if (pendingBotInvite) {
+        const bid = pendingBotInvite;
+        openAddBotModal(bid);
       }
     }
 
@@ -5707,16 +5948,28 @@
       }
       const p = members.find(u => u.id === m.user_id) || m.profiles || fastProfileFor(m.user_id) || {};
       const meta = getMsgMeta(m);
+      const pvMeta = pv ? getMsgMeta(pv) : {};
+      const isBotMsg = Boolean(meta.isBot || meta.botName);
       const replyInfo = meta.reply_to || (m.reply_to_id ? (() => {
         const ref = msgs.find(x => String(x.id) === String(m.reply_to_id));
         return ref ? { id: ref.id, username: (fastProfileFor(ref.user_id, ref.profiles)?.username || 'User'), content: (ref.content || (ref.attachment_name ? '[Attachment]' : '')).slice(0, 90) } : null;
       })() : null);
-      const grouped = !replyInfo && pv && new Date(m.created_at).toDateString() === new Date(pv.created_at).toDateString() && pv.user_id === m.user_id && new Date(m.created_at) - new Date(pv.created_at) < 3e5;
+      const sameBotAuthor = (pvMeta.botName || '') === (meta.botName || '') && String(pvMeta.botId || '') === String(meta.botId || '');
+      const grouped = !replyInfo && pv && sameBotAuthor && new Date(m.created_at).toDateString() === new Date(pv.created_at).toDateString() && pv.user_id === m.user_id && new Date(m.created_at) - new Date(pv.created_at) < 3e5;
       const isNew = animateLast && msgs[msgs.length - 1]?.id === m.id;
-      const left = grouped ? `<span class="gt">${formatTime(m.created_at)}</span>` : `<div>${avatarHtml(p, 40)}</div>`;
-      const botTag = meta.botName ? `<span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">BOT</span>` : '';
+      let botAvHtml = '';
+      if (isBotMsg) {
+        botAvHtml = hasIconImg(meta.botAvatar)
+          ? avatarHtml({ username: meta.botName || 'Bot', avatar_url: meta.botAvatar }, 40)
+          : `<div class="bot-av">${escapeHtml(meta.botAvatar || '🤖')}</div>`;
+      }
+      const left = grouped ? `<span class="gt">${formatTime(m.created_at)}</span>` : `<div>${isBotMsg ? botAvHtml : avatarHtml(p, 40)}</div>`;
+      const botTag = isBotMsg ? `<span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">${meta.botVerified ? '✓ BOT' : 'BOT'}</span>` : '';
       const pinTag = isMsgPinned(m) ? `<span class="msg-pin-tag">📌 Pinned</span>` : '';
-      const head = grouped ? '' : `<div class="mh">${nameHtml(p)}${botTag} <span class="ts">${formatDateTime(m.created_at)}</span>${pinTag}</div>`;
+      const authorHeadHtml = isBotMsg
+        ? `<span class="nm" style="color:#a5b4fc">${escapeHtml(meta.botName || 'Bot')}</span>`
+        : nameHtml(p);
+      const head = grouped ? '' : `<div class="mh">${authorHeadHtml}${botTag} <span class="ts">${formatDateTime(m.created_at)}</span>${pinTag}</div>`;
       const replyHtml = replyInfo ? `<div class="msg-reply-ref" onclick="event.stopPropagation();jumpToMessage('${escapeHtml(String(replyInfo.id))}')"><span>↩</span><b>@${escapeHtml(replyInfo.username || 'User')}</b><span>${escapeHtml(replyInfo.content || 'Original message')}</span></div>` : '';
       const fwdHtml = meta.forwarded_from ? `<div class="msg-fwd-tag">↪ Forwarded from ${escapeHtml(meta.forwarded_from)}</div>` : '';
       const quotesHtml = Array.isArray(meta.quotes) && meta.quotes.length
@@ -6814,7 +7067,10 @@
           if (rt) rt.send({ type: 'broadcast', event: 'new_msg', payload: full });
           if (sl && cur) sl.send({ type: 'broadcast', event: 'new_srv_msg', payload: { ...full, server_id: cur.id } });
         } catch (e) {}
-        if (!fields.meta?.botName && fields.content) checkAutoResponders(fields.content);
+        if (!fields.meta?.botName && !fields.meta?.isBot && fields.content) {
+          checkAutoResponders(fields.content);
+          checkCuratedBotPassive(fields.content);
+        }
         return { data: full };
       }
       return { data: res.data, error: res.error };
@@ -7218,6 +7474,14 @@
       if (prevNavScroll && $('#setnav')) $('#setnav').scrollTop = prevNavScroll;
       if (prevMainScroll && $('#setmain')) $('#setmain').scrollTop = prevMainScroll;
       if (tab === 'roles' && !sset.rid && typeof wireRoleDrag === 'function') wireRoleDrag();
+      if ((tab === 'apps' || tab === 'bots') && !firstOpen) {
+        loadServerBots(cur.id).then(() => {
+          if ($('#set')?.dataset.kind === 'server' && $('#set').dataset.tab === tab) {
+            const bEl = $('#setmain > .setmain-body');
+            if (bEl) bEl.innerHTML = renderFn();
+          }
+        });
+      }
     }
 
     function ensureSrvDraft() {
@@ -7646,8 +7910,29 @@
       const m = srvMeta(cur);
       const cmds = m.botCommands || [];
       const autos = m.autoResponders || [];
+      const instPresets = CURATED_BOTS.filter(b => (m.installedBots || []).includes(b.id));
       return `<h2>Bots &amp; Slash Commands</h2>
-        <p class="srv-sub">Build custom <code class="mono">/commands</code> and keyword auto-responders with variables like <code class="mono">{user}</code> and <code class="mono">{args}</code> — no code required.</p>
+        <p class="srv-sub">Manage Python bots installed on <b>${escapeHtml(cur.name)}</b> or build quick custom <code class="mono">/commands</code> &amp; keyword auto-responders.</p>
+        <div class="card2">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <b>🤖 Installed Bots (${instPresets.length + srvBots.length})</b>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="b g" style="padding:5px 10px;font-size:12px" onclick="serverSettings('apps')">Browse App Directory</button>
+              <button class="b" style="padding:5px 10px;font-size:12px" onclick="closeSet();settings('developer')">Create Python Bot</button>
+            </div>
+          </div>
+          ${instPresets.map(b => `<div class="frow" style="padding:6px 0">
+            <span style="font-size:18px">${b.avatar}</span>
+            <div style="flex:1"><b>${escapeHtml(b.name)}</b> <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">BOT</span><div class="ts" style="font-size:12px">${b.commands.map(c => '/' + c.name).join(' · ')}</div></div>
+            <button class="b r" style="padding:4px 10px;font-size:12px" onclick="toggleCuratedBot('${b.id}','bots')">Remove</button>
+          </div>`).join('')}
+          ${srvBots.map(b => `<div class="frow" style="padding:6px 0">
+            <div class="bot-ico" style="width:28px;height:28px;font-size:14px;border-radius:8px">${hasIconImg(b.avatar_url) ? `<img src="${escapeHtml(b.avatar_url)}" alt="">` : escapeHtml(b.avatar_url || '🤖')}</div>
+            <div style="flex:1"><b>${escapeHtml(b.name)}</b> <span class="bot-dot ${b.online ? 'on' : ''}">${b.online ? '● Online' : '○ Offline'}</span><div class="ts" style="font-size:12px">${(b.slash_commands || []).map(c => '/' + c.name).join(' · ') || 'Prefix: ' + escapeHtml(b.prefix || '!')}</div></div>
+            <button class="b r" style="padding:4px 10px;font-size:12px" onclick="toggleServerBot('${b.id}',true,'bots')">Remove</button>
+          </div>`).join('')}
+          ${!instPresets.length && !srvBots.length ? '<p class="ts" style="margin:4px 0 0">No bots added yet — open <b>App Directory</b> to add FunBox, LevelUp, ProanMod, Welcomer, or custom Python bots in 1 click.</p>' : ''}
+        </div>
         <div class="card2">
           <b style="display:block;margin-bottom:8px">Add Custom / Command</b>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -7732,15 +8017,96 @@
 
     function srvAppsHtml() {
       const m = srvMeta(cur), apps = m.apps;
+      const installedIds = new Set(m.installedBots || []);
+      const serverBotIds = new Set((srvBots || []).map(b => b.id));
       const list = [
         ['automod', '🛡️ AutoMod Shield', 'Blocks banned keywords and invites automatically using your Safety Setup rules.'],
         ['greeter', '👋 Welcome Greeter', 'Highlights onboarding channels and greets newcomers in System Messages.'],
         ['slowmod', '⏱️ Slowmode Enforcer', 'Rate-limits non-admin chat bursts according to your Safety Setup cooldown.'],
         ['invtrack', '🔗 Invite Tracker', 'Tracks invite slug usage and renders rich proanchat.com server cards.']
       ];
-      return `<h2>App Directory</h2>
-        <p class="srv-sub">Built-in server helpers and moderation apps installed on ${escapeHtml(cur.name)}.</p>` +
+      const mergedDir = [];
+      const seenDir = new Set();
+      [...srvBots, ...publicBots, ...myBots].forEach(b => {
+        if (!b?.id || seenDir.has(b.id)) return;
+        seenDir.add(b.id);
+        mergedDir.push(b);
+      });
+      return `<h2>App Directory &amp; Bots</h2>
+        <p class="srv-sub">Add ready-to-use bots, custom Python bots, and moderation helpers to <b>${escapeHtml(cur.name)}</b>.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="b" onclick="closeSet();settings('developer')">🤖 Create Your Own Python Bot</button>
+          <button class="b g" onclick="loadServerBots('${cur.id}').then(()=>serverSettings('apps'))">↻ Refresh Bots</button>
+        </div>
+        <h3 style="margin-top:6px">Featured Proanchat Bots (Instant + Python Ready)</h3>
+        ${CURATED_BOTS.map(b => {
+          const added = installedIds.has(b.id);
+          const livePy = srvBots.find(x => (x.name || '').toLowerCase().includes(b.id) || (x.name || '').toLowerCase() === b.name.toLowerCase());
+          return `<div class="bot-card">
+            <div class="bot-head">
+              <div class="bot-ico">${b.avatar}</div>
+              <div class="bot-meta">
+                <div class="bot-title">
+                  <span>${escapeHtml(b.name)}</span>
+                  <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">✓ BOT</span>
+                  <span class="bot-dot ${livePy?.online ? 'on' : ''}">${livePy?.online ? '🟢 Python Live' : '⚡ Instant Ready'}</span>
+                </div>
+                <div class="ts" style="margin-top:4px">${escapeHtml(b.bio)}</div>
+                <div class="bot-cmds">${b.commands.map(c => `<span class="bot-cmd-pill" title="${escapeHtml(c.description)}">/${escapeHtml(c.name)}</span>`).join('')}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="b ${added ? 'r' : ''}" style="${added ? '' : 'background:var(--green)'}" onclick="toggleCuratedBot('${b.id}','apps')">${added ? 'Remove Bot' : '+ Add to Server'}</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+        <h3 style="margin-top:24px">Custom &amp; Community Python Bots</h3>
+        ${botsSqlMissing ? `<div class="card2 bdg-sql-warn"><b>bots-system.sql Required for Custom Python Bots</b><p class="ts" style="margin:6px 0 10px">Run <b>bots-system.sql</b> in Supabase SQL Editor once so custom Python bots &amp; community bots appear here across all servers.</p><button class="b" onclick="copyBotsSql()">Copy bots-system.sql</button></div>` : ''}
+        ${mergedDir.map(b => {
+          const added = serverBotIds.has(b.id);
+          const av = hasIconImg(b.avatar_url) ? `<img src="${escapeHtml(b.avatar_url)}" alt="">` : escapeHtml(b.avatar_url || '🤖');
+          const scs = Array.isArray(b.slash_commands) ? b.slash_commands : [];
+          return `<div class="bot-card">
+            <div class="bot-head">
+              <div class="bot-ico">${av}</div>
+              <div class="bot-meta">
+                <div class="bot-title">
+                  <span>${escapeHtml(b.name)}</span>
+                  <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">${b.verified ? '✓ BOT' : 'BOT'}</span>
+                  <span class="bot-dot ${b.online ? 'on' : ''}">${b.online ? '🟢 Online' : '⚫ Offline'}</span>
+                </div>
+                <div class="ts" style="margin-top:4px">${escapeHtml(b.bio || 'Custom Proanchat Python Bot')} · Prefix <code class="mono">${escapeHtml(b.prefix || '!')}</code>${b.server_count != null ? ` · ${b.server_count} server(s)` : ''}</div>
+                ${scs.length ? `<div class="bot-cmds">${scs.map(c => `<span class="bot-cmd-pill" title="${escapeHtml(c.description || '')}">/${escapeHtml(c.name)}</span>`).join('')}</div>` : ''}
+              </div>
+              <button class="b ${added ? 'r' : ''}" style="${added ? '' : 'background:var(--green)'}" onclick="toggleServerBot('${b.id}',${added ? 'true' : 'false'},'apps')">${added ? 'Remove Bot' : '+ Add to Server'}</button>
+            </div>
+          </div>`;
+        }).join('') || (!botsSqlMissing ? '<p class="ts">No custom public bots yet — create one in <b>User Settings → Developer</b>!</p>' : '')}
+        <h3 style="margin-top:24px">Built-in Server Helpers</h3>` +
         list.map(([k, title, desc]) => `<label class="opt"><span><b>${title}</b><small class="ts">${desc}</small></span><input type="checkbox" class="tg" ${apps[k] ? 'checked' : ''} onchange="toggleSrvApp('${k}',this.checked)"></label>`).join('');
+    }
+
+    async function toggleCuratedBot(botKey, returnTab = 'apps') {
+      if (!cur) return;
+      const m = srvMeta(cur);
+      const list = [...(m.installedBots || [])];
+      const has = list.includes(botKey);
+      const next = has ? list.filter(x => x !== botKey) : [...list, botKey];
+      await saveSrvMeta({ installedBots: next });
+      const b = CURATED_BOTS.find(x => x.id === botKey);
+      logAudit(has ? 'Bot Removed' : 'Bot Added', b?.name || botKey);
+      toast(`${b?.name || botKey} ${has ? 'removed from' : 'added to'} ${cur.name}!`);
+      serverSettings(returnTab);
+    }
+
+    async function toggleServerBot(botId, isAdded, returnTab = 'apps') {
+      if (!cur) return;
+      const fn = isAdded ? 'remove_server_bot' : 'install_server_bot';
+      const { error } = await supabaseClient.rpc(fn, { srv_id: cur.id, target_bot_id: botId });
+      if (error) return toast(error.message);
+      await loadServerBots(cur.id);
+      toast(isAdded ? 'Bot removed from server' : 'Bot added to server!');
+      serverSettings(returnTab);
     }
 
     async function toggleSrvApp(k, on) {
@@ -10248,7 +10614,164 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         response: c.response || '',
         bot: true
       })).filter(c => c.name);
-      return [...custom, ...BUILT_IN_SLASH_COMMANDS];
+      const livePyCmds = [];
+      const seenNames = new Set(custom.map(c => c.name));
+      (cur ? srvBots : []).forEach(b => {
+        (b.slash_commands || []).forEach(sc => {
+          const n = (sc.name || '').toLowerCase().replace(/^\//, '');
+          if (!n || seenNames.has(n)) return;
+          seenNames.add(n);
+          livePyCmds.push({ name: n, description: sc.description || b.name, bot: true, botName: b.name, pyBot: b });
+        });
+      });
+      const installedKeys = cur ? (srvMeta(cur).installedBots || []) : [];
+      const curatedCmds = [];
+      CURATED_BOTS.forEach(b => {
+        if (!installedKeys.includes(b.id)) return;
+        b.commands.forEach(sc => {
+          if (seenNames.has(sc.name)) return;
+          seenNames.add(sc.name);
+          curatedCmds.push({ name: sc.name, description: `${b.name}: ${sc.description}`, bot: true, botName: b.name });
+        });
+      });
+      return [...custom, ...livePyCmds, ...curatedCmds, ...BUILT_IN_SLASH_COMMANDS];
+    }
+
+    async function checkCuratedBotPassive(text) {
+      if (!cur || !text || !curCh || dmWith || curGdm) return;
+      const installed = srvMeta(cur).installedBots || [];
+      if (installed.includes('levelup')) {
+        const livePy = srvBots.some(b => b.online && /level/i.test(b.name || ''));
+        if (!livePy && me?.id) {
+          const m = srvMeta(cur);
+          const stats = { ...(m.botStats || {}) };
+          const curE = { xp: 0, level: 0, coins: 0, last_xp: 0, last_daily: 0, ...(stats[me.id] || {}), name: me.username };
+          const nowSec = Math.floor(Date.now() / 1000);
+          if (nowSec - (curE.last_xp || 0) >= 15) {
+            curE.xp += 15;
+            curE.coins += 5;
+            curE.last_xp = nowSec;
+            let need = 100 * (curE.level + 1), leveled = false;
+            while (curE.xp >= need) { curE.xp -= need; curE.level += 1; need = 100 * (curE.level + 1); leveled = true; }
+            stats[me.id] = curE;
+            await saveSrvMeta({ botStats: stats });
+            if (leveled) {
+              setTimeout(() => postMessage({ content: `🎉 Congrats **@${me.username}**! You reached **Level ${curE.level}**!`, meta: { isBot: true, botName: 'LevelUp & Economy', botAvatar: '🏆', botVerified: true } }), 250);
+            }
+          }
+        }
+      }
+    }
+
+    async function runCuratedBotSlash(cmd, rest) {
+      if (!cur) return false;
+      const m = srvMeta(cur);
+      const installed = m.installedBots || [];
+      const bPreset = CURATED_BOTS.find(b => installed.includes(b.id) && b.commands.some(c => c.name === cmd));
+      if (!bPreset) return false;
+      const botMeta = { isBot: true, botName: bPreset.name, botAvatar: bPreset.avatar, botVerified: true, slashCmd: '/' + cmd };
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      let reply = '';
+
+      if (bPreset.id === 'funbox') {
+        if (cmd === '8ball') {
+          const ans = pick(['It is certain.', 'Without a doubt.', 'Yes, definitely!', 'Ask again later.', 'Better not tell you now.', 'Cannot predict now.', "Don't count on it.", 'My reply is no.', 'Very doubtful.']);
+          reply = `🎱 **Question:** ${rest || 'your question'}\n**Answer:** ${ans}`;
+        } else if (cmd === 'joke') {
+          reply = `😂 ${pick(['Why do programmers prefer dark mode? Because light attracts bugs!', "Why did the Python developer wear glasses? Because they couldn't C#!", "There are 10 types of people: those who understand binary, and those who don't.", "A SQL query walks into a bar, approaches two tables, and asks: 'Can I join you?'"])}`;
+        } else if (cmd === 'fact') {
+          reply = `🧠 **Did you know?** ${pick(['Honey never spoils—archaeologists found 3,000-year-old edible honey in Egyptian tombs.', 'Octopuses have three hearts and blue blood.', "Bananas are berries, while strawberries technically aren't.", 'A day on Venus is longer than a year on Venus.'])}`;
+        } else if (cmd === 'quote') {
+          reply = `✨ "${pick(['Small daily progress adds up to massive results.', 'Ship it, learn from real users, then polish it.', 'Stay curious, keep building.'])}"`;
+        } else if (cmd === 'rps') {
+          const u = (rest || '').toLowerCase().trim(), opts = ['rock', 'paper', 'scissors'];
+          if (!opts.includes(u)) reply = 'Pick one: `/rps rock`, `/rps paper`, or `/rps scissors`';
+          else {
+            const b = pick(opts);
+            const win = (u === 'rock' && b === 'scissors') || (u === 'paper' && b === 'rock') || (u === 'scissors' && b === 'paper');
+            reply = `You chose **${u}**, I chose **${b}** — **${u === b ? "It's a tie!" : win ? 'You win! 🎉' : 'I win! 😎'}**`;
+          }
+        } else if (cmd === 'dice') {
+          const sides = Math.max(2, Math.min(10000, parseInt(rest, 10) || 6));
+          reply = `🎲 Rolled **${Math.floor(Math.random() * sides) + 1}** (1–${sides})`;
+        }
+      } else if (bPreset.id === 'levelup') {
+        const stats = { ...(m.botStats || {}) };
+        const entry = { name: me.username, xp: 0, level: 0, coins: 0, last_xp: 0, last_daily: 0, ...(stats[me.id] || {}) };
+        if (cmd === 'rank') {
+          const need = 100 * (entry.level + 1);
+          reply = `⭐ **@${me.username}** · Level **${entry.level}** (${entry.xp}/${need} XP) · 🪙 **${entry.coins} coins**`;
+        } else if (cmd === 'daily') {
+          const nowSec = Math.floor(Date.now() / 1000), wait = 86400 - (nowSec - (entry.last_daily || 0));
+          if (wait > 0) reply = `⏳ You already claimed today's reward! Come back in ~**${Math.max(1, Math.floor(wait / 3600))}h**.`;
+          else {
+            entry.coins += 150; entry.last_daily = nowSec; entry.name = me.username;
+            stats[me.id] = entry; await saveSrvMeta({ botStats: stats });
+            reply = `🪙 **+150 coins!** Your new balance is **${entry.coins} coins**.`;
+          }
+        } else if (cmd === 'leaderboard') {
+          const top = Object.values(stats).sort((a, b) => (b.level - a.level) || (b.xp - a.xp)).slice(0, 5);
+          reply = top.length
+            ? '🏆 **Server Leaderboard**\n' + top.map((u, i) => `${i + 1}. **${u.name || 'User'}** — Lvl ${u.level || 0} (${u.xp || 0} XP · ${u.coins || 0} coins)`).join('\n')
+            : '🏆 No XP recorded yet — start chatting to earn XP!';
+        }
+      } else if (bPreset.id === 'proanmod') {
+        if (cmd === 'warn') {
+          if (cur.owner_id !== me.id && !can('administrator') && !can('manage_messages')) {
+            reply = '🛡️ Only moderators or admins can issue warnings.';
+          } else {
+            const pts = (rest || '').trim().split(/\s+/);
+            const tgt = (pts[0] || '').replace(/^@/, '');
+            if (!tgt) reply = 'Usage: `/warn @username reason`';
+            else {
+              const reason = pts.slice(1).join(' ') || 'No reason provided';
+              const warns = { ...(m.botWarns || {}) };
+              const arr = [...(warns[tgt.toLowerCase()] || []), { by: me.username, reason, ts: Date.now() }];
+              warns[tgt.toLowerCase()] = arr;
+              await saveSrvMeta({ botWarns: warns });
+              reply = `⚠️ Warned **@${tgt}** (${arr.length} total) — *${reason}*`;
+            }
+          }
+        } else if (cmd === 'warnings') {
+          const tgt = ((rest || '').trim().split(/\s+/)[0] || me.username).replace(/^@/, '');
+          const items = (m.botWarns || {})[tgt.toLowerCase()] || [];
+          reply = items.length
+            ? `⚠️ **Warnings for @${tgt} (${items.length}):**\n` + items.slice(-5).map((w, i) => `${i + 1}. ${w.reason} *(by ${w.by})*`).join('\n')
+            : `✅ **@${tgt}** has 0 warnings.`;
+        } else if (cmd === 'serverinfo') {
+          reply = `🏠 **${cur.name}**\n• Members: **${members.length}**\n• Channels: **${channels.length}**\n• Server ID: \`${cur.id}\``;
+        } else if (cmd === 'userinfo') {
+          const tgt = ((rest || '').trim().split(/\s+/)[0] || me.username).replace(/^@/, '').toLowerCase();
+          const mem = members.find(x => (x.username || '').toLowerCase() === tgt);
+          if (!mem) reply = `User \`${tgt}\` not found in this server.`;
+          else {
+            const rIds = memberRoles.filter(mr => mr.user_id === mem.id).map(mr => mr.role_id);
+            const rNames = roles.filter(r => rIds.includes(r.id)).map(r => r.name);
+            reply = `👤 **${mem.username}**\n• Roles: ${rNames.join(', ') || 'Member'}\n• ID: \`${mem.id}\``;
+          }
+        }
+      } else if (bPreset.id === 'welcomer') {
+        if (cmd === 'choose') {
+          let opts = (rest || '').split('|').map(s => s.trim()).filter(Boolean);
+          if (opts.length < 2) opts = (rest || '').split(/\s+/).filter(Boolean);
+          reply = opts.length >= 2 ? `🎯 I choose: **${pick(opts)}**!` : 'Give me at least 2 options separated by `|`, e.g. `/choose Pizza | Burgers`';
+        } else if (cmd === 'calc') {
+          const expr = (rest || '').trim();
+          if (!expr || !/^[0-9+\-*/().%\s]+$/.test(expr)) reply = 'Try a math expression like `/calc (12 + 8) * 3`';
+          else {
+            try {
+              const res = Function('"use strict";return (' + expr + ')')();
+              reply = `🧮 \`${expr}\` = **${res}**`;
+            } catch (e) { reply = 'Invalid math expression.'; }
+          }
+        } else if (cmd === 'coinflip') {
+          reply = `🪙 **${Math.random() < 0.5 ? 'Heads' : 'Tails'}**!`;
+        }
+      }
+
+      if (!reply) return false;
+      await postMessage({ content: reply, meta: botMeta });
+      return true;
     }
 
     async function runSlashCommand(raw) {
@@ -10288,12 +10811,16 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         return true;
       }
       if (cur) {
+        // If an online 24/7 Python bot owns this slash command, let send() post the message normally so Python answers!
+        const livePy = srvBots.find(b => b.online && (b.slash_commands || []).some(sc => (sc.name || '').toLowerCase().replace(/^\//, '') === cmd));
+        if (livePy) return false;
         const custom = (srvMeta(cur).botCommands || []).find(c => (c.name || '').toLowerCase().replace(/^\//, '') === cmd);
         if (custom) {
           const replyText = (custom.response || 'Executed!').replace(/\{user\}/gi, '@' + me.username).replace(/\{args\}/gi, rest || '');
-          await postMessage({ content: replyText, meta: { botName: custom.botName || 'Server Bot', slashCmd: '/' + cmd } });
+          await postMessage({ content: replyText, meta: { isBot: true, botName: custom.botName || 'Server Bot', slashCmd: '/' + cmd } });
           return true;
         }
+        if (await runCuratedBotSlash(cmd, rest)) return true;
       }
       return false;
     }
@@ -11226,6 +11753,1087 @@ CREATE POLICY "messages_insert_perm" ON public.messages FOR INSERT WITH CHECK (a
         () => toast('server-settings.sql copied! Paste & Run in Supabase SQL Editor.'),
         () => toast('Could not copy automatically — open server-settings.sql in project root.')
       );
+    }
+
+    const BOTS_SYSTEM_SQL = String.raw`-- Proanchat Bot System & Python Bot API SQL
+-- Run once in Supabase Dashboard -> SQL Editor -> New query -> Run.
+ALTER TABLE public.messages
+  ADD COLUMN IF NOT EXISTS reply_to_id bigint,
+  ADD COLUMN IF NOT EXISTS meta jsonb NOT NULL DEFAULT '{}'::jsonb;
+
+CREATE TABLE IF NOT EXISTS public.bots (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  name text NOT NULL,
+  avatar_url text NOT NULL DEFAULT '',
+  bio text NOT NULL DEFAULT '',
+  token text NOT NULL UNIQUE DEFAULT ('pcb_' || encode(gen_random_bytes(24), 'hex')),
+  prefix text NOT NULL DEFAULT '!',
+  is_public boolean NOT NULL DEFAULT false,
+  verified boolean NOT NULL DEFAULT false,
+  slash_commands jsonb NOT NULL DEFAULT '[]'::jsonb,
+  last_heartbeat timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.server_bots (
+  server_id uuid NOT NULL REFERENCES public.servers(id) ON DELETE CASCADE,
+  bot_id uuid NOT NULL REFERENCES public.bots(id) ON DELETE CASCADE,
+  installed_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  enabled boolean NOT NULL DEFAULT true,
+  config jsonb NOT NULL DEFAULT '{}'::jsonb,
+  installed_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (server_id, bot_id)
+);
+
+CREATE TABLE IF NOT EXISTS public.bot_kv (
+  bot_id uuid NOT NULL REFERENCES public.bots(id) ON DELETE CASCADE,
+  scope_id text NOT NULL DEFAULT 'global',
+  key text NOT NULL,
+  value jsonb NOT NULL DEFAULT '{}'::jsonb,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (bot_id, scope_id, key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_bots_owner ON public.bots (owner_id);
+CREATE INDEX IF NOT EXISTS idx_bots_public ON public.bots (is_public) WHERE is_public = true;
+CREATE INDEX IF NOT EXISTS idx_server_bots_srv ON public.server_bots (server_id, enabled);
+CREATE INDEX IF NOT EXISTS idx_messages_chan_id ON public.messages (channel_id, id DESC);
+
+ALTER TABLE public.bots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.server_bots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.bot_kv ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "bots_owner_all" ON public.bots;
+CREATE POLICY "bots_owner_all" ON public.bots FOR ALL USING (auth.uid() = owner_id) WITH CHECK (auth.uid() = owner_id);
+
+DROP POLICY IF EXISTS "server_bots_select" ON public.server_bots;
+CREATE POLICY "server_bots_select" ON public.server_bots FOR SELECT USING (
+  EXISTS (SELECT 1 FROM public.members m WHERE m.server_id = server_bots.server_id AND m.user_id = auth.uid())
+  OR EXISTS (SELECT 1 FROM public.servers s WHERE s.id = server_bots.server_id AND s.owner_id = auth.uid())
+);
+
+CREATE OR REPLACE FUNCTION public.create_bot(bot_name text, bot_bio text DEFAULT '', bot_avatar text DEFAULT '', bot_prefix text DEFAULT '!', bot_public boolean DEFAULT false)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE uid uuid := auth.uid(); clean_name text := left(trim(coalesce(bot_name, '')), 40); clean_prefix text := left(coalesce(NULLIF(trim(bot_prefix), ''), '!'), 6); row_bot public.bots;
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  IF clean_name = '' THEN RAISE EXCEPTION 'Bot name is required.'; END IF;
+  INSERT INTO public.bots (owner_id, name, bio, avatar_url, prefix, is_public) VALUES (uid, clean_name, left(coalesce(bot_bio, ''), 240), coalesce(bot_avatar, ''), clean_prefix, COALESCE(bot_public, false)) RETURNING * INTO row_bot;
+  RETURN to_jsonb(row_bot);
+END; $$;
+GRANT EXECUTE ON FUNCTION public.create_bot(text, text, text, text, boolean) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.list_my_bots() RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  SELECT COALESCE(jsonb_agg(jsonb_build_object('id', b.id, 'owner_id', b.owner_id, 'name', b.name, 'avatar_url', b.avatar_url, 'bio', b.bio, 'token', b.token, 'prefix', b.prefix, 'is_public', b.is_public, 'verified', b.verified, 'slash_commands', b.slash_commands, 'online', (b.last_heartbeat IS NOT NULL AND b.last_heartbeat > now() - interval '30 seconds'), 'last_heartbeat', b.last_heartbeat, 'created_at', b.created_at, 'server_count', (SELECT count(*) FROM public.server_bots sb WHERE sb.bot_id = b.id AND sb.enabled = true)) ORDER BY b.created_at DESC), '[]'::jsonb)
+  FROM public.bots b WHERE b.owner_id = auth.uid();
+$$;
+GRANT EXECUTE ON FUNCTION public.list_my_bots() TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.regenerate_bot_token(target_bot_id uuid) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE uid uuid := auth.uid(); new_tok text := 'pcb_' || encode(gen_random_bytes(24), 'hex');
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  UPDATE public.bots SET token = new_tok WHERE id = target_bot_id AND owner_id = uid;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Bot not found or permission denied.'; END IF;
+  RETURN new_tok;
+END; $$;
+GRANT EXECUTE ON FUNCTION public.regenerate_bot_token(uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.list_public_bots() RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  SELECT COALESCE(jsonb_agg(jsonb_build_object('id', b.id, 'name', b.name, 'avatar_url', b.avatar_url, 'bio', b.bio, 'prefix', b.prefix, 'verified', b.verified, 'slash_commands', b.slash_commands, 'online', (b.last_heartbeat IS NOT NULL AND b.last_heartbeat > now() - interval '30 seconds'), 'owner_name', COALESCE(p.username, 'Developer'), 'server_count', (SELECT count(*) FROM public.server_bots sb WHERE sb.bot_id = b.id AND sb.enabled = true)) ORDER BY b.verified DESC, b.created_at DESC), '[]'::jsonb)
+  FROM public.bots b LEFT JOIN public.profiles p ON p.id = b.owner_id WHERE b.is_public = true;
+$$;
+GRANT EXECUTE ON FUNCTION public.list_public_bots() TO authenticated, anon;
+
+CREATE OR REPLACE FUNCTION public.get_bot_invite_info(target_bot_id uuid) RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  SELECT jsonb_build_object('id', b.id, 'name', b.name, 'avatar_url', b.avatar_url, 'bio', b.bio, 'prefix', b.prefix, 'verified', b.verified, 'slash_commands', b.slash_commands, 'online', (b.last_heartbeat IS NOT NULL AND b.last_heartbeat > now() - interval '30 seconds'), 'owner_name', COALESCE(p.username, 'Developer'))
+  FROM public.bots b LEFT JOIN public.profiles p ON p.id = b.owner_id WHERE b.id = target_bot_id AND (b.is_public = true OR b.owner_id = auth.uid()) LIMIT 1;
+$$;
+GRANT EXECUTE ON FUNCTION public.get_bot_invite_info(uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.list_server_bots(srv_id uuid) RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  SELECT COALESCE(jsonb_agg(jsonb_build_object('id', b.id, 'name', b.name, 'avatar_url', b.avatar_url, 'bio', b.bio, 'prefix', b.prefix, 'verified', b.verified, 'slash_commands', b.slash_commands, 'enabled', sb.enabled, 'online', (b.last_heartbeat IS NOT NULL AND b.last_heartbeat > now() - interval '30 seconds'), 'installed_at', sb.installed_at) ORDER BY sb.installed_at ASC), '[]'::jsonb)
+  FROM public.server_bots sb JOIN public.bots b ON b.id = sb.bot_id WHERE sb.server_id = srv_id AND (EXISTS (SELECT 1 FROM public.members m WHERE m.server_id = srv_id AND m.user_id = auth.uid()) OR EXISTS (SELECT 1 FROM public.servers s WHERE s.id = srv_id AND s.owner_id = auth.uid()));
+$$;
+GRANT EXECUTE ON FUNCTION public.list_server_bots(uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.install_server_bot(srv_id uuid, target_bot_id uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE uid uuid := auth.uid(); allowed boolean := false; target_bot public.bots;
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  SELECT EXISTS (SELECT 1 FROM public.servers s WHERE s.id = srv_id AND s.owner_id = uid) OR EXISTS (SELECT 1 FROM public.member_roles mr JOIN public.roles r ON r.id = mr.role_id WHERE mr.server_id = srv_id AND mr.user_id = uid AND (COALESCE(to_jsonb(r.perms), '[]'::jsonb) ? 'administrator' OR COALESCE(to_jsonb(r.perms), '[]'::jsonb) ? 'manage_channels' OR COALESCE(to_jsonb(r.perms), '[]'::jsonb) ? 'manage_roles')) INTO allowed;
+  IF NOT allowed THEN RAISE EXCEPTION 'You need Administrator or Manage Server permission to add bots.'; END IF;
+  SELECT * INTO target_bot FROM public.bots WHERE id = target_bot_id AND (is_public = true OR owner_id = uid);
+  IF NOT FOUND THEN RAISE EXCEPTION 'Bot not found or private.'; END IF;
+  INSERT INTO public.server_bots (server_id, bot_id, installed_by, enabled) VALUES (srv_id, target_bot_id, uid, true) ON CONFLICT (server_id, bot_id) DO UPDATE SET enabled = true, installed_by = uid;
+  RETURN jsonb_build_object('ok', true, 'bot_id', target_bot.id, 'name', target_bot.name);
+END; $$;
+GRANT EXECUTE ON FUNCTION public.install_server_bot(uuid, uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.remove_server_bot(srv_id uuid, target_bot_id uuid) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE uid uuid := auth.uid(); allowed boolean := false;
+BEGIN
+  IF uid IS NULL THEN RAISE EXCEPTION 'Not authenticated.'; END IF;
+  SELECT EXISTS (SELECT 1 FROM public.servers s WHERE s.id = srv_id AND s.owner_id = uid) OR EXISTS (SELECT 1 FROM public.member_roles mr JOIN public.roles r ON r.id = mr.role_id WHERE mr.server_id = srv_id AND mr.user_id = uid AND (COALESCE(to_jsonb(r.perms), '[]'::jsonb) ? 'administrator' OR COALESCE(to_jsonb(r.perms), '[]'::jsonb) ? 'manage_channels' OR COALESCE(to_jsonb(r.perms), '[]'::jsonb) ? 'manage_roles')) INTO allowed;
+  IF NOT allowed THEN RAISE EXCEPTION 'Permission denied.'; END IF;
+  DELETE FROM public.server_bots WHERE server_id = srv_id AND bot_id = target_bot_id;
+  RETURN true;
+END; $$;
+GRANT EXECUTE ON FUNCTION public.remove_server_bot(uuid, uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.bot_gateway_info(bot_token text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE b public.bots; srvs jsonb; max_msg_id bigint := 0;
+BEGIN
+  SELECT * INTO b FROM public.bots WHERE token = trim(coalesce(bot_token, ''));
+  IF NOT FOUND THEN RAISE EXCEPTION 'Invalid bot token.'; END IF;
+  UPDATE public.bots SET last_heartbeat = now() WHERE id = b.id;
+  SELECT COALESCE(jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'owner_id', s.owner_id, 'channels', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'kind', c.kind) ORDER BY c.created_at) FROM public.channels c WHERE c.server_id = s.id), '[]'::jsonb))), '[]'::jsonb) INTO srvs FROM public.server_bots sb JOIN public.servers s ON s.id = sb.server_id WHERE sb.bot_id = b.id AND sb.enabled = true;
+  SELECT COALESCE(max(id), 0) INTO max_msg_id FROM public.messages;
+  RETURN jsonb_build_object('bot', jsonb_build_object('id', b.id, 'name', b.name, 'avatar_url', b.avatar_url, 'prefix', b.prefix, 'owner_id', b.owner_id), 'servers', srvs, 'latest_message_id', max_msg_id);
+END; $$;
+GRANT EXECUTE ON FUNCTION public.bot_gateway_info(text) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.bot_register_commands(bot_token text, cmds jsonb) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE b public.bots;
+BEGIN
+  SELECT * INTO b FROM public.bots WHERE token = trim(coalesce(bot_token, ''));
+  IF NOT FOUND THEN RAISE EXCEPTION 'Invalid bot token.'; END IF;
+  UPDATE public.bots SET slash_commands = COALESCE(cmds, '[]'::jsonb), last_heartbeat = now() WHERE id = b.id;
+  RETURN true;
+END; $$;
+GRANT EXECUTE ON FUNCTION public.bot_register_commands(text, jsonb) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.bot_poll_events(bot_token text, after_id bigint DEFAULT 0, limit_n integer DEFAULT 50) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE b public.bots; rows_out jsonb; top_id bigint := COALESCE(after_id, 0);
+BEGIN
+  SELECT * INTO b FROM public.bots WHERE token = trim(coalesce(bot_token, ''));
+  IF NOT FOUND THEN RAISE EXCEPTION 'Invalid bot token.'; END IF;
+  UPDATE public.bots SET last_heartbeat = now() WHERE id = b.id;
+  SELECT COALESCE(jsonb_agg(ev ORDER BY ev_id ASC), '[]'::jsonb), COALESCE(max(ev_id), top_id) INTO rows_out, top_id FROM (
+    SELECT m.id AS ev_id, jsonb_build_object('id', m.id, 'channel_id', m.channel_id, 'channel_name', c.name, 'server_id', c.server_id, 'server_name', s.name, 'user_id', m.user_id, 'author_name', COALESCE(NULLIF(m.meta ->> 'botName', ''), p.username, 'User'), 'author_is_bot', COALESCE((m.meta ->> 'isBot')::boolean, m.meta ? 'botName', false), 'content', m.content, 'reply_to_id', m.reply_to_id, 'meta', COALESCE(m.meta, '{}'::jsonb), 'created_at', m.created_at) AS ev
+    FROM public.messages m JOIN public.channels c ON c.id = m.channel_id JOIN public.servers s ON s.id = c.server_id JOIN public.server_bots sb ON sb.server_id = s.id AND sb.bot_id = b.id AND sb.enabled = true LEFT JOIN public.profiles p ON p.id = m.user_id
+    WHERE m.id > COALESCE(after_id, 0) AND COALESCE(m.meta ->> 'botId', '') <> b.id::text ORDER BY m.id ASC LIMIT GREATEST(1, LEAST(COALESCE(limit_n, 50), 100))
+  ) sub;
+  RETURN jsonb_build_object('events', rows_out, 'last_id', top_id);
+END; $$;
+GRANT EXECUTE ON FUNCTION public.bot_poll_events(text, bigint, integer) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.bot_send_message(bot_token text, target_channel_id uuid, msg_content text, msg_meta jsonb DEFAULT '{}'::jsonb, reply_id bigint DEFAULT NULL) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE b public.bots; ch public.channels; final_meta jsonb; inserted_row public.messages;
+BEGIN
+  SELECT * INTO b FROM public.bots WHERE token = trim(coalesce(bot_token, ''));
+  IF NOT FOUND THEN RAISE EXCEPTION 'Invalid bot token.'; END IF;
+  SELECT * INTO ch FROM public.channels WHERE id = target_channel_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Channel not found.'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.server_bots sb WHERE sb.server_id = ch.server_id AND sb.bot_id = b.id AND sb.enabled = true) THEN RAISE EXCEPTION 'Bot is not installed on this server.'; END IF;
+  final_meta := COALESCE(msg_meta, '{}'::jsonb) || jsonb_build_object('isBot', true, 'botId', b.id, 'botName', b.name, 'botAvatar', NULLIF(b.avatar_url, ''), 'botVerified', b.verified);
+  INSERT INTO public.messages (channel_id, user_id, content, reply_to_id, meta) VALUES (target_channel_id, b.owner_id, left(coalesce(msg_content, ''), 4000), reply_id, final_meta) RETURNING * INTO inserted_row;
+  UPDATE public.bots SET last_heartbeat = now() WHERE id = b.id;
+  RETURN to_jsonb(inserted_row);
+END; $$;
+GRANT EXECUTE ON FUNCTION public.bot_send_message(text, uuid, text, jsonb, bigint) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.bot_edit_message(bot_token text, target_message_id bigint, new_content text) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE b public.bots;
+BEGIN
+  SELECT * INTO b FROM public.bots WHERE token = trim(coalesce(bot_token, ''));
+  IF NOT FOUND THEN RAISE EXCEPTION 'Invalid bot token.'; END IF;
+  UPDATE public.messages SET content = left(coalesce(new_content, ''), 4000), edited = true WHERE id = target_message_id AND COALESCE(meta ->> 'botId', '') = b.id::text;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Message not found or not authored by this bot.'; END IF;
+  RETURN true;
+END; $$;
+GRANT EXECUTE ON FUNCTION public.bot_edit_message(text, bigint, text) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.bot_delete_message(bot_token text, target_message_id bigint) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE b public.bots;
+BEGIN
+  SELECT * INTO b FROM public.bots WHERE token = trim(coalesce(bot_token, ''));
+  IF NOT FOUND THEN RAISE EXCEPTION 'Invalid bot token.'; END IF;
+  DELETE FROM public.messages m USING public.channels c, public.server_bots sb WHERE m.id = target_message_id AND c.id = m.channel_id AND sb.server_id = c.server_id AND sb.bot_id = b.id AND sb.enabled = true;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Message not found or bot lacks access.'; END IF;
+  RETURN true;
+END; $$;
+GRANT EXECUTE ON FUNCTION public.bot_delete_message(text, bigint) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.bot_add_reaction(bot_token text, target_message_id bigint, rx_emoji text) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE b public.bots; has_rx boolean;
+BEGIN
+  SELECT * INTO b FROM public.bots WHERE token = trim(coalesce(bot_token, ''));
+  IF NOT FOUND THEN RAISE EXCEPTION 'Invalid bot token.'; END IF;
+  IF to_regclass('public.reactions') IS NULL THEN RETURN false; END IF;
+  SELECT EXISTS (SELECT 1 FROM public.messages m JOIN public.channels c ON c.id = m.channel_id JOIN public.server_bots sb ON sb.server_id = c.server_id AND sb.bot_id = b.id AND sb.enabled = true WHERE m.id = target_message_id) INTO has_rx;
+  IF NOT has_rx THEN RAISE EXCEPTION 'Message not found or bot not in server.'; END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'reactions' AND column_name = 'dm') THEN
+    EXECUTE 'INSERT INTO public.reactions (message_id, user_id, dm, emoji) VALUES ($1, $2, false, $3) ON CONFLICT DO NOTHING' USING target_message_id, b.owner_id, left(trim(rx_emoji), 32);
+  ELSE
+    INSERT INTO public.reactions (message_id, user_id, emoji) VALUES (target_message_id, b.owner_id, left(trim(rx_emoji), 32)) ON CONFLICT DO NOTHING;
+  END IF;
+  RETURN true;
+END; $$;
+GRANT EXECUTE ON FUNCTION public.bot_add_reaction(text, bigint, text) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.bot_get_members(bot_token text, target_server_id uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE b public.bots;
+BEGIN
+  SELECT * INTO b FROM public.bots WHERE token = trim(coalesce(bot_token, ''));
+  IF NOT FOUND THEN RAISE EXCEPTION 'Invalid bot token.'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.server_bots sb WHERE sb.server_id = target_server_id AND sb.bot_id = b.id AND sb.enabled = true) THEN RAISE EXCEPTION 'Bot is not installed on this server.'; END IF;
+  RETURN COALESCE((SELECT jsonb_agg(jsonb_build_object('id', p.id, 'username', p.username, 'avatar_url', p.avatar_url, 'roles', COALESCE((SELECT jsonb_agg(r.name) FROM public.member_roles mr JOIN public.roles r ON r.id = mr.role_id WHERE mr.server_id = target_server_id AND mr.user_id = p.id), '[]'::jsonb))) FROM public.members m JOIN public.profiles p ON p.id = m.user_id WHERE m.server_id = target_server_id), '[]'::jsonb);
+END; $$;
+GRANT EXECUTE ON FUNCTION public.bot_get_members(text, uuid) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.bot_kv_get(bot_token text, kv_scope text, kv_key text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE b public.bots; res jsonb;
+BEGIN
+  SELECT * INTO b FROM public.bots WHERE token = trim(coalesce(bot_token, ''));
+  IF NOT FOUND THEN RAISE EXCEPTION 'Invalid bot token.'; END IF;
+  SELECT value INTO res FROM public.bot_kv WHERE bot_id = b.id AND scope_id = COALESCE(NULLIF(trim(kv_scope), ''), 'global') AND key = trim(kv_key);
+  RETURN res;
+END; $$;
+GRANT EXECUTE ON FUNCTION public.bot_kv_get(text, text, text) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.bot_kv_set(bot_token text, kv_scope text, kv_key text, kv_val jsonb) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE b public.bots; s_clean text := COALESCE(NULLIF(trim(kv_scope), ''), 'global'); k_clean text := left(trim(coalesce(kv_key, '')), 120);
+BEGIN
+  SELECT * INTO b FROM public.bots WHERE token = trim(coalesce(bot_token, ''));
+  IF NOT FOUND THEN RAISE EXCEPTION 'Invalid bot token.'; END IF;
+  IF k_clean = '' THEN RAISE EXCEPTION 'Key cannot be empty.'; END IF;
+  INSERT INTO public.bot_kv (bot_id, scope_id, key, value, updated_at) VALUES (b.id, s_clean, k_clean, COALESCE(kv_val, 'null'::jsonb), now()) ON CONFLICT (bot_id, scope_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
+  RETURN true;
+END; $$;
+GRANT EXECUTE ON FUNCTION public.bot_kv_set(text, text, text, jsonb) TO anon, authenticated;`;
+
+    function copyBotsSql() {
+      navigator.clipboard.writeText(BOTS_SYSTEM_SQL).then(
+        () => toast('bots-system.sql copied! Paste & Run in Supabase SQL Editor.'),
+        () => toast('Could not copy automatically — see bots-system.sql in repo root.')
+      );
+    }
+
+    function botStarterPython(b) {
+      const prefix = (b?.prefix || '!').replace(/'/g, "\\'");
+      const tok = b?.token || 'PASTE_YOUR_TOKEN_HERE';
+      return [
+        '# Save next to proanchat_bot.py (pip install requests)',
+        'import os',
+        'from proanchat_bot import Bot',
+        '',
+        `bot = Bot(token=os.environ.get("PROANCHAT_BOT_TOKEN", "${tok}"), prefix="${prefix}")`,
+        '',
+        '@bot.slash("ping", description="Check if the bot is online")',
+        '@bot.command("ping")',
+        'def ping(ctx):',
+        '    ctx.reply(f"Pong! 🏓 Hello @{ctx.author_name}")',
+        '',
+        '@bot.slash("say", description="Make the bot repeat text")',
+        'def say(ctx):',
+        '    ctx.reply(ctx.args or "Type something after /say!")',
+        '',
+        '@bot.event',
+        'def on_message(ctx):',
+        '    if "hello" in ctx.content.lower():',
+        '        ctx.react("👋")',
+        '',
+        'if __name__ == "__main__":',
+        '    bot.run()',
+      ].join('\n');
+    }
+
+    function copyBotStarter(botId) {
+      const b = myBots.find(x => x.id === botId);
+      navigator.clipboard.writeText(botStarterPython(b)).then(
+        () => toast('Starter Python bot code copied!'),
+        () => toast('Could not copy code automatically.')
+      );
+    }
+
+    const BOT_REPO_FILES = {
+      'bots-system.sql': BOTS_SYSTEM_SQL,
+      'proanchat_bot.py': `"""
+Proanchat Python Bot SDK (proanchat_bot.py)
+Easy Discord-style Python API for building and running Proanchat bots 24/7.
+"""
+
+from __future__ import annotations
+
+import inspect
+import os
+import threading
+import time
+from dataclasses import dataclass, field
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import Any, Callable, Dict, List, Optional
+
+import requests
+
+DEFAULT_SUPABASE_URL = os.environ.get(
+    "PROANCHAT_SUPABASE_URL", "https://tfxnizwovbqamlzqeigm.supabase.co"
+).rstrip("/")
+DEFAULT_SUPABASE_KEY = os.environ.get(
+    "PROANCHAT_SUPABASE_KEY", "sb_publishable_bUpHpK1CFRKxOXWYnPcirg_kqq0YZCr"
+)
+
+
+class ProanchatAPIError(RuntimeError):
+    pass
+
+
+@dataclass
+class MessageContext:
+    bot: "Bot"
+    id: int
+    channel_id: str
+    channel_name: str
+    server_id: str
+    server_name: str
+    author_id: str
+    author_name: str
+    author_is_bot: bool
+    content: str
+    reply_to_id: Optional[int] = None
+    meta: Dict[str, Any] = field(default_factory=dict)
+    created_at: str = ""
+    args: str = ""
+    argv: List[str] = field(default_factory=list)
+
+    def send(self, content: str, *, meta: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        return self.bot.send_message(self.channel_id, content, meta=meta)
+
+    def reply(self, content: str, *, meta: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        return self.bot.send_message(
+            self.channel_id, content, meta=meta, reply_to_id=self.id
+        )
+
+    def react(self, emoji: str) -> bool:
+        return self.bot.add_reaction(self.id, emoji)
+
+    def delete(self) -> bool:
+        return self.bot.delete_message(self.id)
+
+    def edit(self, message_id: int, new_content: str) -> bool:
+        return self.bot.edit_message(message_id, new_content)
+
+
+class Bot:
+    def __init__(
+        self,
+        token: Optional[str] = None,
+        *,
+        prefix: str = "!",
+        poll_interval: float = 1.5,
+        supabase_url: str = DEFAULT_SUPABASE_URL,
+        supabase_key: str = DEFAULT_SUPABASE_KEY,
+    ) -> None:
+        self.token = (token or os.environ.get("PROANCHAT_BOT_TOKEN", "")).strip()
+        self.prefix = prefix
+        self.poll_interval = max(0.6, float(poll_interval))
+        self.supabase_url = supabase_url.rstrip("/")
+        self.supabase_key = supabase_key
+
+        self.id: str = ""
+        self.name: str = "Proanchat Bot"
+        self.servers: List[Dict[str, Any]] = []
+        self._commands: Dict[str, Dict[str, Any]] = {}
+        self._slash_commands: Dict[str, Dict[str, Any]] = {}
+        self._events: Dict[str, Callable[..., Any]] = {}
+        self._session = requests.Session()
+        self._session.headers.update(
+            {
+                "apikey": self.supabase_key,
+                "Authorization": f"Bearer {self.supabase_key}",
+                "Content-Type": "application/json",
+            }
+        )
+        self._stop = False
+
+    def rpc(self, fn: str, payload: Optional[Dict[str, Any]] = None) -> Any:
+        if not self.token:
+            raise ValueError(
+                "Missing bot token. Pass Bot(token='pcb_...') or set PROANCHAT_BOT_TOKEN."
+            )
+        url = f"{self.supabase_url}/rest/v1/rpc/{fn}"
+        res = self._session.post(url, json=payload or {}, timeout=15)
+        if not res.ok:
+            try:
+                err = res.json().get("message") or res.text
+            except Exception:
+                err = res.text
+            raise ProanchatAPIError(f"RPC {fn} failed ({res.status_code}): {err}")
+        if not res.text:
+            return None
+        return res.json()
+
+    def send_message(self, channel_id: str, content: str, *, meta: Optional[Dict[str, Any]] = None, reply_to_id: Optional[int] = None) -> Dict[str, Any]:
+        return self.rpc("bot_send_message", {"bot_token": self.token, "target_channel_id": channel_id, "msg_content": str(content)[:4000], "msg_meta": meta or {}, "reply_id": reply_to_id})
+
+    def edit_message(self, message_id: int, new_content: str) -> bool:
+        return bool(self.rpc("bot_edit_message", {"bot_token": self.token, "target_message_id": int(message_id), "new_content": str(new_content)[:4000]}))
+
+    def delete_message(self, message_id: int) -> bool:
+        return bool(self.rpc("bot_delete_message", {"bot_token": self.token, "target_message_id": int(message_id)}))
+
+    def add_reaction(self, message_id: int, emoji: str) -> bool:
+        return bool(self.rpc("bot_add_reaction", {"bot_token": self.token, "target_message_id": int(message_id), "rx_emoji": emoji}))
+
+    def get_members(self, server_id: str) -> List[Dict[str, Any]]:
+        return self.rpc("bot_get_members", {"bot_token": self.token, "target_server_id": server_id}) or []
+
+    def kv_get(self, scope_id: str, key: str, default: Any = None) -> Any:
+        val = self.rpc("bot_kv_get", {"bot_token": self.token, "kv_scope": str(scope_id), "kv_key": key})
+        return default if val is None else val
+
+    def kv_set(self, scope_id: str, key: str, value: Any) -> bool:
+        return bool(self.rpc("bot_kv_set", {"bot_token": self.token, "kv_scope": str(scope_id), "kv_key": key, "kv_val": value}))
+
+    def event(self, fn: Callable[..., Any]) -> Callable[..., Any]:
+        self._events[fn.__name__] = fn
+        return fn
+
+    def command(self, name: str, *, description: str = "") -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        clean = name.lower().lstrip("!/")
+        def deco(fn: Callable[..., Any]) -> Callable[..., Any]:
+            self._commands[clean] = {"fn": fn, "description": description}
+            return fn
+        return deco
+
+    def slash(self, name: str, *, description: str = "") -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        clean = name.lower().lstrip("/")
+        def deco(fn: Callable[..., Any]) -> Callable[..., Any]:
+            self._slash_commands[clean] = {"fn": fn, "description": description or f"/{clean}"}
+            return fn
+        return deco
+
+    def _invoke(self, fn: Callable[..., Any], ctx: MessageContext) -> None:
+        try:
+            sig = inspect.signature(fn)
+            params = list(sig.parameters.values())
+            if len(params) <= 1:
+                fn(ctx)
+            else:
+                fn(ctx, *ctx.argv[: len(params) - 1])
+        except Exception as exc:
+            print(f"[{self.name}] Command error: {exc}", flush=True)
+
+    def _sync_slash_commands(self) -> None:
+        if not self._slash_commands:
+            return
+        payload = [{"name": k, "description": v["description"]} for k, v in self._slash_commands.items()]
+        try:
+            self.rpc("bot_register_commands", {"bot_token": self.token, "cmds": payload})
+        except Exception as exc:
+            print(f"[{self.name}] Could not register slash commands: {exc}", flush=True)
+
+    def _handle_event(self, ev: Dict[str, Any]) -> None:
+        ctx = MessageContext(
+            bot=self,
+            id=int(ev["id"]),
+            channel_id=str(ev["channel_id"]),
+            channel_name=str(ev.get("channel_name") or ""),
+            server_id=str(ev["server_id"]),
+            server_name=str(ev.get("server_name") or ""),
+            author_id=str(ev.get("user_id") or ""),
+            author_name=str(ev.get("author_name") or "User"),
+            author_is_bot=bool(ev.get("author_is_bot")),
+            content=str(ev.get("content") or ""),
+            reply_to_id=ev.get("reply_to_id"),
+            meta=ev.get("meta") or {},
+            created_at=str(ev.get("created_at") or ""),
+        )
+        if ctx.author_is_bot:
+            return
+        txt = ctx.content.strip()
+        if txt.startswith("/") and not txt.startswith("//"):
+            parts = txt[1:].split(None, 1)
+            cmd_name = parts[0].lower() if parts else ""
+            if cmd_name in self._slash_commands:
+                ctx.args = parts[1].strip() if len(parts) > 1 else ""
+                ctx.argv = ctx.args.split() if ctx.args else []
+                self._invoke(self._slash_commands[cmd_name]["fn"], ctx)
+                return
+        if self.prefix and txt.startswith(self.prefix):
+            body = txt[len(self.prefix) :].strip()
+            parts = body.split(None, 1)
+            cmd_name = parts[0].lower() if parts else ""
+            if cmd_name in self._commands:
+                ctx.args = parts[1].strip() if len(parts) > 1 else ""
+                ctx.argv = ctx.args.split() if ctx.args else []
+                self._invoke(self._commands[cmd_name]["fn"], ctx)
+                return
+        if "on_message" in self._events:
+            try:
+                self._events["on_message"](ctx)
+            except Exception as exc:
+                print(f"[{self.name}] on_message error: {exc}", flush=True)
+
+    def start_keepalive(self, port: Optional[int] = None) -> None:
+        listen_port = int(port or os.environ.get("PORT", "8080"))
+        bot_ref = self
+        class HealthHandler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain")
+                self.end_headers()
+                self.wfile.write(f"OK - {bot_ref.name} running".encode("utf-8"))
+            def log_message(self, format: str, *args: Any) -> None:
+                return
+        def serve() -> None:
+            HTTPServer(("0.0.0.0", listen_port), HealthHandler).serve_forever()
+        threading.Thread(target=serve, daemon=True).start()
+        print(f"[{self.name}] Health check server listening on :{listen_port}", flush=True)
+
+    def run(self, *, keep_alive: bool = True, refresh_every: float = 30.0) -> None:
+        if keep_alive:
+            self.start_keepalive()
+        info = self.rpc("bot_gateway_info", {"bot_token": self.token})
+        binfo = info["bot"]
+        self.id = str(binfo["id"])
+        self.name = str(binfo["name"])
+        if binfo.get("prefix"):
+            self.prefix = str(binfo["prefix"])
+        self.servers = info.get("servers") or []
+        last_id = int(info.get("latest_message_id") or 0)
+        self._sync_slash_commands()
+        if "on_ready" in self._events:
+            try:
+                self._events["on_ready"]()
+            except Exception as exc:
+                print(f"[{self.name}] on_ready error: {exc}", flush=True)
+        else:
+            print(f"[{self.name}] Ready! Connected to {len(self.servers)} server(s), prefix='{self.prefix}'.", flush=True)
+        last_refresh = time.monotonic()
+        while not self._stop:
+            try:
+                res = self.rpc("bot_poll_events", {"bot_token": self.token, "after_id": last_id, "limit_n": 50})
+                events = res.get("events") or []
+                if res.get("last_id") is not None:
+                    last_id = max(last_id, int(res["last_id"]))
+                for ev in events:
+                    self._handle_event(ev)
+                if time.monotonic() - last_refresh >= refresh_every:
+                    gw = self.rpc("bot_gateway_info", {"bot_token": self.token})
+                    self.servers = gw.get("servers") or []
+                    last_refresh = time.monotonic()
+            except Exception as exc:
+                print(f"[{self.name}] Poll warning: {exc}", flush=True)
+                time.sleep(3.0)
+            time.sleep(self.poll_interval)
+`,
+      'requirements.txt': 'requests>=2.31.0\n',
+      'run_all_bots.py': `"""
+Run ALL Proanchat Python bots together inside one free 24/7 worker process!
+Set env vars: FUNBOX_TOKEN, LEVELUP_TOKEN, PROANMOD_TOKEN, WELCOMER_TOKEN
+"""
+
+import os
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import funbox_bot
+import levelup_bot
+import proanmod_bot
+import welcomer_bot
+
+RUNNERS = [
+    ("FunBox Bot", "FUNBOX_TOKEN", funbox_bot.bot),
+    ("LevelUp Bot", "LEVELUP_TOKEN", levelup_bot.bot),
+    ("ProanMod", "PROANMOD_TOKEN", proanmod_bot.bot),
+    ("Welcomer Bot", "WELCOMER_TOKEN", welcomer_bot.bot),
+]
+
+
+def start_health_server() -> None:
+    port = int(os.environ.get("PORT", "8080"))
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"Proanchat Bots Online")
+
+        def log_message(self, format: str, *args) -> None:
+            return
+
+    HTTPServer(("0.0.0.0", port), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    threading.Thread(target=start_health_server, daemon=True).start()
+    active = []
+    for label, env_key, bot_inst in RUNNERS:
+        tok = os.environ.get(env_key, "").strip()
+        if tok:
+            bot_inst.token = tok
+            t = threading.Thread(
+                target=lambda b=bot_inst: b.run(keep_alive=False),
+                name=label,
+                daemon=True,
+            )
+            t.start()
+            active.append(label)
+            print(f"Started {label}", flush=True)
+    if not active:
+        print("No bot tokens set in env vars (FUNBOX_TOKEN, LEVELUP_TOKEN, PROANMOD_TOKEN, WELCOMER_TOKEN).")
+    while True:
+        time.sleep(60)
+`,
+      'funbox_bot.py': `"""
+FunBox Bot for Proanchat (funbox_bot.py)
+"""
+import os
+import random
+from proanchat_bot import Bot
+
+bot = Bot(token=os.environ.get("FUNBOX_TOKEN") or os.environ.get("PROANCHAT_BOT_TOKEN"))
+
+EIGHT_BALL = ["It is certain.", "Without a doubt.", "Yes, definitely!", "Ask again later.", "Better not tell you now.", "Cannot predict now.", "Don't count on it.", "My reply is no.", "Very doubtful."]
+JOKES = ["Why do programmers prefer dark mode? Because light attracts bugs!", "Why did the Python developer wear glasses? Because they couldn't C#!", "There are 10 types of people: those who understand binary, and those who don't.", "A SQL query walks into a bar, approaches two tables, and asks: 'Can I join you?'"]
+FACTS = ["Honey never spoils—archaeologists found 3,000-year-old edible honey in Egyptian tombs.", "Octopuses have three hearts and blue blood.", "Bananas are berries, while strawberries technically aren't.", "A day on Venus is longer than a year on Venus."]
+QUOTES = ["Small daily progress adds up to massive results.", "Ship it, learn from real users, then polish it.", "Stay curious, keep building."]
+
+@bot.slash("8ball", description="Ask the Magic 8-Ball a question")
+@bot.command("8ball", description="Ask the Magic 8-Ball")
+def eight_ball(ctx):
+    q = ctx.args or "your question"
+    ctx.reply(f"🎱 **Question:** {q}\\n**Answer:** {random.choice(EIGHT_BALL)}")
+
+@bot.slash("joke", description="Get a random developer joke")
+@bot.command("joke")
+def joke(ctx):
+    ctx.reply(f"😂 {random.choice(JOKES)}")
+
+@bot.slash("fact", description="Learn a random fun fact")
+@bot.command("fact")
+def fact(ctx):
+    ctx.reply(f"🧠 **Did you know?** {random.choice(FACTS)}")
+
+@bot.slash("quote", description="Get an inspirational quote")
+@bot.command("quote")
+def quote(ctx):
+    ctx.reply(f"✨ \\"{random.choice(QUOTES)}\\"")
+
+@bot.slash("rps", description="Play Rock Paper Scissors (/rps rock)")
+@bot.command("rps")
+def rps(ctx):
+    pick = (ctx.args or "").strip().lower()
+    choices = ["rock", "paper", "scissors"]
+    if pick not in choices:
+        ctx.reply("Pick one: \`/rps rock\`, \`/rps paper\`, or \`/rps scissors\`")
+        return
+    bot_pick = random.choice(choices)
+    if pick == bot_pick:
+        outcome = "It's a tie!"
+    elif (pick, bot_pick) in [("rock", "scissors"), ("paper", "rock"), ("scissors", "paper")]:
+        outcome = "You win! 🎉"
+    else:
+        outcome = "I win! 😎"
+    ctx.reply(f"You chose **{pick}**, I chose **{bot_pick}** — **{outcome}**")
+
+@bot.slash("dice", description="Roll custom dice (/dice 20)")
+@bot.command("dice")
+def dice(ctx):
+    try:
+        sides = max(2, min(10000, int(ctx.args or 6)))
+    except ValueError:
+        sides = 6
+    ctx.reply(f"🎲 Rolled **{random.randint(1, sides)}** (1–{sides})")
+
+if __name__ == "__main__":
+    bot.run()
+`,
+      'levelup_bot.py': `"""
+LevelUp & Economy Bot for Proanchat (levelup_bot.py)
+"""
+import os
+import time
+from proanchat_bot import Bot
+
+bot = Bot(token=os.environ.get("LEVELUP_TOKEN") or os.environ.get("PROANCHAT_BOT_TOKEN"))
+
+def _get_stats(server_id: str) -> dict:
+    return bot.kv_get(server_id, "xp_stats", {}) or {}
+
+def _save_stats(server_id: str, stats: dict) -> None:
+    bot.kv_set(server_id, "xp_stats", stats)
+
+def _xp_for_level(lvl: int) -> int:
+    return 100 * (lvl + 1)
+
+@bot.event
+def on_message(ctx):
+    stats = _get_stats(ctx.server_id)
+    entry = stats.get(ctx.author_id) or {"name": ctx.author_name, "xp": 0, "level": 0, "coins": 0, "last_xp": 0, "last_daily": 0}
+    now = int(time.time())
+    if now - int(entry.get("last_xp", 0)) < 15:
+        return
+    entry["name"] = ctx.author_name
+    entry["xp"] = int(entry.get("xp", 0)) + 15
+    entry["coins"] = int(entry.get("coins", 0)) + 5
+    entry["last_xp"] = now
+    lvl = int(entry.get("level", 0))
+    need = _xp_for_level(lvl)
+    leveled_up = False
+    while entry["xp"] >= need:
+        entry["xp"] -= need
+        lvl += 1
+        entry["level"] = lvl
+        need = _xp_for_level(lvl)
+        leveled_up = True
+    stats[ctx.author_id] = entry
+    _save_stats(ctx.server_id, stats)
+    if leveled_up:
+        ctx.send(f"🎉 Congrats **@{ctx.author_name}**! You reached **Level {lvl}**!")
+
+@bot.slash("rank", description="Check your server XP level and coin balance")
+@bot.command("rank")
+def rank(ctx):
+    stats = _get_stats(ctx.server_id)
+    e = stats.get(ctx.author_id) or {"xp": 0, "level": 0, "coins": 0}
+    need = _xp_for_level(int(e.get("level", 0)))
+    ctx.reply(f"⭐ **@{ctx.author_name}** · Level **{e.get('level', 0)}** ({e.get('xp', 0)}/{need} XP) · 🪙 **{e.get('coins', 0)} coins**")
+
+@bot.slash("daily", description="Claim your daily 150 bonus coins")
+@bot.command("daily")
+def daily(ctx):
+    stats = _get_stats(ctx.server_id)
+    e = stats.get(ctx.author_id) or {"name": ctx.author_name, "xp": 0, "level": 0, "coins": 0, "last_xp": 0, "last_daily": 0}
+    now = int(time.time())
+    wait = 86400 - (now - int(e.get("last_daily", 0)))
+    if wait > 0:
+        hrs = max(1, wait // 3600)
+        ctx.reply(f"⏳ You already claimed today's reward! Come back in ~**{hrs}h**.")
+        return
+    e["name"] = ctx.author_name
+    e["coins"] = int(e.get("coins", 0)) + 150
+    e["last_daily"] = now
+    stats[ctx.author_id] = e
+    _save_stats(ctx.server_id, stats)
+    ctx.reply(f"🪙 **+150 coins!** Your new balance is **{e['coins']} coins**.")
+
+@bot.slash("leaderboard", description="Show top chatters in this server")
+@bot.command("top")
+def leaderboard(ctx):
+    stats = _get_stats(ctx.server_id)
+    ranked = sorted(stats.values(), key=lambda u: (int(u.get("level", 0)), int(u.get("xp", 0))), reverse=True)[:5]
+    if not ranked:
+        ctx.reply("🏆 No XP recorded yet — start chatting to earn XP!")
+        return
+    lines = [f"{i+1}. **{u.get('name', 'User')}** — Lvl {u.get('level', 0)} ({u.get('xp', 0)} XP · {u.get('coins', 0)} coins)" for i, u in enumerate(ranked)]
+    ctx.reply("🏆 **Server Leaderboard**\\n" + "\\n".join(lines))
+
+if __name__ == "__main__":
+    bot.run()
+`,
+      'proanmod_bot.py': `"""
+ProanMod Bot for Proanchat (proanmod_bot.py)
+"""
+import os
+import time
+from proanchat_bot import Bot
+
+bot = Bot(token=os.environ.get("PROANMOD_TOKEN") or os.environ.get("PROANCHAT_BOT_TOKEN"))
+
+def _is_mod(ctx) -> bool:
+    members = bot.get_members(ctx.server_id)
+    for m in members:
+        if m.get("id") == ctx.author_id:
+            roles = [str(r).lower() for r in (m.get("roles") or [])]
+            if any(k in r for r in roles for k in ("owner", "admin", "manager", "mod", "staff")):
+                return True
+    return False
+
+@bot.slash("warn", description="Warn a user (/warn @username reason)")
+@bot.command("warn")
+def warn_cmd(ctx):
+    if not _is_mod(ctx):
+        ctx.reply("🛡️ Only moderators or admins can issue warnings.")
+        return
+    parts = ctx.args.split(None, 1)
+    if not parts:
+        ctx.reply("Usage: \`/warn username reason\`")
+        return
+    target = parts[0].lstrip("@")
+    reason = parts[1] if len(parts) > 1 else "No reason provided"
+    warns = bot.kv_get(ctx.server_id, "warnings", {}) or {}
+    user_warns = warns.get(target.lower(), [])
+    user_warns.append({"by": ctx.author_name, "reason": reason, "ts": int(time.time())})
+    warns[target.lower()] = user_warns
+    bot.kv_set(ctx.server_id, "warnings", warns)
+    ctx.reply(f"⚠️ Warned **@{target}** ({len(user_warns)} total) — *{reason}*")
+
+@bot.slash("warnings", description="View warnings for a user (/warnings username)")
+@bot.command("warnings")
+def warnings_cmd(ctx):
+    target = (ctx.args or ctx.author_name).split()[0].lstrip("@")
+    warns = bot.kv_get(ctx.server_id, "warnings", {}) or {}
+    items = warns.get(target.lower(), [])
+    if not items:
+        ctx.reply(f"✅ **@{target}** has 0 warnings.")
+        return
+    lines = [f"{i+1}. {w['reason']} *(by {w['by']})*" for i, w in enumerate(items[-5:])]
+    ctx.reply(f"⚠️ **Warnings for @{target} ({len(items)}):**\\n" + "\\n".join(lines))
+
+@bot.slash("serverinfo", description="Show stats for this server")
+@bot.command("serverinfo")
+def serverinfo(ctx):
+    members = bot.get_members(ctx.server_id)
+    srv = next((s for s in bot.servers if s["id"] == ctx.server_id), {})
+    ch_count = len(srv.get("channels") or [])
+    ctx.reply(f"🏠 **{ctx.server_name}**\\n• Members: **{len(members)}**\\n• Channels: **{ch_count}**\\n• Server ID: \`{ctx.server_id}\`")
+
+@bot.slash("userinfo", description="Show roles for a member (/userinfo username)")
+@bot.command("userinfo")
+def userinfo(ctx):
+    target = (ctx.args or ctx.author_name).split()[0].lstrip("@").lower()
+    members = bot.get_members(ctx.server_id)
+    m = next((x for x in members if str(x.get("username", "")).lower() == target), None)
+    if not m:
+        ctx.reply(f"User \`{target}\` not found in this server.")
+        return
+    roles = ", ".join(m.get("roles") or []) or "Member"
+    ctx.reply(f"👤 **{m['username']}**\\n• Roles: {roles}\\n• ID: \`{m['id']}\`")
+
+if __name__ == "__main__":
+    bot.run()
+`,
+      'welcomer_bot.py': `"""
+Welcomer & Utility Bot for Proanchat (welcomer_bot.py)
+"""
+import ast
+import operator
+import os
+import random
+from proanchat_bot import Bot
+
+bot = Bot(token=os.environ.get("WELCOMER_TOKEN") or os.environ.get("PROANCHAT_BOT_TOKEN"))
+
+OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.Pow: operator.pow, ast.USub: operator.neg}
+
+def _safe_eval(node):
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        return node.value
+    if isinstance(node, ast.BinOp) and type(node.op) in OPS:
+        return OPS[type(node.op)](_safe_eval(node.left), _safe_eval(node.right))
+    if isinstance(node, ast.UnaryOp) and type(node.op) in OPS:
+        return OPS[type(node.op)](_safe_eval(node.operand))
+    raise ValueError("Unsupported math expression")
+
+@bot.slash("choose", description="Pick randomly between choices (/choose pizza | tacos | sushi)")
+@bot.command("choose")
+def choose(ctx):
+    opts = [o.strip() for o in ctx.args.split("|") if o.strip()]
+    if len(opts) < 2:
+        opts = [o.strip() for o in ctx.args.split() if o.strip()]
+    if len(opts) < 2:
+        ctx.reply("Give me at least 2 options separated by \`|\`, e.g. \`/choose Pizza | Burgers\`")
+        return
+    ctx.reply(f"🎯 I choose: **{random.choice(opts)}**!")
+
+@bot.slash("calc", description="Calculate a math expression (/calc 25 * 4 + 10)")
+@bot.command("calc")
+def calc(ctx):
+    try:
+        tree = ast.parse(ctx.args.strip(), mode="eval")
+        val = _safe_eval(tree.body)
+        ctx.reply(f"🧮 \`{ctx.args.strip()}\` = **{val}**")
+    except Exception:
+        ctx.reply("Try a simple math expression like \`/calc (12 + 8) * 3\`")
+
+@bot.slash("coinflip", description="Flip a coin")
+@bot.command("coinflip")
+def coinflip(ctx):
+    ctx.reply(f"🪙 **{random.choice(['Heads', 'Tails'])}**!")
+
+@bot.event
+def on_message(ctx):
+    low = ctx.content.lower()
+    if any(low.startswith(g) for g in ("hello bot", "hi bot", "hey bot")):
+        ctx.react("👋")
+
+if __name__ == "__main__":
+    bot.run()
+`
+    };
+
+    function copyBotRepoFile(fname) {
+      const txt = BOT_REPO_FILES[fname];
+      if (!txt) return;
+      navigator.clipboard.writeText(txt).then(
+        () => toast(`Copied ${fname}!`),
+        () => toast(`Could not copy ${fname} automatically.`)
+      );
+    }
+
+    function downloadBotRepoFile(fname) {
+      const txt = BOT_REPO_FILES[fname];
+      if (!txt) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+      a.download = fname;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast(`Downloaded ${fname}`);
+    }
+
+    async function createNewBot() {
+      const name = ($('#nb-name')?.value || '').trim();
+      const prefix = ($('#nb-pfx')?.value || '!').trim() || '!';
+      const avatar = ($('#nb-av')?.value || '').trim();
+      const bio = ($('#nb-bio')?.value || '').trim();
+      const isPub = Boolean($('#nb-pub')?.checked);
+      if (!name) return toast('Enter a bot name first.');
+      const { data, error } = await supabaseClient.rpc('create_bot', {
+        bot_name: name, bot_bio: bio, bot_avatar: avatar, bot_prefix: prefix, bot_public: isPub
+      });
+      if (error) {
+        if (/function|does not exist/i.test(error.message || '')) {
+          botsSqlMissing = true;
+          settings('developer');
+          return toast('Run bots-system.sql in Supabase SQL Editor first.');
+        }
+        return toast(error.message);
+      }
+      if (data) botTokReveal[data.id] = true;
+      await loadMyBots();
+      await loadServerBots(cur?.id);
+      toast(`Created bot "${name}"!`);
+      settings('developer');
+    }
+
+    async function toggleBotPublic(botId, nextVal) {
+      const { error } = await supabaseClient.from('bots').update({ is_public: nextVal }).eq('id', botId);
+      if (error) return toast(error.message);
+      await loadMyBots();
+      await loadServerBots(cur?.id);
+      toast(nextVal ? 'Bot is now Public in App Directory!' : 'Bot set to Private.');
+      settings('developer');
+    }
+
+    async function regenBotToken(botId) {
+      if (!confirm('Regenerate this bot token? Any running Python script using the old token will stop until updated.')) return;
+      const { data, error } = await supabaseClient.rpc('regenerate_bot_token', { target_bot_id: botId });
+      if (error) return toast(error.message);
+      botTokReveal[botId] = true;
+      await loadMyBots();
+      toast('New token generated!');
+      settings('developer');
+      return data;
+    }
+
+    async function deleteMyBot(botId, botName) {
+      if (!confirm(`Delete bot "${botName}"? This removes it from all servers.`)) return;
+      const { error } = await supabaseClient.from('bots').delete().eq('id', botId);
+      if (error) return toast(error.message);
+      await loadMyBots();
+      await loadServerBots(cur?.id);
+      toast('Bot deleted.');
+      settings('developer');
+    }
+
+    function devPortalHtml() {
+      const sampleBot = myBots[0] || { prefix: '!', token: 'pcb_your_bot_token' };
+      const repoList = [
+        ['proanchat_bot.py', 'Python Bot SDK (Required for all bots)'],
+        ['requirements.txt', 'Python dependencies (requests)'],
+        ['run_all_bots.py', 'Runs all 4 bots together 24/7'],
+        ['funbox_bot.py', 'FunBox Bot (/8ball, /joke, /fact, /rps, /dice)'],
+        ['levelup_bot.py', 'LevelUp & Economy (/rank, /daily, /leaderboard)'],
+        ['proanmod_bot.py', 'ProanMod (/warn, /warnings, /serverinfo, /userinfo)'],
+        ['welcomer_bot.py', 'Welcomer & Utility (/choose, /calc, /coinflip)'],
+        ['bots-system.sql', 'Supabase SQL setup script']
+      ];
+      return `<div class="card2" style="margin-top:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div>
+              <b style="font-size:16px">🤖 Bot Developer Portal &amp; Python API</b>
+              <div class="ts" style="margin-top:2px">Build Discord-style bots in Python (<code class="mono">proanchat_bot.py</code>) and host them 24/7 for free.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="b g" style="padding:6px 10px;font-size:12px" onclick="copyBotsSql()">📋 Copy bots-system.sql</button>
+              <button class="b g" style="padding:6px 10px;font-size:12px" onclick="loadMyBots(true)">↻ Refresh</button>
+            </div>
+          </div>
+          ${botsSqlMissing ? `<div class="card2 bdg-sql-warn" style="margin-top:12px">
+            <b style="color:#f0b132;display:block;margin-bottom:4px">One-Time Supabase Setup Needed</b>
+            <p class="ts" style="margin:0 0 10px">Click <b>Copy bots-system.sql</b> and run it once in <b>Supabase Dashboard → SQL Editor</b> to enable creating bots, tokens, slash commands, and Python polling.</p>
+            <button class="b" onclick="copyBotsSql()">Copy bots-system.sql</button>
+          </div>` : ''}
+          <div class="card2" style="margin-top:12px;background:#ffffff04">
+            <b style="display:block;margin-bottom:8px">Create a New Bot</b>
+            <div style="display:grid;grid-template-columns:1fr 100px;gap:8px">
+              <input class="t" id="nb-name" maxlength="40" placeholder="Bot Name (e.g. FunBox Bot)">
+              <input class="t" id="nb-pfx" maxlength="6" value="!" placeholder="Prefix">
+            </div>
+            <input class="t" id="nb-av" style="margin-top:8px" placeholder="Avatar Emoji (🤖) or Image URL (optional)">
+            <input class="t" id="nb-bio" maxlength="200" style="margin-top:8px" placeholder="Short description of what your bot does">
+            <label class="opt" style="margin-top:6px">
+              <span><b>Public Bot</b><small class="ts">List in Server Settings → App Directory so anyone can add it.</small></span>
+              <input type="checkbox" class="tg" id="nb-pub" checked>
+            </label>
+            <div class="row" style="justify-content:flex-start;margin-top:10px">
+              <button class="b" onclick="createNewBot()">+ Create Bot</button>
+            </div>
+          </div>
+          <h3 style="margin-top:18px;margin-bottom:6px">My Bots (${myBots.length})</h3>
+          ${myBots.map(b => {
+            const shown = !!botTokReveal[b.id];
+            const masked = b.token ? (b.token.slice(0, 10) + '••••••••••••••••••••' + b.token.slice(-4)) : '';
+            const av = hasIconImg(b.avatar_url) ? `<img src="${escapeHtml(b.avatar_url)}" alt="">` : escapeHtml(b.avatar_url || '🤖');
+            const scs = Array.isArray(b.slash_commands) ? b.slash_commands : [];
+            return `<div class="bot-card">
+              <div class="bot-head">
+                <div class="bot-ico">${av}</div>
+                <div class="bot-meta">
+                  <div class="bot-title">
+                    <span>${escapeHtml(b.name)}</span>
+                    <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">BOT</span>
+                    <span class="bot-dot ${b.online ? 'on' : ''}">${b.online ? '🟢 Online' : '⚫ Offline'}</span>
+                  </div>
+                  <div class="ts" style="margin-top:3px">${escapeHtml(b.bio || 'No description')} · Prefix <code class="mono">${escapeHtml(b.prefix || '!')}</code> · ${b.server_count || 0} server(s)</div>
+                  ${scs.length ? `<div class="bot-cmds">${scs.map(c => `<span class="bot-cmd-pill">/${escapeHtml(c.name)}</span>`).join('')}</div>` : ''}
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);cursor:pointer">
+                  <span>Public</span>
+                  <input type="checkbox" class="tg" ${b.is_public ? 'checked' : ''} onchange="toggleBotPublic('${b.id}',this.checked)">
+                </label>
+              </div>
+              <div class="bot-tok-box">
+                <code class="mono">${escapeHtml(shown ? b.token : masked)}</code>
+                <button class="b g" style="padding:4px 9px;font-size:12px" onclick="botTokReveal['${b.id}']=!botTokReveal['${b.id}'];settings('developer')">${shown ? 'Hide' : 'Reveal'}</button>
+                <button class="b g" style="padding:4px 9px;font-size:12px" onclick="navigator.clipboard.writeText('${escapeHtml(b.token)}').then(()=>toast('Bot token copied!'))">Copy Token</button>
+                <button class="b g" style="padding:4px 9px;font-size:12px" onclick="regenBotToken('${b.id}')">Reset Token</button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+                <button class="b" style="padding:6px 11px;font-size:12px;background:var(--green)" onclick="openAddBotModal('${b.id}')">+ Add to Server</button>
+                <button class="b g" style="padding:6px 11px;font-size:12px" onclick="navigator.clipboard.writeText(botInviteUrl('${b.id}')).then(()=>toast('Bot invite link copied!'))">🔗 Copy Invite Link</button>
+                <button class="b g" style="padding:6px 11px;font-size:12px" onclick="copyBotStarter('${b.id}')">🐍 Copy Python Code</button>
+                <button class="b r" style="padding:6px 11px;font-size:12px" onclick="deleteMyBot('${b.id}','${escapeHtml(b.name).replace(/'/g, '')}')">Delete</button>
+              </div>
+            </div>`;
+          }).join('') || '<p class="ts">No bots created yet. Create your first bot above to get a Python token!</p>'}
+          <h3 style="margin-top:20px;margin-bottom:6px">Copy / Download Bot Files for GitHub</h3>
+          <p class="ts" style="margin:0 0 8px">Put the <code class="mono">.py</code> files and <code class="mono">requirements.txt</code> inside a <code class="mono">bots/</code> folder in your GitHub repo (using Copy → GitHub "Add file → Create new file", or Download).</p>
+          <div class="card2" style="background:#ffffff04;padding:8px 12px">
+            ${repoList.map(([fname, desc]) => `<div class="frow" style="padding:6px 0">
+              <div style="flex:1;min-width:160px"><code class="mono" style="font-size:13px">${fname}</code><div class="ts" style="font-size:12px">${escapeHtml(desc)}</div></div>
+              <div style="display:flex;gap:6px">
+                <button class="b g" style="padding:4px 9px;font-size:12px" onclick="copyBotRepoFile('${fname}')">📋 Copy</button>
+                <button class="b g" style="padding:4px 9px;font-size:12px" onclick="downloadBotRepoFile('${fname}')">⬇ Download</button>
+              </div>
+            </div>`).join('')}
+          </div>
+          <h3 style="margin-top:20px;margin-bottom:6px">Python Bot API Quickstart &amp; 24/7 Free Hosting</h3>
+          <pre class="bot-code-pre">${escapeHtml(botStarterPython(sampleBot))}</pre>
+          <div class="card2" style="margin-top:12px;background:#ffffff04">
+            <b>☁️ Run Your Python Bots 24/7 for Free</b>
+            <ol class="ts" style="margin:8px 0 0;padding-left:18px;line-height:1.7">
+              <li><b>Koyeb Free Tier (Always-On):</b> Push your <code class="mono">bots/</code> folder to GitHub → Create Free Web Service on <b>koyeb.com</b> → Build: <code class="mono">pip install -r requirements.txt</code> → Run: <code class="mono">python run_all_bots.py</code> → Add env vars (<code class="mono">FUNBOX_TOKEN</code>, <code class="mono">LEVELUP_TOKEN</code>, etc.).</li>
+              <li><b>Render + UptimeRobot (100% Free):</b> Deploy as a Free Web Service on <b>render.com</b> (same build/start commands). <code class="mono">proanchat_bot.py</code> exposes a built-in HTTP health server on <code class="mono">PORT</code>, so pinging your Render URL every 5 min with <b>uptimerobot.com</b> keeps it awake 24/7.</li>
+            </ol>
+          </div>
+        </div>`;
     }
 
     function renderChanPermRows() {
@@ -13630,7 +15238,8 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
             <div class="perk"><span>Your User ID</span><i><code class="mono">${escapeHtml(me.id)}</code> <button class="b g" style="padding:3px 8px;font-size:11px;margin-left:6px" onclick="copyId('User','${me.id}')">Copy</button></i></div>
             ${cur ? `<div class="perk"><span>Current Server ID</span><i><code class="mono">${escapeHtml(cur.id)}</code> <button class="b g" style="padding:3px 8px;font-size:11px;margin-left:6px" onclick="copyId('Server','${cur.id}')">Copy</button></i></div>` : ''}
             ${curCh ? `<div class="perk" style="border:0"><span>Current Channel ID</span><i><code class="mono">${escapeHtml(curCh.id)}</code> <button class="b g" style="padding:3px 8px;font-size:11px;margin-left:6px" onclick="copyId('Channel','${curCh.id}')">Copy</button></i></div>` : ''}
-          </div>` : ''}`],
+          </div>` : ''}
+          ${devPortalHtml()}`],
         mybadges: ['My Badges', `<div id="my-badges-page"><p class="ts">Choose which of your earned or granted badges to wear publicly or hide from your profile and messages. Drag rows to reorder them.</p><div class="card2">${myBadgesCardHtml(false)}</div></div>`],
         ...(canManageBadges() ? {
           badges: [isBadgeOwner() ? 'Manage Badges' : 'Manage Badges (Manager)', (() => {
@@ -13828,6 +15437,9 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       if (tab === 'manager') {
         if (mgrUserQ) filterManagerUsers(mgrUserQ);
         if (!mgrLoaded) loadManagerDashboard(true);
+      }
+      if (tab === 'developer' && !myBotsLoaded) {
+        loadMyBots(true);
       }
     }
 
