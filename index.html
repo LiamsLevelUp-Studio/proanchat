@@ -3451,7 +3451,10 @@
       m.webpage = { ...base.webpage, ...(remote.webpage || {}), ...(local.webpage || {}) };
       m.apps = { ...base.apps, ...(remote.apps || {}), ...(local.apps || {}) };
       m.stageTopics = { ...base.stageTopics, ...(remote.stageTopics || {}), ...(local.stageTopics || {}) };
-      m.chanPerms = { ...base.chanPerms, ...(remote.chanPerms || {}), ...(local.chanPerms || {}) };
+      const remoteNewer = (remote.meta_ts || 0) >= (local.meta_ts || 0);
+      m.chanPerms = remoteNewer
+        ? { ...base.chanPerms, ...(local.chanPerms || {}), ...(remote.chanPerms || {}) }
+        : { ...base.chanPerms, ...(remote.chanPerms || {}), ...(local.chanPerms || {}) };
       if (!Array.isArray(m.botCommands)) m.botCommands = [];
       if (!Array.isArray(m.autoResponders)) m.autoResponders = [];
       if (!Array.isArray(m.traits) || m.traits.length < 5) m.traits = [...(m.traits || []), ...base.traits].slice(0, 5);
@@ -3492,7 +3495,8 @@
     async function saveSrvMeta(patch, newName = null) {
       if (!cur) return false;
       const prev = srvMeta(cur);
-      const next = { ...prev, ...patch };
+      const stampedPatch = { ...patch, meta_ts: Date.now() };
+      const next = { ...prev, ...stampedPatch };
       S.srvMeta = { ...(S.srvMeta || {}), [cur.id]: next };
       saveS();
       cur.settings = next;
@@ -3502,20 +3506,28 @@
         cur.name = newName.trim();
         if (inList) inList.name = cur.name;
       }
+      let synced = false;
       try {
-        const rpc = await supabaseClient.rpc('update_server_settings', { srv_id: cur.id, patch, new_name: newName || null });
-        if (rpc.error) {
+        const rpc = await supabaseClient.rpc('update_server_settings', { srv_id: cur.id, patch: stampedPatch, new_name: newName || null });
+        if (!rpc.error) synced = true;
+        else {
           const upObj = { settings: next, metadata: JSON.stringify(next) };
           if (newName) upObj.name = newName.trim();
           const { error: err1 } = await supabaseClient.from('servers').update(upObj).eq('id', cur.id);
-          if (err1) {
-            await supabaseClient.from('servers').update({ metadata: JSON.stringify(next), ...(newName ? { name: newName.trim() } : {}) }).eq('id', cur.id);
+          if (!err1) synced = true;
+          else {
+            const { error: err2 } = await supabaseClient.from('servers').update({ metadata: JSON.stringify(next), ...(newName ? { name: newName.trim() } : {}) }).eq('id', cur.id);
+            if (!err2) synced = true;
           }
         }
       } catch (e) {
         try {
-          await supabaseClient.from('servers').update({ settings: next, metadata: JSON.stringify(next), ...(newName ? { name: newName.trim() } : {}) }).eq('id', cur.id);
+          const { error: err3 } = await supabaseClient.from('servers').update({ settings: next, metadata: JSON.stringify(next), ...(newName ? { name: newName.trim() } : {}) }).eq('id', cur.id);
+          if (!err3) synced = true;
         } catch (e2) {}
+      }
+      if (!synced && patch && patch.chanPerms) {
+        toast('Saved locally — run server-settings.sql in Supabase so channel permission overrides apply for all members.');
       }
       if (sl) {
         sl.send({ type: 'broadcast', event: 'srv_meta', payload: next });
@@ -9667,6 +9679,19 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         renderChat(true);
         inp.value = t;
         $('#cbox')?.classList.toggle('has-txt', t.trim().length > 0);
+        const isRls = error.code === '42501' || /row-level security/i.test(error.message || '');
+        if (isRls && !dmWith && !curGdm && curCh) {
+          if (can('administrator') || can('manage_channels') || can('manage_roles') || (cur && cur.owner_id === me?.id)) {
+            modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button>
+              <h2>Database Permission Update Needed</h2>
+              <p class="ts">Supabase blocked sending in <b>#${escapeHtml(curCh.name)}</b> because your database's old <code class="mono">messages</code> RLS policy doesn't check <b>Administrator</b> roles or <b>Channel Permission Overrides</b> yet.</p>
+              <p class="ts">Run <b>server-settings.sql</b> once in your Supabase Dashboard → SQL Editor to enable posting here for Admins and allowed roles/members.</p>
+              <div class="row"><button class="b g" onclick="closeM()">Close</button><button class="b" onclick="copyServerSettingsSql()">Copy server-settings.sql</button></div>`);
+          } else {
+            toast('Blocked by database permissions — ask the server owner to run server-settings.sql in Supabase.');
+          }
+          return;
+        }
         return toast(error.message);
       }
       if (data) {
@@ -11106,7 +11131,10 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         <div class="lockrow"><div><b>🔒 Private Channel</b><small>Only you and the roles you choose will be able to view this channel.</small></div><input type="checkbox" class="tg" id="cpv" ${c.private ? 'checked' : ''} onchange="$('#crl').style.display=this.checked?'block':'none'"></div>
         <div id="crl" style="display:${c.private ? 'block' : 'none'}">${roleChecks(sel)}</div>
         <div class="card2" style="margin-top:12px">
-          <b style="display:block;margin-bottom:6px">🔐 Role &amp; Member Permission Overrides</b>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <b>🔐 Role &amp; Member Permission Overrides</b>
+            <button type="button" class="b g" style="padding:4px 9px;font-size:11px" onclick="copyServerSettingsSql()" title="Copy SQL to sync channel overrides &amp; announcement posting in Supabase">Copy Supabase SQL</button>
+          </div>
           <select class="t" id="ch-ov-tgt" onchange="renderChanPermRows()">${targets.map(t => `<option value="${escapeHtml(t.key)}">${escapeHtml(t.label)}</option>`).join('') || '<option value="">No roles or members</option>'}</select>
           <div id="ch-ov-rows" style="margin-top:8px"></div>
         </div>
@@ -11117,6 +11145,66 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         </div>
         <div class="err" id="merr"></div><div class="row"><button class="b r" onclick="delChannel('${id}')">Delete channel</button><button class="b g" onclick="closeM()">Cancel</button><button class="b" onclick="saveChannel('${id}')">Save</button></div>`);
       renderChanPermRows();
+    }
+
+    const SERVER_SETTINGS_SQL = `ALTER TABLE public.servers ADD COLUMN IF NOT EXISTS settings jsonb NOT NULL DEFAULT '{}'::jsonb;
+CREATE OR REPLACE FUNCTION public.update_server_settings(srv_id uuid, patch jsonb, new_name text DEFAULT NULL)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE allowed boolean := false; merged jsonb;
+BEGIN
+  SELECT EXISTS (SELECT 1 FROM public.servers s WHERE s.id = srv_id AND s.owner_id = auth.uid())
+  OR EXISTS (SELECT 1 FROM public.member_roles mr JOIN public.roles r ON r.id = mr.role_id WHERE mr.server_id = srv_id AND mr.user_id = auth.uid() AND (r.perms @> ARRAY['administrator'] OR r.perms @> ARRAY['manage_channels'] OR r.perms @> ARRAY['manage_roles'])) INTO allowed;
+  IF NOT allowed THEN RAISE EXCEPTION 'You do not have permission to update server settings.'; END IF;
+  UPDATE public.servers SET settings = COALESCE(settings, '{}'::jsonb) || COALESCE(patch, '{}'::jsonb), name = COALESCE(NULLIF(trim(new_name), ''), name) WHERE id = srv_id RETURNING settings INTO merged;
+  RETURN COALESCE(merged, '{}'::jsonb);
+END; $$;
+GRANT EXECUTE ON FUNCTION public.update_server_settings(uuid, jsonb, text) TO authenticated;
+CREATE OR REPLACE FUNCTION public.can_send_in_channel(ch_id uuid, uid uuid DEFAULT auth.uid())
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE ch record; srv record; ov jsonb := '{}'::jsonb; mem_send text; mem_view text; role_allow boolean := false; role_deny boolean := false; role_view_allow boolean := false; role_view_deny boolean := false; has_priv_role boolean := false; is_banned boolean := false;
+BEGIN
+  IF uid IS NULL OR ch_id IS NULL THEN RETURN false; END IF;
+  SELECT id, server_id, kind, private INTO ch FROM public.channels WHERE id = ch_id;
+  IF NOT FOUND THEN RETURN false; END IF;
+  SELECT id, owner_id, COALESCE(settings, '{}'::jsonb) AS settings INTO srv FROM public.servers WHERE id = ch.server_id;
+  IF NOT FOUND THEN RETURN false; END IF;
+  IF srv.owner_id = uid THEN RETURN true; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.members m WHERE m.server_id = ch.server_id AND m.user_id = uid) THEN RETURN false; END IF;
+  IF to_regclass('public.server_bans') IS NOT NULL THEN
+    EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.server_bans WHERE server_id = $1 AND user_id = $2)' INTO is_banned USING ch.server_id, uid;
+    IF is_banned THEN RETURN false; END IF;
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.member_roles mr JOIN public.roles r ON r.id = mr.role_id WHERE mr.server_id = ch.server_id AND mr.user_id = uid AND COALESCE(to_jsonb(r.perms), '[]'::jsonb) ? 'administrator') THEN RETURN true; END IF;
+  ov := COALESCE(srv.settings -> 'chanPerms' -> (ch_id::text), '{}'::jsonb);
+  mem_send := ov -> 'members' -> (uid::text) ->> 'send_messages';
+  IF mem_send = 'allow' THEN RETURN true; ELSIF mem_send = 'deny' THEN RETURN false; END IF;
+  mem_view := ov -> 'members' -> (uid::text) ->> 'view_channel';
+  IF mem_view = 'deny' THEN RETURN false; END IF;
+  SELECT COALESCE(bool_or((ov -> 'roles' -> (mr.role_id::text) ->> 'send_messages') = 'allow'), false), COALESCE(bool_or((ov -> 'roles' -> (mr.role_id::text) ->> 'send_messages') = 'deny'), false), COALESCE(bool_or((ov -> 'roles' -> (mr.role_id::text) ->> 'view_channel') = 'allow'), false), COALESCE(bool_or((ov -> 'roles' -> (mr.role_id::text) ->> 'view_channel') = 'deny'), false)
+    INTO role_allow, role_deny, role_view_allow, role_view_deny FROM public.member_roles mr WHERE mr.server_id = ch.server_id AND mr.user_id = uid;
+  IF role_allow THEN RETURN true; ELSIF role_deny THEN RETURN false; END IF;
+  IF COALESCE(ch.private, false) AND COALESCE(mem_view, '') <> 'allow' AND NOT role_view_allow THEN
+    IF role_view_deny THEN RETURN false; END IF;
+    SELECT EXISTS (SELECT 1 FROM public.channel_roles cr JOIN public.member_roles mr ON mr.role_id = cr.role_id WHERE cr.channel_id = ch_id AND mr.server_id = ch.server_id AND mr.user_id = uid) INTO has_priv_role;
+    IF NOT has_priv_role THEN RETURN false; END IF;
+  END IF;
+  IF ch.kind IN ('announcement', 'rules') THEN RETURN false; END IF;
+  RETURN true;
+END; $$;
+GRANT EXECUTE ON FUNCTION public.can_send_in_channel(uuid, uuid) TO authenticated;
+DO $$ DECLARE pol record; BEGIN
+  FOR pol IN SELECT policyname FROM pg_policies WHERE schemaname = 'public' AND tablename = 'messages' AND (cmd = 'INSERT' OR permissive = 'RESTRICTIVE') LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.messages', pol.policyname);
+  END LOOP;
+END $$;
+DROP POLICY IF EXISTS "messages_insert_perm" ON public.messages;
+CREATE POLICY "messages_insert_perm" ON public.messages FOR INSERT WITH CHECK (auth.uid() IS NOT NULL AND user_id = auth.uid() AND public.can_send_in_channel(channel_id, auth.uid()));`;
+
+    function copyServerSettingsSql() {
+      navigator.clipboard.writeText(SERVER_SETTINGS_SQL).then(
+        () => toast('server-settings.sql copied! Paste & Run in Supabase SQL Editor.'),
+        () => toast('Could not copy automatically — open server-settings.sql in project root.')
+      );
     }
 
     function renderChanPermRows() {
