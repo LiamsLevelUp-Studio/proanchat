@@ -4073,7 +4073,16 @@
     function readUrlInvite() {
       try {
         const sp = new URLSearchParams(location.search);
-        let code = sp.get('invite');
+        const qInv = (sp.get('invite') || '').trim();
+        const qPage = (sp.get('page') || '').trim();
+        if (qInv.toLowerCase() === 'download' || qPage.toLowerCase() === 'download' || /^\/download\/?$/i.test(location.pathname)) {
+          try {
+            if (RESERVED_SLUGS.has((sessionStorage.getItem('procord-invite') || '').toLowerCase())) sessionStorage.removeItem('procord-invite');
+          } catch (e) {}
+          location.replace('/download/');
+          return '';
+        }
+        let code = qInv;
         if (!code && location.hash) {
           const hm = /invite=([a-zA-Z0-9_-]{2,40})/i.exec(location.hash);
           if (hm) code = hm[1];
@@ -4086,11 +4095,16 @@
           const rm = /^\/([a-zA-Z0-9_-]{2,40})\/?$/i.exec(location.pathname);
           if (rm && !RESERVED_SLUGS.has(rm[1].toLowerCase())) code = rm[1];
         }
-        if (code) {
+        if (code && !RESERVED_SLUGS.has(code.toLowerCase())) {
           sessionStorage.setItem('procord-invite', code);
           return code;
         }
-        return sessionStorage.getItem('procord-invite') || '';
+        const saved = sessionStorage.getItem('procord-invite') || '';
+        if (saved && RESERVED_SLUGS.has(saved.toLowerCase())) {
+          sessionStorage.removeItem('procord-invite');
+          return '';
+        }
+        return saved;
       } catch (e) { return ''; }
     }
     function clearUrlInvite() {
@@ -4768,7 +4782,6 @@
       const setBtn = $('#pwa-set-slot');
       if (setBtn) setBtn.innerHTML = pwaSettingsCardHtml();
       if (typeof updateDesktopUi === 'function') updateDesktopUi();
-      if ($('#dlpage') && typeof openDownloadPage === 'function') openDownloadPage(false);
     }
 
     function pwaSettingsCardHtml() {
@@ -5130,159 +5143,19 @@
         </div>`;
     }
 
-    function openDownloadPage(pushHistory = true) {
+    function openDownloadPage() {
       closeMob();
-      let el = $('#dlpage');
-      if (!el) {
-        el = document.createElement('div');
-        el.id = 'dlpage';
-        document.body.appendChild(el);
-      }
-      const winSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 5.5l8-1.1v7.1H3V5.5zm9 0L21 4v7.5h-9v-6zm-9 7.5h8v7.1l-8-1.1V13zm9 0h9v8l-9-1.3V13z"/></svg>';
-      const hasPwa = !!pwaPrompt && !isPwaStandalone();
-      el.innerHTML = `<header class="dl-nav">
-          <div class="dl-nav-in">
-            <button type="button" class="dl-brand" onclick="closeDownloadPage()">
-              <svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg>
-              <span>Proanchat</span>
-            </button>
-            <nav class="dl-links" aria-label="Download navigation">
-              <button type="button" class="dl-active" onclick="$('#dlpage').scrollTo({top:0,behavior:'smooth'})">Download</button>
-              <a href="#dl-why" onclick="event.preventDefault();document.getElementById('dl-why')?.scrollIntoView({behavior:'smooth'})">Why the app</a>
-              <button type="button" onclick="triggerWindowsDownload()">Windows .exe</button>
-            </nav>
-            <button type="button" class="dl-open-btn" onclick="closeDownloadPage()">Open Proanchat</button>
-          </div>
-        </header>
-        <main class="dl-wrap">
-          <section class="dl-hero">
-            <div>
-              <p class="dl-kicker">DESKTOP APP</p>
-              <h1 class="dl-h1">Proanchat, on your desktop.</h1>
-              <p class="dl-sub">Same Proanchat, in its own window. Faster, quieter, and stays connected in your tray while you game or work.</p>
-              <div class="dl-ctas">
-                <button type="button" class="dl-win-btn" onclick="triggerWindowsDownload(this)">
-                  ${winSvg}
-                  <span><b>Download for Windows</b><small>Windows 10 or 11, 64-bit</small></span>
-                </button>
-                <button type="button" class="dl-sec-btn" onclick="${hasPwa ? 'promptPwaInstall()' : 'closeDownloadPage()'}">${hasPwa ? 'Install via Browser' : 'Open Web App'}</button>
-              </div>
-              <p class="dl-meta"><span>Free, no account needed to download</span><span aria-hidden="true">·</span><span>Auto-updating Windows installer</span></p>
-            </div>
-            <div class="dl-mock" aria-hidden="true">
-              <div class="dl-mock-bar">
-                <div class="dl-mock-dots"><i></i><i></i><i></i></div>
-                <span>Proanchat Desktop</span>
-                <span>— □ ×</span>
-              </div>
-              <div class="dl-mock-body">
-                <div class="dl-m-rail">
-                  <div class="dl-m-sv on">P</div>
-                  <div class="dl-m-sv">PC</div>
-                  <div class="dl-m-sv g">↓</div>
-                </div>
-                <div class="dl-m-side">
-                  <b>proanchat server</b>
-                  <div class="dl-m-cat">Text channels</div>
-                  <div class="dl-m-ch"># announcements</div>
-                  <div class="dl-m-ch"># rules</div>
-                  <div class="dl-m-ch on"># general</div>
-                  <div class="dl-m-ch"># gaming</div>
-                  <div class="dl-m-ch"># media</div>
-                  <div class="dl-m-cat">Voice channels</div>
-                  <div class="dl-m-ch">🔊 General</div>
-                </div>
-                <div class="dl-m-main">
-                  <div class="dl-m-hdr"># general</div>
-                  <div class="dl-m-welcome">
-                    <div class="dl-m-hash">#</div>
-                    <h3>Welcome to #general!</h3>
-                    <p>This is the start of the #general channel.</p>
-                  </div>
-                  <div class="dl-m-inp">Message #general</div>
-                </div>
-                <div class="dl-m-mem">
-                  <div class="dl-m-cat" style="margin-top:0">Online — 2</div>
-                  <div class="dl-m-mrow"><span class="dl-m-av"></span><span>Proanfun</span></div>
-                  <div class="dl-m-mrow"><span class="dl-m-av" style="background:#23a559"></span><span>Member</span></div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="dl-why" id="dl-why">
-            <h2>Why the app</h2>
-            <div class="dl-cards">
-              <article class="dl-card">
-                <div class="dl-card-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
-                <div>
-                  <h3>Screen share</h3>
-                  <p>Pick a screen or an app window cleanly without hunting across browser tabs. Whole-screen shares carry system audio too.</p>
-                </div>
-              </article>
-              <article class="dl-card">
-                <div class="dl-card-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h4M9 10v4M15.5 11h.01M17.5 13h.01"/></svg></div>
-                <div>
-                  <h3>Dedicated window</h3>
-                  <p>Stays pinned to your taskbar with clean voice device switching, registered game status, and crisp audio.</p>
-                </div>
-              </article>
-              <article class="dl-card">
-                <div class="dl-card-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M4 13h4l2 2h4l2-2h4"/><path d="M12 4v7"/><path d="m9 8 3 3 3-3"/></svg></div>
-                <div>
-                  <h3>Lives in your tray</h3>
-                  <p>Close the window and voice calls keep going. Automatic updates install quietly when new releases ship.</p>
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <footer class="dl-foot">
-            <span>Proanchat Desktop · proanchat.com</span>
-            <button type="button" onclick="closeDownloadPage()">Back to Proanchat →</button>
-          </footer>
-        </main>`;
-      if (pushHistory) {
-        try {
-          if (!/^\/download\/?$/i.test(location.pathname)) {
-            history.pushState({ page: 'download' }, '', '/download');
-          }
-        } catch (e) {}
-      }
+      location.assign('/download/');
     }
 
-    function closeDownloadPage(pushHistory = true) {
+    function closeDownloadPage() {
       const el = $('#dlpage');
       if (el) el.remove();
-      if (pushHistory) {
-        try {
-          const u = new URL(location.href);
-          if (/^\/download\/?$/i.test(u.pathname) || u.searchParams.get('page') === 'download') {
-            u.pathname = '/';
-            u.searchParams.delete('page');
-            history.pushState(null, '', u.pathname + u.search + u.hash);
-          }
-        } catch (e) {}
-      }
       if (!me && !$('#auth') && supabaseClient) authView('in');
     }
 
-    window.addEventListener('popstate', () => {
-      if (isDownloadPath()) openDownloadPage(false);
-      else closeDownloadPage(false);
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && $('#dlpage') && !$('#modal')?.classList.contains('on')) closeDownloadPage();
-    });
     if (isDownloadPath()) {
-      try {
-        const u = new URL(location.href);
-        if (u.searchParams.get('page') === 'download') {
-          u.searchParams.delete('page');
-          history.replaceState({ page: 'download' }, '', '/download' + u.search + u.hash);
-        }
-      } catch (e) {}
-      setTimeout(() => openDownloadPage(false), 0);
+      location.replace('/download/');
     }
 
     // ---------- Login and sign-up ----------
