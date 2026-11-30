@@ -2,9 +2,568 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Download Proanchat</title>
-  <meta http-equiv="refresh" content="0; url=/download/">
-  <script>location.replace('/download/' + location.search + location.hash);</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070709">
+  <title>Download Proanchat for Windows — Proanchat</title>
+  <meta name="description" content="Download the Proanchat Desktop App (.exe) for Windows 10 and 11 with system tray mode, screen sharing, and automatic background updates.">
+  <meta property="og:title" content="Download Proanchat for Windows">
+  <meta property="og:description" content="Same Proanchat, in its own dedicated Windows window. Faster, quieter, and stays connected in your tray.">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #070709;
+      --text: #f4f4f5;
+      --mute: #a1a1aa;
+      --accent: #d8192a;
+      --border: #ffffff16;
+      --green: #23a559;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(920px 540px at 88% 8%, #6d0e1a6e, transparent 62%),
+        radial-gradient(640px 420px at 14% 85%, #2a0a1044, transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'gg sans', 'Noto Sans', Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, a { font: inherit; cursor: pointer; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; background: #ffffff12; padding: 2px 6px; border-radius: 5px; }
+
+    .dl-nav {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(14px);
+      background: #070709cc;
+      border-bottom: 1px solid #ffffff0e;
+    }
+    .dl-nav-in {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .dl-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: 0;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -.3px;
+      padding: 0;
+      text-decoration: none;
+      white-space: nowrap;
+      flex: none;
+    }
+    .dl-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .dl-links a, .dl-links button {
+      background: none;
+      border: 0;
+      color: #a1a1aa;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 6px 2px;
+      white-space: nowrap;
+      flex: none;
+      transition: color .15s;
+    }
+    .dl-links a:hover, .dl-links button:hover, .dl-links .dl-active { color: #fff; }
+    .dl-open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #d8192a;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      flex: none;
+      transition: filter .15s, transform .12s;
+    }
+    .dl-open-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .dl-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 56px 28px 84px;
+    }
+    .dl-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+      gap: 48px;
+      align-items: center;
+    }
+    .dl-kicker {
+      color: #ff5666;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dl-ver-pill {
+      display: none;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      text-transform: none;
+      color: #dcfce7;
+      background: #23a55924;
+      border: 1px solid #23a55955;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .dl-h1 {
+      font-size: clamp(2.4rem, 4.4vw, 3.85rem);
+      line-height: 1.04;
+      font-weight: 800;
+      letter-spacing: -1.4px;
+      margin: 0 0 18px;
+      color: #fff;
+      text-wrap: balance;
+    }
+    .dl-sub {
+      font-size: 17px;
+      line-height: 1.55;
+      color: #a1a1aa;
+      max-width: 44ch;
+      margin: 0 0 28px;
+    }
+    .dl-ctas {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .dl-win-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: #d8192a;
+      color: #fff;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 22px;
+      text-align: left;
+      text-decoration: none;
+      transition: filter .15s, transform .12s, box-shadow .18s;
+      box-shadow: 0 12px 30px #d8192a38;
+    }
+    .dl-win-btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 16px 36px #d8192a55; }
+    .dl-win-btn:disabled { opacity: 0.75; cursor: wait; }
+    .dl-win-btn b { display: block; font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+    .dl-win-btn small { display: block; font-size: 12px; font-weight: 500; color: #ffe4e6; margin-top: 2px; white-space: nowrap; }
+    .dl-sec-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #141418;
+      color: #f4f4f5;
+      border: 1px solid #ffffff1c;
+      border-radius: 12px;
+      padding: 0 20px;
+      min-height: 54px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background .15s, border-color .15s;
+    }
+    .dl-sec-btn:hover { background: #1c1c22; border-color: #ffffff34; }
+    .dl-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #8b8b96;
+      margin: 0;
+    }
+
+    .dl-mock {
+      background: #111114;
+      border: 1px solid #ffffff18;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px #000000cc;
+      aspect-ratio: 16 / 10;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    .dl-mock-bar {
+      height: 30px;
+      background: #08080a;
+      border-bottom: 1px solid #ffffff10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11px;
+      color: #71717a;
+    }
+    .dl-mock-dots { display: flex; gap: 6px; }
+    .dl-mock-dots i { width: 9px; height: 9px; border-radius: 50%; background: #27272a; display: inline-block; }
+    .dl-mock-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 44px 132px 1fr 112px; }
+    .dl-m-rail {
+      background: #08080a;
+      border-right: 1px solid #ffffff0c;
+      padding: 10px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .dl-m-sv {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #1d1d22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .dl-m-sv.on { border-radius: 9px; background: linear-gradient(135deg, #ff4252, #8f0b19); }
+    .dl-m-sv.g { margin-top: auto; background: #23a559; }
+    .dl-m-side {
+      background: #101013;
+      border-right: 1px solid #ffffff0c;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: #a1a1aa;
+    }
+    .dl-m-side b { color: #fff; font-size: 12px; margin-bottom: 6px; padding: 0 4px; }
+    .dl-m-cat { font-size: 9px; font-weight: 700; text-transform: uppercase; color: #71717a; margin: 6px 4px 2px; letter-spacing: .4px; }
+    .dl-m-ch { padding: 4px 6px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dl-m-ch.on { background: #ffffff14; color: #fff; font-weight: 600; }
+    .dl-m-main {
+      background: radial-gradient(320px 140px at 20% 0%, #e11d2e18, transparent 70%), #161619;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .dl-m-hdr { font-size: 12px; font-weight: 700; color: #fff; padding-bottom: 8px; border-bottom: 1px solid #ffffff0c; }
+    .dl-m-welcome { margin: auto 0; }
+    .dl-m-hash {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #232329;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 700;
+      color: #e4e4e7;
+      margin-bottom: 10px;
+    }
+    .dl-m-welcome h3 { margin: 0 0 4px; font-size: 15px; color: #fff; }
+    .dl-m-welcome p { margin: 0; font-size: 11px; color: #8b8b96; }
+    .dl-m-inp { height: 28px; border-radius: 7px; background: #1d1d22; border: 1px solid #ffffff0c; display: flex; align-items: center; padding: 0 10px; font-size: 11px; color: #71717a; }
+    .dl-m-mem {
+      background: #101013;
+      border-left: 1px solid #ffffff0c;
+      padding: 10px 8px;
+      font-size: 11px;
+      color: #a1a1aa;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .dl-m-mrow { display: flex; align-items: center; gap: 6px; }
+    .dl-m-av { width: 18px; height: 18px; border-radius: 50%; background: #e11d2e; flex: none; }
+
+    .dl-why { margin-top: 76px; }
+    .dl-why h2 { font-size: 28px; font-weight: 800; letter-spacing: -.5px; margin: 0 0 22px; color: #fff; }
+    .dl-cards {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr 1fr;
+      gap: 16px;
+    }
+    .dl-card {
+      background: #0e0e11;
+      border: 1px solid #ffffff12;
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .dl-card-ic {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #e11d2e1c;
+      border: 1px solid #e11d2e38;
+      color: #ff5b6b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dl-card h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: #fff; }
+    .dl-card p { margin: 0; font-size: 14px; line-height: 1.5; color: #9c9ca7; max-width: 34ch; }
+    .dl-foot {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid #ffffff10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: #71717a;
+    }
+    .dl-foot a, .dl-foot button { background: none; border: 0; color: #a1a1aa; font-size: 13px; padding: 0; text-decoration: none; }
+    .dl-foot a:hover, .dl-foot button:hover { color: #fff; }
+
+    .dl-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #141418;
+      color: #fff;
+      border: 1px solid #ffffff20;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 16px 40px #000a;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+    .dl-toast.on { opacity: 1; }
+
+    @media (max-width: 980px) {
+      .dl-hero { grid-template-columns: 1fr; gap: 32px; }
+      .dl-cards { grid-template-columns: 1fr; }
+      .dl-links { display: none; }
+      .dl-mock-body { grid-template-columns: 40px 116px 1fr; }
+      .dl-m-mem { display: none; }
+    }
+    @media (max-width: 600px) {
+      .dl-nav-in { padding: 14px 16px; gap: 12px; }
+      .dl-wrap { padding: 32px 16px 56px; }
+      .dl-ctas { flex-direction: column; }
+      .dl-win-btn, .dl-sec-btn { width: 100%; justify-content: center; }
+    }
+  </style>
 </head>
-<body></body>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="pc-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff4252"/>
+        <stop offset="1" stop-color="#8f0b19"/>
+      </linearGradient>
+    </defs>
+    <symbol id="logo" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="18" fill="url(#pc-grad)"/>
+      <path d="M20 15h14a12 12 0 0 1 0 24h-6v10l-8-7z" fill="#fff"/>
+      <circle cx="33" cy="27" r="4.5" fill="#a30f1e"/>
+    </symbol>
+  </svg>
+
+  <header class="dl-nav">
+    <div class="dl-nav-in">
+      <a class="dl-brand" href="/">
+        <svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg>
+        <span>Proanchat</span>
+      </a>
+      <nav class="dl-links" aria-label="Download navigation">
+        <button type="button" class="dl-active" onclick="window.scrollTo({top:0,behavior:'smooth'})">Download</button>
+        <a href="#dl-why">Why the app</a>
+        <button type="button" onclick="startExeDownload()">Windows .exe</button>
+      </nav>
+      <a class="dl-open-btn" href="/">Open Proanchat</a>
+    </div>
+  </header>
+
+  <main class="dl-wrap">
+    <section class="dl-hero">
+      <div>
+        <p class="dl-kicker">
+          <span>DESKTOP APP</span>
+          <span class="dl-ver-pill" id="ver-pill"></span>
+        </p>
+        <h1 class="dl-h1">Proanchat, on your desktop.</h1>
+        <p class="dl-sub">Same Proanchat, in its own window. Faster, quieter, and stays connected in your tray while you game or work.</p>
+        <div class="dl-ctas">
+          <button type="button" class="dl-win-btn" id="win-dl-btn" onclick="startExeDownload(this)">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 5.5l8-1.1v7.1H3V5.5zm9 0L21 4v7.5h-9v-6zm-9 7.5h8v7.1l-8-1.1V13zm9 0h9v8l-9-1.3V13z"/></svg>
+            <span><b>Download for Windows</b><small id="win-dl-sub">Windows 10 or 11, 64-bit</small></span>
+          </button>
+          <a class="dl-sec-btn" href="/">Open Web App</a>
+        </div>
+        <p class="dl-meta"><span>Free, no account needed to download</span><span aria-hidden="true">·</span><span>Auto-updating Windows installer</span></p>
+      </div>
+
+      <div class="dl-mock" aria-hidden="true">
+        <div class="dl-mock-bar">
+          <div class="dl-mock-dots"><i></i><i></i><i></i></div>
+          <span>Proanchat Desktop</span>
+          <span>— □ ×</span>
+        </div>
+        <div class="dl-mock-body">
+          <div class="dl-m-rail">
+            <div class="dl-m-sv on">P</div>
+            <div class="dl-m-sv">PC</div>
+            <div class="dl-m-sv g">↓</div>
+          </div>
+          <div class="dl-m-side">
+            <b>proanchat server</b>
+            <div class="dl-m-cat">Text channels</div>
+            <div class="dl-m-ch"># announcements</div>
+            <div class="dl-m-ch"># rules</div>
+            <div class="dl-m-ch on"># general</div>
+            <div class="dl-m-ch"># gaming</div>
+            <div class="dl-m-ch"># media</div>
+            <div class="dl-m-cat">Voice channels</div>
+            <div class="dl-m-ch">🔊 General</div>
+          </div>
+          <div class="dl-m-main">
+            <div class="dl-m-hdr"># general</div>
+            <div class="dl-m-welcome">
+              <div class="dl-m-hash">#</div>
+              <h3>Welcome to #general!</h3>
+              <p>This is the start of the #general channel.</p>
+            </div>
+            <div class="dl-m-inp">Message #general</div>
+          </div>
+          <div class="dl-m-mem">
+            <div class="dl-m-cat" style="margin-top:0">Online — 2</div>
+            <div class="dl-m-mrow"><span class="dl-m-av"></span><span>Proanfun</span></div>
+            <div class="dl-m-mrow"><span class="dl-m-av" style="background:#23a559"></span><span>Member</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dl-why" id="dl-why">
+      <h2>Why the app</h2>
+      <div class="dl-cards">
+        <article class="dl-card">
+          <div class="dl-card-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+          <div>
+            <h3>Screen share</h3>
+            <p>Pick a screen or an app window cleanly without hunting across browser tabs. Whole-screen shares carry system audio too.</p>
+          </div>
+        </article>
+        <article class="dl-card">
+          <div class="dl-card-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h4M9 10v4M15.5 11h.01M17.5 13h.01"/></svg></div>
+          <div>
+            <h3>Dedicated window</h3>
+            <p>Stays pinned to your taskbar with clean voice device switching, registered game status, and crisp audio.</p>
+          </div>
+        </article>
+        <article class="dl-card">
+          <div class="dl-card-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M4 13h4l2 2h4l2-2h4"/><path d="M12 4v7"/><path d="m9 8 3 3 3-3"/></svg></div>
+          <div>
+            <h3>Lives in your tray</h3>
+            <p>Close the window and voice calls keep going. Automatic updates install quietly when new releases ship.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="dl-foot">
+      <span>Proanchat Desktop · proanchat.com</span>
+      <a href="/">Back to Proanchat →</a>
+    </footer>
+  </main>
+
+  <div class="dl-toast" id="dl-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const DESKTOP_EXE_NAME = 'Proanchat-Setup.exe';
+    let desktopExeUrl = 'https://github.com/LiamsLevelUp-Studio/proanchat/releases/latest/download/Proanchat-Setup.exe';
+
+    function showToast(msg) {
+      const el = document.getElementById('dl-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('on');
+      clearTimeout(window.__dlToastT);
+      window.__dlToastT = setTimeout(() => el.classList.remove('on'), 3200);
+    }
+
+    function startExeDownload(btn) {
+      const a = document.createElement('a');
+      a.href = desktopExeUrl;
+      a.download = DESKTOP_EXE_NAME;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 400);
+      showToast('Downloading ' + DESKTOP_EXE_NAME + '…');
+      if (btn) {
+        const sub = document.getElementById('win-dl-sub');
+        if (sub) {
+          const prev = sub.textContent;
+          sub.textContent = 'Download started — run ' + DESKTOP_EXE_NAME;
+          setTimeout(() => { sub.textContent = prev; }, 4500);
+        }
+      }
+    }
+
+    (async function checkLatestRelease() {
+      try {
+        const res = await fetch('https://api.github.com/repos/LiamsLevelUp-Studio/proanchat/releases/latest', {
+          headers: { Accept: 'application/vnd.github.v3+json' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const ver = (data.tag_name || '').trim();
+        const exe = Array.isArray(data.assets)
+          ? data.assets.find(a => a && typeof a.name === 'string' && /\.exe$/i.test(a.name))
+          : null;
+        if (exe && exe.browser_download_url) desktopExeUrl = exe.browser_download_url;
+        if (ver) {
+          const pill = document.getElementById('ver-pill');
+          if (pill) {
+            pill.textContent = ver;
+            pill.style.display = 'inline-block';
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
 </html>
