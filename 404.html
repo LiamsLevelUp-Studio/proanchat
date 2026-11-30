@@ -6,8 +6,13 @@
   <script>
     (function () {
       var parts = location.pathname.replace(/^\/+|\/+$/g, '').split('/');
+      var first = (parts[0] || '').toLowerCase();
+      if (first === 'download' && parts.length === 1) {
+        location.replace('/download/' + location.search + location.hash);
+        return;
+      }
       var seg = (parts[0] === 'invite' && parts[1]) ? parts[1] : (parts[0] || '');
-      if (seg && !/^(index(\.html)?|404(\.html)?|api|assets|src|public|favicon\.ico)$/i.test(seg)) {
+      if (seg && !/^(index(\.html)?|404(\.html)?|download|api|assets|src|public|favicon\.ico)$/i.test(seg)) {
         location.replace('/?invite=' + encodeURIComponent(seg) + (location.search ? '&' + location.search.slice(1) : '') + location.hash);
       } else {
         location.replace('/');
@@ -15,5 +20,5 @@
     })();
   </script>
 </head>
-<body></body>
+<body style="background:#070709;margin:0"></body>
 </html>
