@@ -3683,19 +3683,22 @@
           supabaseClient.rpc('list_public_bots')
         ]);
         if (!sbRes.error && Array.isArray(sbRes.data)) {
-          srvBots = sbRes.data;
+          if (cur?.id === srvId) srvBots = sbRes.data;
           botsSqlMissing = false;
         } else if (sbRes.error && /function|does not exist|schema cache/i.test(sbRes.error.message || '')) {
-          srvBots = [];
+          if (cur?.id === srvId) srvBots = [];
           botsSqlMissing = true;
         }
         if (!pbRes.error && Array.isArray(pbRes.data)) {
           publicBots = pbRes.data;
         }
       } catch (e) {
-        srvBots = [];
+        if (cur?.id === srvId) srvBots = [];
       }
-      if (cur?.id === srvId) renderMembers();
+      if (cur?.id === srvId) {
+        renderMembers();
+        if ($('#eauto')?.classList.contains('on') && eaMode === 'slash') updateEmojiAuto();
+      }
     }
 
     async function loadMyBots(refreshUi = false) {
@@ -4554,19 +4557,27 @@
           }
         } else {
           const currentSettings = typeof srv.settings === 'object' && srv.settings ? { ...srv.settings } : (srv.metadata ? (typeof srv.metadata === 'object' ? { ...srv.metadata } : (() => { try { return JSON.parse(srv.metadata); } catch(e){ return {}; } })()) : {});
+          let needsOfficialPatch = false;
           if (!currentSettings.icon_url || currentSettings.icon_url.includes('procord-logo_1__c85137bf.svg') || currentSettings.icon_url.includes('/assets/aistudio/procord-logo_910755f1.jpg') || !currentSettings.procord_logo_v2) {
             currentSettings.icon_url = '/pwa-512x512.png';
             currentSettings.procord_logo_v2 = true;
+            needsOfficialPatch = true;
           }
-          currentSettings.description = currentSettings.description || 'Official Proanchat Community Server';
+          if (!currentSettings.description) {
+            currentSettings.description = 'Official Proanchat Community Server';
+            needsOfficialPatch = true;
+          }
+          if (proanfunId && srv.owner_id !== proanfunId) needsOfficialPatch = true;
 
-          const patch = { settings: currentSettings, metadata: JSON.stringify(currentSettings) };
-          if (proanfunId && srv.owner_id !== proanfunId) patch.owner_id = proanfunId;
-          const { error: upErr } = await supabaseClient.from('servers').update(patch).eq('id', srv.id);
-          if (upErr) {
-            const metaPatch = { metadata: JSON.stringify(currentSettings) };
-            if (proanfunId && srv.owner_id !== proanfunId) metaPatch.owner_id = proanfunId;
-            await supabaseClient.from('servers').update(metaPatch).eq('id', srv.id);
+          if (needsOfficialPatch) {
+            const patch = { settings: currentSettings, metadata: JSON.stringify(currentSettings) };
+            if (proanfunId && srv.owner_id !== proanfunId) patch.owner_id = proanfunId;
+            const { error: upErr } = await supabaseClient.from('servers').update(patch).eq('id', srv.id);
+            if (upErr) {
+              const metaPatch = { metadata: JSON.stringify(currentSettings) };
+              if (proanfunId && srv.owner_id !== proanfunId) metaPatch.owner_id = proanfunId;
+              await supabaseClient.from('servers').update(metaPatch).eq('id', srv.id);
+            }
           }
           if (S.srvMeta && S.srvMeta[srv.id] && (!S.srvMeta[srv.id].procord_logo_v2 || !S.srvMeta[srv.id].icon_url || S.srvMeta[srv.id].icon_url.includes('procord-logo_1__c85137bf.svg') || S.srvMeta[srv.id].icon_url.includes('/assets/aistudio/procord-logo_910755f1.jpg'))) {
             S.srvMeta[srv.id].icon_url = '/pwa-512x512.png';
@@ -5742,12 +5753,14 @@
       cur = servers.find(s => s.id === id);
       curGdm = null; dmWith = null; permTestUid = '';
       replyTarget = null; multiQuotes = []; sideDrawer = null; sideThread = null;
+      srvBots = [];
       const [c, k] = await Promise.all([
         supabaseClient.from('channels').select('*').eq('server_id', id).order('created_at'),
         supabaseClient.from('categories').select('*').eq('server_id', id).order('created_at'),
         loadRoles(id),
         loadMembers(),
-        loadServerEvents(id)
+        loadServerEvents(id),
+        loadServerBots(id)
       ]);
       channels = c.data || [];
       channels.forEach(ch => { chanSrvMap[ch.id] = id; });
@@ -6782,7 +6795,8 @@
       if (sl) { supabaseClient.removeChannel(sl); sl = null; }
       if (pr) { supabaseClient.removeChannel(pr); pr = null; }
       if (rt) { supabaseClient.removeChannel(rt); rt = null; }
-      cur = null; curCh = null; curThread = null; dmWith = null; curGdm = null; members = []; msgs = []; channels = [];
+      clearInterval(window._botPollTimer);
+      cur = null; curCh = null; curThread = null; dmWith = null; curGdm = null; members = []; msgs = []; channels = []; srvBots = [];
       replyTarget = null; multiQuotes = []; sideDrawer = null; sideThread = null;
       renderAll();
     }
@@ -7196,9 +7210,13 @@
     // ---------- Live updates: other people's changes appear without a refresh ----------
     function liveServer(id) {
       if (sl) supabaseClient.removeChannel(sl);
+      clearInterval(window._botPollTimer);
+      window._botPollTimer = setInterval(() => {
+        if (cur && cur.id === id && srvBots.length && !document.hidden) loadServerBots(id);
+      }, 20000);
       watchVoice();
       sl = supabaseClient.channel('srv-' + id);
-      ['channels', 'categories', 'roles', 'member_roles', 'members', 'threads', 'servers', 'profiles'].forEach(t =>
+      ['channels', 'categories', 'roles', 'member_roles', 'members', 'threads', 'servers', 'profiles', 'server_bots', 'bots'].forEach(t =>
         sl.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => liveReload(t)));
       sl.on('broadcast', { event: 'srv_meta' }, ({ payload }) => {
         if (!cur || cur.id !== id) return;
@@ -7239,6 +7257,8 @@
           const { data } = await supabaseClient.from('servers').select('*').eq('id', id);
           if (!data || !data.length) { toast('This server no longer exists.'); servers = servers.filter(s => s.id !== id); return goHome(); }
           Object.assign(cur, data[0]); renderRail(); renderSide();
+        } else if (t === 'server_bots' || t === 'bots') {
+          await loadServerBots(id);
         }
       }, 250);
     }
