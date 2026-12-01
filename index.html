@@ -3532,7 +3532,10 @@
       botStats: {},
       botWarns: {}
     });
-    const hasIconImg = u => Boolean(u && (/^(?:https?:\/\/|data:image\/|\/|blob:)/i.test(String(u).trim()) || String(u).trim().length > 10));
+    const hasIconImg = u => {
+      const s = String(u || '').trim();
+      return Boolean(s && s !== '/' && (/^(?:https?:\/\/|data:image\/|\/[^\s]|blob:)/i.test(s) || s.length > 10));
+    };
 
     function srvMeta(srv = cur) {
       const s = typeof srv === 'string' ? servers.find(x => x.id === srv) : srv;
@@ -10746,12 +10749,17 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
           });
         });
       });
+      const activeSrv = (cur && !dmWith && !curGdm) ? cur : null;
+      const srvIconUrl = activeSrv ? srvMeta(activeSrv).icon_url : '/pwa-512x512.png';
+      const srvMono = activeSrv ? ((activeSrv.name || '').split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase() || 'PC') : '/';
+      const naturalAv = hasIconImg(srvIconUrl) ? srvIconUrl : srvMono;
+      const naturalName = activeSrv ? (activeSrv.name || 'Server') : 'Proanchat';
       const builtins = BUILT_IN_SLASH_COMMANDS.map(c => ({
         ...c,
         bot: false,
-        botId: 'builtin',
-        botName: 'Proanchat',
-        botAvatar: '/'
+        botId: activeSrv ? ('srv:' + activeSrv.id) : 'builtin',
+        botName: naturalName,
+        botAvatar: naturalAv
       }));
       return [...livePyCmds, ...curatedCmds, ...custom, ...builtins];
     }
@@ -11035,9 +11043,11 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
     }
 
     function eaSlashAvHtml(av) {
-      if (hasIconImg(av)) return `<img src="${escapeHtml(av)}" alt="">`;
-      if (av === '/') return `<span style="font-weight:800;font-size:15px">/</span>`;
-      return escapeHtml(av || '🤖');
+      const s = String(av || '').trim();
+      if (hasIconImg(s)) return `<img src="${escapeHtml(s)}" alt="">`;
+      if (s === '/') return `<span style="font-weight:800;font-size:0.95em">/</span>`;
+      if (/^[A-Za-z0-9]{1,3}$/.test(s)) return `<span style="font-weight:800;font-size:${s.length >= 3 ? '0.62em' : s.length === 2 ? '0.75em' : '0.88em'};letter-spacing:-0.02em;line-height:1">${escapeHtml(s)}</span>`;
+      return escapeHtml(s || '🤖');
     }
 
     function renderEmojiAuto() {
