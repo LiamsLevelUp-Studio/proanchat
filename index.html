@@ -1662,8 +1662,32 @@
     .emo-foot img { width: 28px; height: 28px; object-fit: contain; }
     .emo-foot .ef-ico { font-size: 24px; line-height: 1; }
     .emo-foot small { color: var(--mute); display: block; font-size: 11px; }
+    .bot-av.sm { width: 32px; height: 32px; font-size: 16px; }
     #eauto { position: absolute; left: 16px; right: 16px; bottom: 72px; background: #111216; border: 1px solid var(--border); border-radius: 12px; padding: 6px; box-shadow: 0 12px 32px #000b; z-index: 8; max-height: 240px; overflow-y: auto; display: none; }
     #eauto.on { display: block; animation: pop .12s; }
+    #eauto.on.slash-mode { display: flex; flex-direction: row; padding: 0; max-height: 360px; overflow: hidden; }
+    .ea-rail { width: 52px; flex: none; background: #0c0d10; border-right: 1px solid var(--border); padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; overflow-y: auto; }
+    .ea-rail-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid transparent; background: #ffffff0a; color: var(--text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 17px; overflow: hidden; padding: 0; flex: none; transition: background .12s, border-color .12s, border-radius .12s; }
+    .ea-rail-btn:hover, .ea-rail-btn.on { background: #5865f22b; border-color: #5865f2; border-radius: 12px; }
+    .ea-rail-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ea-body { flex: 1; min-width: 0; overflow-y: auto; padding: 8px; }
+    .ea-sec { display: flex; align-items: center; gap: 7px; padding: 8px 8px 4px; font-size: 12px; font-weight: 700; color: var(--mute); letter-spacing: .2px; }
+    .ea-sec:first-child { padding-top: 2px; }
+    .ea-sec-ico { width: 18px; height: 18px; border-radius: 50%; background: #5865f2; color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex: none; }
+    .ea-sec-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ea-slash-row { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 7px 10px; border-radius: 8px; text-align: left; color: var(--text); cursor: pointer; }
+    .ea-slash-row:hover, .ea-slash-row.on { background: #ffffff14; }
+    .ea-slash-av { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #5865f2, #3b44a8); color: #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }
+    .ea-slash-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ea-slash-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .ea-slash-cmd { font-weight: 700; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ea-slash-desc { font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ea-slash-bot { font-size: 12px; color: var(--mute); font-weight: 500; white-space: nowrap; margin-left: 8px; flex: none; }
+    @media (max-width: 768px) {
+      #eauto.on.slash-mode { max-height: 46dvh; }
+      .ea-rail { width: 44px; padding: 6px 4px; }
+      .ea-rail-btn { width: 32px; height: 32px; font-size: 15px; }
+    }
     .ea-item { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 7px 10px; border-radius: 8px; text-align: left; color: var(--text); font-size: 14px; }
     .ea-item:hover, .ea-item.on { background: #ffffff14; }
     .ea-item img { width: 24px; height: 24px; object-fit: contain; }
@@ -3668,6 +3692,7 @@
       } catch (e) {
         srvBots = [];
       }
+      if (cur?.id === srvId) renderMembers();
     }
 
     async function loadMyBots(refreshUi = false) {
@@ -8096,6 +8121,7 @@
       const b = CURATED_BOTS.find(x => x.id === botKey);
       logAudit(has ? 'Bot Removed' : 'Bot Added', b?.name || botKey);
       toast(`${b?.name || botKey} ${has ? 'removed from' : 'added to'} ${cur.name}!`);
+      renderMembers();
       serverSettings(returnTab);
     }
 
@@ -8106,6 +8132,7 @@
       if (error) return toast(error.message);
       await loadServerBots(cur.id);
       toast(isAdded ? 'Bot removed from server' : 'Bot added to server!');
+      renderMembers();
       serverSettings(returnTab);
     }
 
@@ -9970,12 +9997,74 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       });
     }
 
+    function serverInstalledBotsList() {
+      if (!cur) return [];
+      const out = [];
+      const seenNames = new Set();
+      (srvBots || []).forEach(b => {
+        if (!b || b.enabled === false) return;
+        seenNames.add((b.name || '').toLowerCase());
+        out.push({
+          id: b.id,
+          name: b.name || 'Bot',
+          avatar: b.avatar_url || '🤖',
+          bio: b.bio || 'Custom Proanchat Python Bot',
+          prefix: b.prefix || '!',
+          online: !!b.online,
+          verified: !!b.verified,
+          commands: Array.isArray(b.slash_commands) ? b.slash_commands : [],
+          kind: 'python'
+        });
+      });
+      const installedKeys = srvMeta(cur).installedBots || [];
+      CURATED_BOTS.forEach(b => {
+        if (!installedKeys.includes(b.id)) return;
+        if (seenNames.has(b.name.toLowerCase())) return;
+        out.push({
+          id: b.id,
+          name: b.name,
+          avatar: b.avatar,
+          bio: b.bio,
+          prefix: '/',
+          online: true,
+          verified: true,
+          commands: b.commands,
+          kind: 'curated'
+        });
+      });
+      return out;
+    }
+
+    function botAvatarCircleHtml(av, sz = 32, cls = 'bot-av sm') {
+      if (hasIconImg(av)) return `<div class="av" style="width:${sz}px;height:${sz}px;overflow:hidden"><img src="${escapeHtml(av)}" alt="" style="width:100%;height:100%;object-fit:cover"></div>`;
+      return `<div class="${cls}" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * 0.5)}px">${escapeHtml(av || '🤖')}</div>`;
+    }
+
+    function showBotProfileModal(botId) {
+      const b = serverInstalledBotsList().find(x => String(x.id) === String(botId));
+      if (!b) return;
+      const cmds = b.commands || [];
+      modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button>
+        <div style="text-align:center;padding:8px 0">
+          <div style="display:flex;justify-content:center;margin-bottom:12px">${botAvatarCircleHtml(b.avatar, 64, 'bot-av')}</div>
+          <h2 style="margin:0 0 6px">${escapeHtml(b.name)} <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">${b.verified ? '✓ BOT' : 'BOT'}</span></h2>
+          <div style="margin-bottom:10px"><span class="bot-dot ${b.online ? 'on' : ''}">${b.online ? (b.kind === 'python' ? '🟢 Online (Python)' : '⚡ Online (Instant)') : '⚫ Offline'}</span></div>
+          <p class="ts" style="margin:0 0 12px">${escapeHtml(b.bio || 'Server Bot')}</p>
+          ${cmds.length ? `<div style="text-align:left;margin-top:12px"><b style="font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px">Slash Commands</b><div class="bot-cmds" style="margin-top:6px">${cmds.map(c => `<span class="bot-cmd-pill" title="${escapeHtml(c.description || '')}">/${escapeHtml(c.name)}</span>`).join('')}</div></div>` : ''}
+          <div class="row" style="margin-top:16px">
+            <button class="b g" onclick="closeM()">Close</button>
+            ${(cur && (cur.owner_id === me?.id || can('administrator') || can('manage_channels'))) ? `<button class="b" onclick="closeM();serverSettings('apps')">Manage Server Bots</button>` : ''}
+          </div>
+        </div>`);
+    }
+
     function renderMembers() {
       const box = $('#mem');
       if (!box) return;
       $('#app').classList.toggle('nomem', !cur);
       const st = p => { const d = p.id === me.id ? { status: S.status } : online.get(p.id); const s = d?.status; return s && s !== 'invisible' ? s : null; };
       const row = p => `<div class="mm ${st(p) ? '' : 'off'}" onclick="showProfile('${p.id}')" oncontextmenu="memCtx(event,'${p.id}')"><div class="dot">${avatarHtml(p, 32)}${st(p) ? `<i class="${st(p)}"></i>` : ''}</div><div class="mn"><span ${roleAttr(p.id)} ${isFounder(p) ? 'data-f' : ''}>${escapeHtml(p.username)}</span>${roleIcon(p.id)}${srvTagPill(p.id)}${badgePills(p)}</div></div>`;
+      const botRow = b => `<div class="mm ${b.online ? '' : 'off'}" onclick="showBotProfileModal('${escapeHtml(String(b.id))}')"><div class="dot">${botAvatarCircleHtml(b.avatar, 32)}${b.online ? `<i class="online"></i>` : ''}</div><div class="mn"><span style="color:#a5b4fc;font-weight:600">${escapeHtml(b.name)}</span><span class="bdg" style="background:#5865f2;color:#fff;font-size:10px;padding:0 5px;font-weight:700">${b.verified ? '✓ BOT' : 'BOT'}</span></div></div>`;
       if (!cur) { box.innerHTML = ''; return; }
 
       const hoistedRoles = [...roles].filter(r => (r.perms || []).includes('hoist') || r.hoist).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
@@ -9998,6 +10087,11 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const unassignedOnline = members.filter(p => !assigned.has(p.id) && st(p));
       if (unassignedOnline.length > 0 || !html) {
         html += `<div class="lbl">Online — ${unassignedOnline.length}</div>` + unassignedOnline.map(row).join('');
+      }
+
+      const botsInSrv = serverInstalledBotsList();
+      if (botsInSrv.length > 0) {
+        html += `<div class="lbl">Bots — ${botsInSrv.length}</div>` + botsInSrv.map(botRow).join('');
       }
 
       const off = members.filter(p => !st(p));
@@ -10612,7 +10706,10 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         name: (c.name || '').toLowerCase().replace(/^\//, ''),
         description: c.description || 'Server bot command',
         response: c.response || '',
-        bot: true
+        bot: true,
+        botId: 'custom:' + (c.botName || 'Server Bot'),
+        botName: c.botName || 'Server Bot',
+        botAvatar: '🤖'
       })).filter(c => c.name);
       const livePyCmds = [];
       const seenNames = new Set(custom.map(c => c.name));
@@ -10621,7 +10718,15 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
           const n = (sc.name || '').toLowerCase().replace(/^\//, '');
           if (!n || seenNames.has(n)) return;
           seenNames.add(n);
-          livePyCmds.push({ name: n, description: sc.description || b.name, bot: true, botName: b.name, pyBot: b });
+          livePyCmds.push({
+            name: n,
+            description: sc.description || b.name,
+            bot: true,
+            botId: String(b.id),
+            botName: b.name || 'Bot',
+            botAvatar: b.avatar_url || '🤖',
+            pyBot: b
+          });
         });
       });
       const installedKeys = cur ? (srvMeta(cur).installedBots || []) : [];
@@ -10631,10 +10736,24 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         b.commands.forEach(sc => {
           if (seenNames.has(sc.name)) return;
           seenNames.add(sc.name);
-          curatedCmds.push({ name: sc.name, description: `${b.name}: ${sc.description}`, bot: true, botName: b.name });
+          curatedCmds.push({
+            name: sc.name,
+            description: sc.description,
+            bot: true,
+            botId: 'curated:' + b.id,
+            botName: b.name,
+            botAvatar: b.avatar
+          });
         });
       });
-      return [...custom, ...livePyCmds, ...curatedCmds, ...BUILT_IN_SLASH_COMMANDS];
+      const builtins = BUILT_IN_SLASH_COMMANDS.map(c => ({
+        ...c,
+        bot: false,
+        botId: 'builtin',
+        botName: 'Proanchat',
+        botAvatar: '/'
+      }));
+      return [...livePyCmds, ...curatedCmds, ...custom, ...builtins];
     }
 
     async function checkCuratedBotPassive(text) {
@@ -10825,6 +10944,10 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       return false;
     }
 
+    let eaMode = '';
+    let eaSlashBot = 'all';
+    let eaSlashBots = [];
+
     function updateEmojiAuto() {
       const inp = $('#inp'), box = $('#eauto');
       if (!inp || !box) return;
@@ -10835,13 +10958,33 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       if (before.startsWith('/') && !/\s/.test(before)) {
         const q = before.slice(1).toLowerCase();
         eaRange = [0, pos];
-        const hits = allSlashCommands().filter(c => !q || c.name.includes(q)).slice(0, 8);
-        eaList = hits.map(c => ({ label: '/' + c.name, val: '/' + c.name, desc: c.description, kind: c.bot ? 'Server Bot' : 'Slash Cmd', isSlash: true }));
-        if (!eaList.length) { box.classList.remove('on'); return; }
+        eaMode = 'slash';
+        const matched = allSlashCommands().filter(c => !q || c.name.includes(q) || (c.botName || '').toLowerCase().includes(q));
+        const bMap = new Map();
+        matched.forEach(c => {
+          if (!bMap.has(c.botId)) bMap.set(c.botId, { id: c.botId, name: c.botName, avatar: c.botAvatar });
+        });
+        eaSlashBots = [...bMap.values()];
+        if (eaSlashBot !== 'all' && !bMap.has(eaSlashBot)) eaSlashBot = 'all';
+        const visible = (eaSlashBot === 'all' ? matched : matched.filter(c => c.botId === eaSlashBot)).slice(0, 60);
+        eaList = visible.map(c => ({
+          label: '/' + c.name,
+          val: '/' + c.name,
+          desc: c.description,
+          kind: c.botName || 'Proanchat',
+          botId: c.botId || 'builtin',
+          botName: c.botName || 'Proanchat',
+          botAvatar: c.botAvatar || '/',
+          isSlash: true
+        }));
+        if (!eaList.length) { box.classList.remove('on', 'slash-mode'); return; }
         eaIdx = 0;
         renderEmojiAuto();
         return;
       }
+
+      eaMode = '';
+      eaSlashBot = 'all';
 
       // Check for @mention autocomplete (@username or @role)
       const mat = /(?:^|\s)(@([a-zA-Z0-9_\s]{0,30}))$/.exec(before);
@@ -10868,14 +11011,14 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
           if (!q || sp.includes(q)) hits.push({ label: '@' + sp, val: '@' + sp, kind: 'Mention', isMention: true });
         });
         eaList = hits.slice(0, 8);
-        if (!eaList.length) { box.classList.remove('on'); return; }
+        if (!eaList.length) { box.classList.remove('on', 'slash-mode'); return; }
         eaIdx = 0;
         renderEmojiAuto();
         return;
       }
 
       const m = /(?:^|\s)(:[a-zA-Z0-9_]{1,32})$/.exec(before);
-      if (!m) { box.classList.remove('on'); eaList = []; return; }
+      if (!m) { box.classList.remove('on', 'slash-mode'); eaList = []; return; }
       const q = m[1].slice(1).toLowerCase();
       eaRange = [pos - m[1].length, pos];
       const seen = new Set();
@@ -10886,15 +11029,49 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       }).map(e => ({ label: ':' + e.name + ':', val: ':' + e.name + ':', url: e.url, kind: 'Custom' }));
       const stdHits = Object.entries(EMO_NAMES).filter(([, n]) => n.includes(q)).map(([emo, n]) => ({ label: ':' + n + ':', val: emo, emo, kind: 'Emoji' }));
       eaList = [...customHits, ...stdHits].slice(0, 8);
-      if (!eaList.length) { box.classList.remove('on'); return; }
+      if (!eaList.length) { box.classList.remove('on', 'slash-mode'); return; }
       eaIdx = 0;
       renderEmojiAuto();
+    }
+
+    function eaSlashAvHtml(av) {
+      if (hasIconImg(av)) return `<img src="${escapeHtml(av)}" alt="">`;
+      if (av === '/') return `<span style="font-weight:800;font-size:15px">/</span>`;
+      return escapeHtml(av || '🤖');
     }
 
     function renderEmojiAuto() {
       const box = $('#eauto');
       if (!box) return;
       box.classList.add('on');
+      if (eaMode === 'slash') {
+        box.classList.add('slash-mode');
+        const railHtml = `<div class="ea-rail">
+          <button type="button" class="ea-rail-btn ${eaSlashBot === 'all' ? 'on' : ''}" title="All Commands" onmousedown="event.preventDefault();eaSlashBot='all';updateEmojiAuto()">🕒</button>
+          ${eaSlashBots.map(b => `<button type="button" class="ea-rail-btn ${eaSlashBot === b.id ? 'on' : ''}" title="${escapeHtml(b.name)}" onmousedown="event.preventDefault();eaSlashBot=decodeURIComponent('${encodeURIComponent(String(b.id))}');updateEmojiAuto()">${eaSlashAvHtml(b.avatar)}</button>`).join('')}
+        </div>`;
+        let lastBot = null;
+        const rowsHtml = eaList.map((it, idx) => {
+          let sec = '';
+          if (it.botId !== lastBot) {
+            lastBot = it.botId;
+            sec = `<div class="ea-sec"><span class="ea-sec-ico">${eaSlashAvHtml(it.botAvatar)}</span><span>${escapeHtml(it.botName)}</span></div>`;
+          }
+          return `${sec}<button type="button" class="ea-slash-row ${idx === eaIdx ? 'on' : ''}" onmousedown="event.preventDefault();pickAuto(${idx})">
+            <div class="ea-slash-av">${eaSlashAvHtml(it.botAvatar)}</div>
+            <div class="ea-slash-main">
+              <div class="ea-slash-cmd">${escapeHtml(it.label)}</div>
+              ${it.desc ? `<div class="ea-slash-desc">${escapeHtml(it.desc)}</div>` : ''}
+            </div>
+            <span class="ea-slash-bot">${escapeHtml(it.botName)}</span>
+          </button>`;
+        }).join('');
+        box.innerHTML = `${railHtml}<div class="ea-body">${rowsHtml}</div>`;
+        const activeRow = box.querySelector('.ea-slash-row.on');
+        if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      box.classList.remove('slash-mode');
       box.innerHTML = eaList.map((it, idx) => {
         let iconHtml = '';
         if (it.isSlash) iconHtml = `<span style="font-size:16px;width:24px;text-align:center">⚡</span>`;
@@ -12363,7 +12540,11 @@ if __name__ == "__main__":
     threading.Thread(target=start_health_server, daemon=True).start()
     active = []
     for label, env_key, bot_inst in RUNNERS:
-        tok = os.environ.get(env_key, "").strip()
+        tok = (
+            env_key.strip()
+            if env_key.strip().startswith("pcb_")
+            else os.environ.get(env_key, "").strip()
+        ) or (bot_inst.token or "").strip()
         if tok:
             bot_inst.token = tok
             t = threading.Thread(
