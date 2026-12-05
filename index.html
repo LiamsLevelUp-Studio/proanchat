@@ -17,9 +17,13 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png">
+  <link rel="preconnect" href="https://tfxnizwovbqamlzqeigm.supabase.co" crossorigin>
+  <link rel="dns-prefetch" href="https://tfxnizwovbqamlzqeigm.supabase.co">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
   <!-- Supabase client library -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1173,10 +1177,27 @@
     /* Mobile navigation drawers & touch responsiveness */
     .mob-btn { display: none; align-items: center; justify-content: center; flex: none; }
     #mob-scrim { display: none; }
+    #mob-tabs, .mob-overlay-view, .mob-friends-tabs, .mob-dm-top, .mob-chat-jump { display: none; }
     .fr-scroll { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
     .fr-scroll::-webkit-scrollbar { display: none; }
     .fr-scroll .ftab { white-space: nowrap; flex: none; }
-    #msgs, #chl, #rail, #mem, #setnav, #setmain, .mbox, .bdg-users, #emo, #eauto { -webkit-overflow-scrolling: touch; }
+    #msgs, #chl, #rail, #mem, #setnav, #setmain, .mbox, .bdg-users, #emo, #eauto, .mob-overlay-view { -webkit-overflow-scrolling: touch; }
+    #boot-splash {
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at 50% 42%, #1d151b 0%, var(--rail) 65%);
+      color: var(--mute);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .2px;
+    }
+    @keyframes bootPulse { 0%, 100% { transform: scale(1); opacity: .92; } 50% { transform: scale(1.06); opacity: 1; } }
+    #boot-splash svg { animation: bootPulse 1.4s ease-in-out infinite; filter: drop-shadow(0 8px 24px #e11d2e44); }
 
     @media (max-width: 960px) {
       #app, #app.nomem {
@@ -1220,14 +1241,14 @@
         height: 100%;
         height: 100dvh;
       }
-      .mob-btn { display: inline-flex; min-width: 40px; min-height: 40px; position: relative; }
+      .mob-btn { display: inline-flex; min-width: 42px; min-height: 42px; position: relative; border-radius: 10px; }
       .mob-unr-dot {
         position: absolute;
-        top: 7px;
-        right: 7px;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
+        top: 6px;
+        right: 6px;
+        min-width: 9px;
+        height: 9px;
+        border-radius: 99px;
         background: var(--red);
         border: 2px solid var(--main);
         pointer-events: none;
@@ -1235,37 +1256,42 @@
       #rail {
         position: fixed;
         top: 0;
-        bottom: 0;
+        bottom: calc(56px + env(safe-area-inset-bottom));
         left: 0;
-        height: 100dvh;
-        max-height: 100dvh;
-        z-index: 42;
+        width: 68px;
+        min-width: 68px;
+        max-width: 68px;
+        height: auto;
+        max-height: none;
+        z-index: 43;
         transform: translateX(-100%);
-        transition: transform .24s cubic-bezier(.22, 1, .36, 1);
-        padding-top: max(12px, env(safe-area-inset-top));
-        padding-bottom: max(16px, env(safe-area-inset-bottom));
+        transition: transform .22s cubic-bezier(.16, 1, .36, 1);
+        padding-top: max(10px, env(safe-area-inset-top));
+        padding-bottom: 12px;
         overflow-y: auto;
       }
       #side {
         position: fixed;
         top: 0;
-        bottom: 0;
-        left: 72px;
-        width: min(296px, calc(100vw - 80px));
-        height: 100dvh;
-        max-height: 100dvh;
+        bottom: calc(56px + env(safe-area-inset-bottom));
+        left: 68px;
+        right: 0;
+        width: auto;
+        height: auto;
+        max-height: none;
         min-height: 0;
         overflow: hidden;
-        z-index: 42;
-        border-top-left-radius: 18px;
-        border-bottom-left-radius: 18px;
-        border-right: 1px solid var(--border);
-        transform: translateX(calc(-100% - 72px));
-        transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+        z-index: 43;
+        border-top-left-radius: 20px;
+        border-bottom-left-radius: 0;
+        border-right: 0;
+        box-shadow: -4px 0 24px #0006;
+        transform: translateX(calc(-100% - 68px));
+        transition: transform .22s cubic-bezier(.16, 1, .36, 1);
         padding-top: env(safe-area-inset-top);
-        padding-bottom: env(safe-area-inset-bottom);
+        padding-bottom: 4px;
       }
-      #sh { border-top-left-radius: 18px; height: 52px; padding: 0 14px; }
+      #sh { border-top-left-radius: 20px; height: 50px; padding: 0 14px; gap: 8px; }
       .mob-srv-strip {
         display: flex;
         align-items: center;
@@ -1283,26 +1309,69 @@
         border: 1px solid var(--border);
         color: var(--text);
         border-radius: 999px;
-        padding: 6px 11px;
+        padding: 6px 12px;
         font-size: 12px;
         font-weight: 600;
         white-space: nowrap;
         flex: none;
-        min-height: 32px;
+        min-height: 34px;
       }
       .mob-srv-pill:active { background: #ffffff1f; }
-      #me {
-        height: 58px;
-        margin: 0 8px 8px;
-        padding: 0 10px;
+      .mob-dm-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 2px 10px;
+      }
+      .mob-dm-top .find {
+        margin: 0;
+        flex: 1;
+        min-width: 0;
+        border-radius: 999px;
+        padding: 9px 14px;
+        font-size: 14px;
+      }
+      .mob-dm-addbtn {
+        height: 38px;
+        padding: 0 13px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #ffffff10;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .mob-dm-addbtn:active { background: #ffffff22; }
+      .mob-chat-jump {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: auto;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #ffffff10;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex: none;
+      }
+      #side .find.desk-find { display: none; }
+      #me { display: none !important; }
+      #vbar {
+        margin: 4px 10px 6px;
         border-radius: 14px;
       }
-      #me .ib { min-width: 42px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; }
       #app.mob-nav #rail, #app.mob-nav #side {
         transform: translateX(0);
-        box-shadow: 10px 0 36px #000d;
       }
-      #app.mob-nav #mob-scrim, #app.mob-mem #mob-scrim {
+      #app.mob-mem #mob-scrim {
         display: block;
         position: fixed;
         inset: 0;
@@ -1310,14 +1379,221 @@
         background: #0000008c;
         backdrop-filter: blur(2px);
       }
+      #app.mob-home #main {
+        padding-bottom: calc(56px + env(safe-area-inset-bottom));
+      }
+      #app.mob-nav #mob-tabs,
+      #app.mob-home #mob-tabs,
+      #app.mob-notifs #mob-tabs,
+      #app.mob-you #mob-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: calc(56px + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+        background: color-mix(in srgb, var(--rail) 96%, #111216);
+        backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        z-index: 45;
+        align-items: center;
+      }
+      .mob-tab-btn {
+        background: none;
+        border: 0;
+        color: var(--mute);
+        height: 54px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 11px;
+        font-weight: 600;
+        position: relative;
+        padding: 4px 2px;
+      }
+      .mob-tab-btn.on { color: #fff; }
+      .mob-tab-ic {
+        position: relative;
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mob-tab-btn.on .mob-tab-ic { color: #fff; }
+      .mob-tab-badge {
+        position: absolute;
+        top: -4px;
+        right: -9px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 99px;
+        background: var(--red);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 16px;
+        text-align: center;
+        border: 2px solid var(--rail);
+      }
+      .mob-overlay-view {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: calc(56px + env(safe-area-inset-bottom));
+        background: var(--main);
+        z-index: 44;
+        overflow-y: auto;
+        padding-top: env(safe-area-inset-top);
+      }
+      #app.mob-notifs #mob-notifs-view { display: flex; flex-direction: column; }
+      #app.mob-you #mob-you-view { display: flex; flex-direction: column; }
+      .mob-page-hdr {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        height: 50px;
+        padding: 0 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: color-mix(in srgb, var(--main) 92%, #000);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        flex: none;
+      }
+      .mob-page-hdr h2 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
+      .mob-page-body { padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 10px; }
+      .mob-notif-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 12px;
+        border-radius: 14px;
+        background: var(--side);
+        border: 1px solid var(--border);
+        text-align: left;
+        width: 100%;
+      }
+      .mob-notif-card.unread { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--accent) 8%, var(--side)); }
+      .mob-notif-card:active { transform: scale(.99); }
+      .mob-you-banner {
+        height: 92px;
+        border-radius: 16px 16px 0 0;
+        background: linear-gradient(135deg, var(--accent), #2b1d2e);
+        background-size: cover;
+        background-position: center;
+        position: relative;
+      }
+      .mob-you-card {
+        background: var(--side);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .mob-you-prof {
+        padding: 0 14px 14px;
+        margin-top: -32px;
+        position: relative;
+      }
+      .mob-you-av {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        border: 4px solid var(--side);
+        background: var(--side);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mob-status-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      .mob-st-btn {
+        min-height: 40px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--side);
+        color: var(--mute);
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+      }
+      .mob-st-btn.on { color: #fff; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--side)); }
+      .mob-you-menu {
+        background: var(--side);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .mob-you-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 14px;
+        border: 0;
+        border-bottom: 1px solid var(--border);
+        background: none;
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 600;
+        text-align: left;
+      }
+      .mob-you-item:last-child { border-bottom: 0; }
+      .mob-you-item:active { background: #ffffff10; }
+      .mob-friends-tabs {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin-bottom: 12px;
+        padding-bottom: 2px;
+      }
+      .mob-friends-tabs::-webkit-scrollbar { display: none; }
+      .mob-fr-tab {
+        min-height: 36px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--side);
+        color: var(--mute);
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        flex: none;
+      }
+      .mob-fr-tab.on { background: #ffffff1c; color: #fff; border-color: #ffffff26; }
+      .mob-fr-tab.add.on { background: var(--green); border-color: var(--green); color: #fff; }
+      .fr .frow {
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: var(--side);
+        border: 1px solid var(--border);
+        margin-bottom: 8px;
+      }
       #ch {
         padding: env(safe-area-inset-top) 8px 0;
         gap: 4px;
-        min-height: calc(52px + env(safe-area-inset-top));
+        min-height: calc(50px + env(safe-area-inset-top));
         height: auto;
       }
-      #ch .ib { min-width: 38px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
-      .ch-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+      #ch .ib { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; }
+      .ch-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 700; }
       .topic { display: none; }
       .hide-mob { display: none !important; }
       #comp {
@@ -3181,7 +3457,7 @@
     </symbol>
   </svg>
 
-  <div id="root"></div>
+  <div id="root"><div id="boot-splash"><svg width="56" height="56"><use href="#logo"/></svg><span>Loading Proanchat…</span></div></div>
   <div id="modal"></div>
 
   <script>
@@ -4615,6 +4891,9 @@
           worker: canRealtimeWorker
         }
       });
+      supabaseClient.auth.getSession().then(({ data }) => {
+        if (data?.session) start(data.session);
+      }).catch(() => {});
       supabaseClient.auth.onAuthStateChange((_e, s) => setTimeout(() => start(s), 0));
     }
 
@@ -4758,23 +5037,26 @@
         }
 
         if (srv) {
-          const { data: memCheck } = await supabaseClient.from('members').select('server_id').eq('server_id', srv.id).eq('user_id', session.user.id).single();
-          if (!memCheck) {
-            await supabaseClient.from('members').insert({
-              server_id: srv.id,
-              user_id: session.user.id
-            });
-          }
-
-          const { data: allProfs } = await supabaseClient.from('profiles').select('id');
-          if (allProfs && allProfs.length) {
-            for (const p of allProfs) {
-              const { data: mc } = await supabaseClient.from('members').select('user_id').eq('server_id', srv.id).eq('user_id', p.id).single();
-              if (!mc) {
-                await supabaseClient.from('members').insert({
-                  server_id: srv.id,
-                  user_id: p.id
-                });
+          if (srv) {
+            const { data: memCheck } = await supabaseClient.from('members').select('server_id').eq('server_id', srv.id).eq('user_id', session.user.id).maybeSingle();
+            if (!memCheck) {
+              await supabaseClient.from('members').insert({
+                server_id: srv.id,
+                user_id: session.user.id
+              });
+            }
+            let synced = false;
+            try { synced = sessionStorage.getItem('pc_official_sync_done') === '1'; } catch {}
+            if (!synced) {
+              try { sessionStorage.setItem('pc_official_sync_done', '1'); } catch {}
+              const [{ data: allProfs }, { data: existingMem }] = await Promise.all([
+                supabaseClient.from('profiles').select('id'),
+                supabaseClient.from('members').select('user_id').eq('server_id', srv.id)
+              ]);
+              if (allProfs?.length && Array.isArray(existingMem)) {
+                const haveSet = new Set(existingMem.map(m => m.user_id));
+                const missing = allProfs.filter(p => p.id && !haveSet.has(p.id)).map(p => ({ server_id: srv.id, user_id: p.id }));
+                if (missing.length) await supabaseClient.from('members').insert(missing);
               }
             }
           }
@@ -5021,39 +5303,173 @@
       }, 25000);
     }
 
-    // ---------- After login: build the app shell ----------
-    async function start(session) {
-      if (!session) {
-        me = null;
-        meEmail = '';
-        if (activePlatformLock) return;
-        return authView();
-      }
-      if (me && me.id === session.user.id)
-        return;
-      meEmail = (session.user?.email || '').trim().toLowerCase();
-      const access = await checkPlatformAccess(meEmail);
-      if (access && !access.allowed) {
-        await enforcePlatformLock(access);
-        return;
-      }
-      activePlatformLock = null;
-      clearPlatformTimers();
-      const { data } = await supabaseClient.from('profiles').select('*').eq('id', session.user.id).single();
-      me = data || { id: session.user.id, username: 'user' };
-      if (pendingName && pendingName !== me.username) {
-        me.username = pendingName;
-        await supabaseClient.from('profiles').update({ username: pendingName }).eq('id', me.id);
-      }
-      pendingName = null;
-      if ((me.badges || []).some(k => typeof k === 'string' && k.startsWith(HIDDEN_BADGE_PFX))) {
-        S.hiddenBadges = (me.badges || []).filter(k => typeof k === 'string' && k.startsWith(HIDDEN_BADGE_PFX)).map(k => k.slice(HIDDEN_BADGE_PFX.length));
-        S.badgeOrder = rawOwnedBadges(me);
-        saveS();
-      } else if (!Array.isArray(S.badgeOrder) || !S.badgeOrder.length) {
-        S.badgeOrder = rawOwnedBadges(me);
-      }
-      applyS();
+    let startingSessionUid = null;
+    let recentAlerts = [];
+    function lastNavStorageKey(uid = me?.id) {
+      return uid ? `proanchat_last_nav_${uid}` : null;
+    }
+    function bootSnapStorageKey(uid = me?.id) {
+      return uid ? `pc_boot_snap_v1_${uid}` : null;
+    }
+    function alertsStorageKey(uid = me?.id) {
+      return uid ? `pc_alerts_v1_${uid}` : null;
+    }
+    function loadRecentAlerts(uid = me?.id) {
+      const k = alertsStorageKey(uid);
+      if (!k) { recentAlerts = []; return; }
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k) || '[]');
+        recentAlerts = Array.isArray(parsed) ? parsed.slice(0, 30) : [];
+      } catch { recentAlerts = []; }
+    }
+    function recordNotifAlert(item) {
+      if (!me?.id || !item) return;
+      const entry = {
+        id: item.id || `${item.kind || 'msg'}:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`,
+        kind: item.kind || 'mention',
+        title: item.title || 'Notification',
+        body: String(item.body || '').slice(0, 140),
+        avatar_url: item.avatar_url || null,
+        username: item.username || item.title || 'User',
+        serverId: item.serverId || null,
+        channelId: item.channelId || null,
+        dmUserId: item.dmUserId || null,
+        gdmId: item.gdmId || null,
+        ts: item.ts || Date.now(),
+        read: false
+      };
+      recentAlerts = [entry, ...recentAlerts.filter(a => a.id !== entry.id)].slice(0, 30);
+      const k = alertsStorageKey(me.id);
+      if (k) { try { localStorage.setItem(k, JSON.stringify(recentAlerts)); } catch {} }
+      if (mobPanel === 'notifs' && typeof renderMobNotifs === 'function') renderMobNotifs();
+      if (typeof renderMobTabs === 'function') renderMobTabs();
+    }
+    function markAllNotifsRead() {
+      unreadChans = {}; unreadMentions = {}; unreadDMs = {}; unreadAlerts = 0;
+      recentAlerts = recentAlerts.map(a => ({ ...a, read: true }));
+      const k = alertsStorageKey(me?.id);
+      if (k) { try { localStorage.setItem(k, JSON.stringify(recentAlerts)); } catch {} }
+      updateTabBadge();
+      renderRail();
+      renderSide();
+      if (typeof renderMobNotifs === 'function') renderMobNotifs();
+      if (typeof renderMobTabs === 'function') renderMobTabs();
+    }
+    function saveLastNavState() {
+      if (!me?.id || activePlatformLock) return;
+      const k = lastNavStorageKey(me.id);
+      if (!k) return;
+      try {
+        // Save last server & channel, or home/Friends page whenever user was on a DM, Group DM, or Friends
+        const payload = cur
+          ? { kind: 'server', serverId: cur.id, channelId: curCh?.id || null, ts: Date.now() }
+          : { kind: 'home', ts: Date.now() };
+        localStorage.setItem(k, JSON.stringify(payload));
+      } catch {}
+    }
+    function loadLastNavState(uid = me?.id) {
+      const k = lastNavStorageKey(uid);
+      if (!k) return null;
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.kind === 'home' || (parsed.kind === 'server' && parsed.serverId))) return parsed;
+      } catch {}
+      return null;
+    }
+    let _bootSnapTimer = null;
+    function saveBootSnapshotNow() {
+      if (!me?.id || activePlatformLock) return;
+      const k = bootSnapStorageKey(me.id);
+      if (!k) return;
+      try {
+        const compactSrv = (servers || []).slice(0, 40).map(s => ({
+          id: s.id, name: s.name, owner_id: s.owner_id, invite_code: s.invite_code,
+          metadata: s.metadata, settings: s.settings
+        }));
+        const compactMsgs = (cur && curCh && !['voice', 'stage', 'forum'].includes(curCh.kind) && !curThread && !dmWith && !curGdm)
+          ? (msgs || []).filter(m => !m._optimistic).slice(-35).map(m => ({
+              id: m.id, channel_id: m.channel_id, user_id: m.user_id, content: m.content,
+              attachment_url: m.attachment_url, attachment_name: m.attachment_name,
+              created_at: m.created_at, edited: m.edited, pinned: m.pinned,
+              reply_to_id: m.reply_to_id, meta: m.meta
+            }))
+          : [];
+        const snap = {
+          v: 1,
+          ts: Date.now(),
+          me: { id: me.id, username: me.username, avatar_url: me.avatar_url || null, banner_color: me.banner_color || null, banner_url: me.banner_url || null, bio: me.bio || '', badges: Array.isArray(me.badges) ? me.badges.slice(0, 16) : [] },
+          servers: compactSrv,
+          chanSrvMap: chanSrvMap || {},
+          lastServer: cur ? {
+            id: cur.id,
+            channels: (channels || []).slice(0, 80),
+            cats: (cats || []).slice(0, 30),
+            roles: (roles || []).slice(0, 40),
+            sticky: cur.settings?.stickyPins || null
+          } : null,
+          lastChanId: (cur && curCh?.id) || null,
+          lastMsgs: compactMsgs
+        };
+        localStorage.setItem(k, JSON.stringify(snap));
+      } catch {}
+    }
+    function scheduleBootSnapshot() {
+      if (_bootSnapTimer) clearTimeout(_bootSnapTimer);
+      _bootSnapTimer = setTimeout(() => { _bootSnapTimer = null; saveBootSnapshotNow(); }, 700);
+    }
+    function loadBootSnapshot(uid) {
+      const k = bootSnapStorageKey(uid);
+      if (!k) return null;
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.v === 1 && parsed.me?.id === uid && Array.isArray(parsed.servers)) return parsed;
+      } catch {}
+      return null;
+    }
+    window.addEventListener('pagehide', () => { saveLastNavState(); saveBootSnapshotNow(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { saveLastNavState(); saveBootSnapshotNow(); }
+    });
+    let _profSnapTimer = null;
+    function warmProfileSnapshot() {
+      try {
+        const raw = localStorage.getItem('pc_prof_snap_v1');
+        if (!raw) return;
+        const list = JSON.parse(raw);
+        if (Array.isArray(list)) {
+          list.forEach(p => { if (p && p.id && p.username) profileCache.set(p.id, p); });
+        }
+      } catch {}
+    }
+    function scheduleProfileSnapshot() {
+      if (_profSnapTimer) return;
+      _profSnapTimer = setTimeout(() => {
+        _profSnapTimer = null;
+        try {
+          const compact = [];
+          for (const p of profileCache.values()) {
+            if (!p || !p.id || !p.username || p.username === 'User') continue;
+            compact.push({
+              id: p.id,
+              username: p.username,
+              avatar_url: p.avatar_url || null,
+              banner_color: p.banner_color || null,
+              badges: Array.isArray(p.badges) ? p.badges.slice(0, 8) : undefined
+            });
+            if (compact.length >= 140) break;
+          }
+          localStorage.setItem('pc_prof_snap_v1', JSON.stringify(compact));
+        } catch {}
+      }, 2500);
+    }
+
+    let _appListenersBound = false;
+    function mountAppShell() {
+      if ($('#app')) return;
       $('#root').innerHTML = `
        <div id="app">
         <div id="mob-scrim" onclick="closeMob()"></div>
@@ -5125,6 +5541,9 @@
           </div>
         </div>
         <div id="mem"></div>
+        <div id="mob-notifs-view" class="mob-overlay-view"></div>
+        <div id="mob-you-view" class="mob-overlay-view"></div>
+        <nav id="mob-tabs" aria-label="Mobile Navigation"></nav>
        </div>`;
       bindMobGestures();
       const inp = $('#inp');
@@ -5164,18 +5583,120 @@
           }
         }, 180);
       });
-      document.addEventListener('selectionchange', () => {
-        if (document.activeElement === $('#inp')) updateSelToolbar();
-      });
-      window.addEventListener('resize', updateSelToolbar);
-      buildEmoji(); loadLibrary(); syncDesktopBridge();
-      await ensureOfficialServer(session);
-      await loadServers();
+      if (!_appListenersBound) {
+        _appListenersBound = true;
+        document.addEventListener('selectionchange', () => {
+          if (document.activeElement === $('#inp')) updateSelToolbar();
+        });
+        window.addEventListener('resize', () => {
+          updateSelToolbar();
+          if (typeof syncMobChrome === 'function') syncMobChrome();
+        });
+      }
+      buildEmoji();
+      syncDesktopBridge();
+    }
+
+    // ---------- After login: build the app shell ----------
+    async function start(session) {
+      if (!session) {
+        me = null;
+        meEmail = '';
+        startingSessionUid = null;
+        if (activePlatformLock) return;
+        return authView();
+      }
+      if ((me && me.id === session.user.id && $('#app')) || startingSessionUid === session.user.id)
+        return;
+      startingSessionUid = session.user.id;
+      warmProfileSnapshot();
+      loadRecentAlerts(session.user.id);
+      meEmail = (session.user?.email || '').trim().toLowerCase();
+
+      // Launch critical account, profile & server list queries concurrently right away
+      const accessP = checkPlatformAccess(meEmail);
+      const profP = supabaseClient.from('profiles').select('*').eq('id', session.user.id).single();
+      const srvP = supabaseClient.from('members').select('servers(*)').eq('user_id', session.user.id);
+
+      // Paint cached shell + last view immediately while network catches up cleanly
+      let paintedEarly = false;
+      const bootSnap = loadBootSnapshot(session.user.id);
+      if (bootSnap && !activePlatformLock && !pendingName) {
+        me = bootSnap.me;
+        profileCache.set(me.id, me);
+        servers = bootSnap.servers || [];
+        chanSrvMap = { ...(bootSnap.chanSrvMap || {}) };
+        applyS();
+        mountAppShell();
+        const savedNav = loadLastNavState(session.user.id);
+        if (savedNav?.kind === 'home') {
+          cur = null; curCh = null; dmWith = null; curGdm = null; channels = []; members = []; msgs = [];
+          mobPanel = null;
+          renderAll();
+          paintedEarly = true;
+        } else if (savedNav?.kind === 'server' && servers.some(s => s.id === savedNav.serverId)) {
+          cur = servers.find(s => s.id === savedNav.serverId) || null;
+          dmWith = null; curGdm = null;
+          if (cur && bootSnap.lastServer?.id === cur.id) {
+            channels = bootSnap.lastServer.channels || [];
+            cats = bootSnap.lastServer.cats || [];
+            roles = bootSnap.lastServer.roles || [];
+            const targetCh = (savedNav.channelId && channels.find(c => String(c.id) === String(savedNav.channelId))) || channels[0] || null;
+            if (targetCh) {
+              curCh = targetCh;
+              msgs = bootSnap.lastChanId === targetCh.id
+                ? (bootSnap.lastMsgs || []).map(r => ({ ...r, profiles: fastProfileFor(r.user_id) || { id: r.user_id, username: 'User' } }))
+                : [];
+            }
+          }
+          mobPanel = null;
+          renderAll();
+          paintedEarly = true;
+        }
+      }
+
+      const [access, profRes, srvRes] = await Promise.all([accessP, profP, srvP]);
+      if (access && !access.allowed) {
+        startingSessionUid = null;
+        await enforcePlatformLock(access);
+        return;
+      }
+      activePlatformLock = null;
+      clearPlatformTimers();
+      me = profRes?.data || me || { id: session.user.id, username: 'user' };
+      startingSessionUid = null;
+      profileCache.set(me.id, me);
+      scheduleProfileSnapshot();
+      if (pendingName && pendingName !== me.username) {
+        me.username = pendingName;
+        await supabaseClient.from('profiles').update({ username: pendingName }).eq('id', me.id);
+      }
+      pendingName = null;
+      if ((me.badges || []).some(k => typeof k === 'string' && k.startsWith(HIDDEN_BADGE_PFX))) {
+        S.hiddenBadges = (me.badges || []).filter(k => typeof k === 'string' && k.startsWith(HIDDEN_BADGE_PFX)).map(k => k.slice(HIDDEN_BADGE_PFX.length));
+        S.badgeOrder = rawOwnedBadges(me);
+        saveS();
+      } else if (!Array.isArray(S.badgeOrder) || !S.badgeOrder.length) {
+        S.badgeOrder = rawOwnedBadges(me);
+      }
+      applyS();
+      mountAppShell();
+      // Launch all non-blocking startup data loads concurrently
+      loadLibrary();
       loadFriends();
       loadUserBlocks();
       loadDmGroups();
       watchDMs();
       startPlatformModWatcher();
+      await loadServers(false, srvRes?.data || null, paintedEarly);
+      scheduleBootSnapshot();
+      const hasOfficial = servers.some(s => (s.invite_code || '').toLowerCase() === 'proanchat' || (s.name || '').toLowerCase().includes('proanchat') || (s.name || '').toLowerCase().includes('proanfun'));
+      if (!hasOfficial) {
+        await ensureOfficialServer(session);
+        await loadServers(true);
+      } else {
+        setTimeout(() => { ensureOfficialServer(session); }, 1500);
+      }
       if (pendingInvite) {
         const inv = pendingInvite;
         openPendingInvite(inv);
@@ -5793,16 +6314,34 @@
     }
 
     // ---------- Loading data: servers, channels, messages, online status ----------
-    async function loadServers(keep) {
-      const { data } = await supabaseClient.from('members').select('servers(*)').eq('user_id', me.id);
+    async function loadServers(keep, prefetchedRows = null, alreadyPaintedEarly = false) {
+      let data = prefetchedRows;
+      if (!data) {
+        const res = await supabaseClient.from('members').select('servers(*)').eq('user_id', me.id);
+        data = res.data;
+      }
       servers = (data || []).map(x => x.servers).filter(Boolean);
       if (servers.length) {
-        const { data: allCh } = await supabaseClient.from('channels').select('id,server_id').in('server_id', servers.map(s => s.id));
-        (allCh || []).forEach(c => { chanSrvMap[c.id] = c.server_id; });
+        supabaseClient.from('channels').select('id,server_id').in('server_id', servers.map(s => s.id)).then(({ data: allCh }) => {
+          (allCh || []).forEach(c => { chanSrvMap[c.id] = c.server_id; });
+          scheduleBootSnapshot();
+        }).catch(() => {});
       }
       const ordered = getOrderedServers();
-      if (!keep && ordered.length)
-        return selectServer(ordered[0].id);
+      if (!keep) {
+        const savedNav = loadLastNavState();
+        if (savedNav?.kind === 'home') {
+          cur = null; curCh = null; dmWith = null; curGdm = null;
+          channels = []; members = []; msgs = [];
+          closeMob();
+          renderAll();
+          return;
+        }
+        if (savedNav?.kind === 'server' && ordered.some(s => s.id === savedNav.serverId)) {
+          return selectServer(savedNav.serverId, savedNav.channelId || null, alreadyPaintedEarly);
+        }
+        if (ordered.length) return selectServer(ordered[0].id, null, alreadyPaintedEarly);
+      }
       if (!servers.length) {
         cur = null;
         channels = [];
@@ -5813,17 +6352,18 @@
     }
 
     async function loadMembers() {
+      const targetSid = cur?.id;
       let rows = [];
       try {
-        const res = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url,profiles(*)').eq('server_id', cur.id);
+        const res = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url,profiles(*)').eq('server_id', targetSid);
         if (!res.error && res.data) {
           rows = res.data;
         } else {
-          const fallback = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url').eq('server_id', cur.id);
+          const fallback = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url').eq('server_id', targetSid);
           rows = fallback.data || [];
         }
       } catch (e) {
-        const fallback = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url').eq('server_id', cur.id);
+        const fallback = await supabaseClient.from('members').select('user_id,nick,avatar_url,bio,banner_url').eq('server_id', targetSid);
         rows = fallback.data || [];
       }
       mySP = rows.find(x => x.user_id === me.id) || {};
@@ -5834,9 +6374,7 @@
         }
       });
 
-      await ensureProfilesLoaded(rows.map(x => x.user_id));
-
-      let mems = rows.map(x => {
+      const buildMemberList = () => rows.map(x => {
         const prof = (x.profiles && x.profiles.username && x.profiles.username !== 'User' ? x.profiles : null)
           || profileCache.get(x.user_id)
           || (me && x.user_id === me.id ? me : null);
@@ -5858,23 +6396,41 @@
         };
       });
 
-      if (cur && ((cur.name || '').toLowerCase().includes('proanchat') || (cur.name || '').toLowerCase().includes('proanfun') || (cur.invite_code || '').toLowerCase() === 'proanchat')) {
-        const { data: allProfs } = await supabaseClient.from('profiles').select('*');
-        if (allProfs) {
+      members = buildMemberList();
+      scheduleProfileSnapshot();
+
+      // Fetch any missing profiles in the background without blocking initial channel paint
+      ensureProfilesLoaded(rows.map(x => x.user_id)).then(() => {
+        if (cur?.id !== targetSid) return;
+        const refreshed = buildMemberList();
+        if (refreshed.some((m, idx) => m.username !== members[idx]?.username)) {
+          members = refreshed;
+          renderMembers();
+          renderChat(true);
+        }
+      }).catch(() => {});
+
+      if (!window._officialProfsWarmed && cur && cur.id === targetSid && ((cur.name || '').toLowerCase().includes('proanchat') || (cur.name || '').toLowerCase().includes('proanfun') || (cur.invite_code || '').toLowerCase() === 'proanchat')) {
+        window._officialProfsWarmed = true;
+        supabaseClient.from('profiles').select('*').then(({ data: allProfs }) => {
+          if (!allProfs || cur?.id !== targetSid) return;
+          const next = [...members];
           allProfs.forEach(p => {
             profileCache.set(p.id, p);
-            const existing = mems.find(m => m.id === p.id);
+            const existing = next.find(m => m.id === p.id);
             if (existing) {
               if (!existing.username || existing.username === 'User') {
                 Object.assign(existing, p, { username: existing.nick || p.username });
               }
             } else {
-              mems.push(p);
+              next.push(p);
             }
           });
-        }
+          members = next;
+          scheduleProfileSnapshot();
+          renderMembers();
+        }).catch(() => {});
       }
-      members = mems;
     }
 
     let chanRolesMap = new Map();
@@ -5906,22 +6462,28 @@
       } catch {}
     }
 
-    async function selectServer(id) {
+    async function selectServer(id, preferredChanId = null, keepVisible = false) {
+      const sameSrvEarly = keepVisible && cur?.id === id;
       cur = servers.find(s => s.id === id);
       curGdm = null; dmWith = null; permTestUid = '';
       replyTarget = null; multiQuotes = []; sideDrawer = null; sideThread = null;
       srvBots = [];
-      const [c, k] = await Promise.all([
+      const msgPrefetchP = preferredChanId
+        ? supabaseClient.from('messages').select('*').eq('channel_id', preferredChanId).is('thread_id', null).order('id', { ascending: false }).limit(60).then(r => ({ cid: preferredChanId, res: r })).catch(() => null)
+        : Promise.resolve(null);
+      const [c, k, , , prefetchedMsg] = await Promise.all([
         supabaseClient.from('channels').select('*').eq('server_id', id).order('created_at'),
         supabaseClient.from('categories').select('*').eq('server_id', id).order('created_at'),
         loadRoles(id),
         loadMembers(),
-        loadServerEvents(id),
-        loadServerBots(id)
+        msgPrefetchP
       ]);
+      if (cur?.id !== id) return;
       channels = c.data || [];
       channels.forEach(ch => { chanSrvMap[ch.id] = id; });
-      await loadChannelRolesMap(channels.map(x => x.id));
+      const privateChIds = channels.filter(x => x.private).map(x => x.id);
+      if (privateChIds.length) await loadChannelRolesMap(privateChIds);
+      else chanRolesMap = new Map();
       cats = k.data || [];
       liveServer(id);
       online = new Map();
@@ -5932,10 +6494,18 @@
         renderMembers();
         renderChat(true);
       }).subscribe(s => { if (s === 'SUBSCRIBED') pr.track(presenceTrackPayload()); });
+      // Load events & bots in the background so the active channel paints immediately
+      loadServerEvents(id).then(() => { if (cur?.id === id) renderSide(); }).catch(() => {});
+      loadServerBots(id).then(() => { if (cur?.id === id) { renderMembers(); renderChat(true); } }).catch(() => {});
       renderAll();
       const orderedCh = getOrderedAllChannels().filter(ch => canCh('view_channel', ch));
-      if (orderedCh.length) selectChannel(orderedCh[0].id);
-      else { curCh = null; msgs = []; renderChat(); }
+      const targetCh = (preferredChanId && orderedCh.find(ch => String(ch.id) === String(preferredChanId))) || orderedCh[0] || null;
+      if (targetCh) {
+        const usePre = prefetchedMsg && String(prefetchedMsg.cid) === String(targetCh.id) ? prefetchedMsg.res : null;
+        selectChannel(targetCh.id, usePre, sameSrvEarly && String(curCh?.id) === String(targetCh.id));
+      } else {
+        curCh = null; msgs = []; saveLastNavState(); renderChat(); scheduleBootSnapshot();
+      }
     }
 
     const profileCache = new Map();
@@ -5962,6 +6532,7 @@
           data.forEach(p => {
             if (p && p.id) profileCache.set(p.id, p);
           });
+          scheduleProfileSnapshot();
         }
       } catch (e) {}
     }
@@ -5992,6 +6563,7 @@
       supabaseClient.from('profiles').select('*').eq('id', uid).single().then(({ data }) => {
         if (!data) return;
         profileCache.set(uid, data);
+        scheduleProfileSnapshot();
         let changed = false;
         msgs.forEach(m => {
           if (m.user_id === uid && (!m.profiles || !m.profiles.username)) {
@@ -6003,17 +6575,19 @@
       }).catch(() => {});
     }
 
-    async function selectChannel(id) {
+    async function selectChannel(id, prefetchedMsgRes = null, keepScroll = false) {
       closeMob();
       curCh = channels.find(c => c.id === id);
       if (!curCh) return;
       curThread = null; dmWith = null; curGdm = null; typers = {};
       replyTarget = null; multiQuotes = []; sideDrawer = null; sideThread = null;
+      saveLastNavState();
       if (unreadChans[id] || unreadMentions[id]) { delete unreadChans[id]; delete unreadMentions[id]; updateTabBadge(); renderRail(); }
       if (rt) { supabaseClient.removeChannel(rt); rt = null; }
       renderSide();
-      if (curCh.kind === 'voice' || curCh.kind === 'stage') { msgs = []; return renderChat(); }
-      if (curCh.kind === 'forum') await loadThreads(); else await loadMessages();
+      if (curCh.kind === 'voice' || curCh.kind === 'stage') { msgs = []; scheduleBootSnapshot(); return renderChat(); }
+      if (curCh.kind === 'forum') await loadThreads(); else await loadMessages(prefetchedMsgRes, keepScroll);
+      scheduleBootSnapshot();
       const tbl = { schema: 'public', table: 'messages' };
       const onIncomingChanMsg = raw => {
         if (!raw || raw.channel_id !== id) return;
@@ -6239,18 +6813,198 @@
 
     // ---------- Drawing the screen & Mobile Drawers ----------
     let mobPanel = null;
-    function setMobPanel(next) {
-      mobPanel = mobPanel === next ? null : next;
+    function syncMobChrome() {
       const app = $('#app');
       if (!app) return;
+      const isMob = window.innerWidth <= 768;
+      if (!isMob && (mobPanel === 'notifs' || mobPanel === 'you')) mobPanel = null;
       app.classList.toggle('mob-nav', mobPanel === 'nav');
       app.classList.toggle('mob-mem', mobPanel === 'mem');
+      app.classList.toggle('mob-notifs', isMob && mobPanel === 'notifs');
+      app.classList.toggle('mob-you', isMob && mobPanel === 'you');
+      app.classList.toggle('mob-home', isMob && mobPanel === null && !cur && !dmWith && !curGdm);
+    }
+    function setMobPanel(next) {
+      mobPanel = mobPanel === next ? null : next;
+      syncMobChrome();
+      if (mobPanel === 'notifs') renderMobNotifs();
+      if (mobPanel === 'you') renderMobYou();
+      renderMobTabs();
     }
     function closeMob() {
       mobPanel = null;
-      const app = $('#app');
-      if (!app) return;
-      app.classList.remove('mob-nav', 'mob-mem');
+      syncMobChrome();
+      renderMobTabs();
+    }
+    function openMobTab(tab) {
+      if (tab === 'home') {
+        mobPanel = 'nav';
+        syncMobChrome();
+        renderMobTabs();
+      } else if (tab === 'friends') {
+        mobPanel = null;
+        if (cur) goHome();
+        else showFriends();
+      } else if (tab === 'notifs') {
+        mobPanel = 'notifs';
+        syncMobChrome();
+        renderMobNotifs();
+        renderMobTabs();
+      } else if (tab === 'you') {
+        mobPanel = 'you';
+        syncMobChrome();
+        renderMobYou();
+        renderMobTabs();
+      }
+    }
+    function mobOpenNotif(id) {
+      const idx = recentAlerts.findIndex(a => a.id === id);
+      const a = idx >= 0 ? recentAlerts[idx] : null;
+      if (idx >= 0) {
+        recentAlerts[idx].read = true;
+        const k = alertsStorageKey(me?.id);
+        if (k) { try { localStorage.setItem(k, JSON.stringify(recentAlerts)); } catch {} }
+      }
+      closeMob();
+      if (!a) return;
+      if (a.dmUserId) openDM(a.dmUserId);
+      else if (a.gdmId) openGroupDM(a.gdmId);
+      else if (a.serverId) {
+        if (!cur || cur.id !== a.serverId) selectServer(a.serverId, a.channelId || null);
+        else if (a.channelId) selectChannel(a.channelId);
+      } else if (a.kind === 'friend') {
+        friendTab = 'pending';
+        if (cur) goHome(); else showFriends();
+      }
+    }
+    function setMobStatus(nextStatus) {
+      S.status = nextStatus;
+      saveS();
+      if (pr) try { pr.track(presenceTrackPayload()); } catch {}
+      if (gp) try { gp.track(presenceTrackPayload()); } catch {}
+      renderMe();
+      if (mobPanel === 'you') renderMobYou();
+      renderMobTabs();
+      const labels = { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', invisible: 'Invisible' };
+      toast(`Status set to ${labels[nextStatus] || nextStatus}`);
+    }
+    function renderMobTabs() {
+      const nav = $('#mob-tabs');
+      if (!nav || !me) return;
+      const homeActive = mobPanel === 'nav';
+      const friendsActive = mobPanel === null && !cur && !dmWith && !curGdm;
+      const notifsActive = mobPanel === 'notifs';
+      const youActive = mobPanel === 'you';
+      const dmSum = Object.values(unreadDMs).reduce((a, b) => a + (b || 0), 0);
+      const chSum = Object.values(unreadChans).reduce((a, b) => a + (b || 0), 0);
+      const mentionSum = Object.values(unreadMentions).reduce((a, b) => a + (b || 0), 0);
+      const pendingReqCnt = friendRows.filter(f => f.status === 'pending' && f.addressee === me.id).length;
+      const homeBadge = dmSum + chSum;
+      const notifBadge = mentionSum + unreadAlerts + recentAlerts.filter(a => !a.read).length;
+      const stCls = S.status === 'invisible' ? 'off' : (S.status || 'online');
+      const fmtCnt = n => n > 99 ? '99+' : n;
+      nav.innerHTML = `
+        <button type="button" class="mob-tab-btn ${homeActive ? 'on' : ''}" onclick="openMobTab('home')">
+          <span class="mob-tab-ic">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 3.2 3 10.6V20a1 1 0 0 0 1 1h5.5v-6h5V21H20a1 1 0 0 0 1-1v-9.4L12 3.2z"/></svg>
+            ${homeBadge > 0 ? `<span class="mob-tab-badge">${fmtCnt(homeBadge)}</span>` : ''}
+          </span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="mob-tab-btn ${friendsActive ? 'on' : ''}" onclick="openMobTab('friends')">
+          <span class="mob-tab-ic">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7 1a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 19.5C2 16.46 5.13 14 9 14s7 2.46 7 5.5V21H2v-1.5zm15.5-3.9c2.55.5 4.5 2.02 4.5 3.9V21h-4v-1.5c0-1.5-.62-2.84-1.6-3.9z"/></svg>
+            ${pendingReqCnt > 0 ? `<span class="mob-tab-badge">${fmtCnt(pendingReqCnt)}</span>` : ''}
+          </span>
+          <span>Friends</span>
+        </button>
+        <button type="button" class="mob-tab-btn ${notifsActive ? 'on' : ''}" onclick="openMobTab('notifs')">
+          <span class="mob-tab-ic">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-5v-5.5c0-3.5-2.1-6.4-5.2-7.2V3.5a1.8 1.8 0 0 0-3.6 0v.8C7.1 5.1 5 8 5 11.5V17l-2 2v1h18v-1l-2-2z"/></svg>
+            ${notifBadge > 0 ? `<span class="mob-tab-badge">${fmtCnt(notifBadge)}</span>` : ''}
+          </span>
+          <span>Notifications</span>
+        </button>
+        <button type="button" class="mob-tab-btn ${youActive ? 'on' : ''}" onclick="openMobTab('you')">
+          <span class="mob-tab-ic">
+            <div class="dot" style="width:24px;height:24px">${avatarHtml(me, 24)}<i class="${stCls}" style="width:9px;height:9px;border-width:2px"></i></div>
+          </span>
+          <span>You</span>
+        </button>`;
+    }
+    function renderMobNotifs() {
+      const view = $('#mob-notifs-view');
+      if (!view || !me) return;
+      const incomingReqs = friendRows.filter(f => f.status === 'pending' && f.addressee === me.id);
+      const unreadDmRows = Object.entries(unreadDMs).filter(([, c]) => c > 0).map(([k, cnt]) => {
+        if (k.startsWith('gdm:')) {
+          const gid = k.slice(4);
+          const g = dmGroups.find(x => x.id === gid);
+          return `<div class="mob-notif-card unread" onclick="closeMob();openGroupDM('${gid}')"><div class="av" style="width:38px;height:38px;background:var(--brand);font-size:16px">👥</div><div style="flex:1;min-width:0"><b>${escapeHtml(g?.name || 'Group DM')}</b><div class="ts">${cnt} unread message${cnt === 1 ? '' : 's'}</div></div><span class="ch-ubadge">${cnt}</span></div>`;
+        }
+        const p = fastProfileFor(k) || myFriends().find(x => x.id === k) || { id: k, username: 'Friend' };
+        return `<div class="mob-notif-card unread" onclick="closeMob();openDM('${k}')">${avatarHtml(p, 38)}<div style="flex:1;min-width:0"><b>${escapeHtml(p.username)}</b><div class="ts">${cnt} unread direct message${cnt === 1 ? '' : 's'}</div></div><span class="ch-ubadge">${cnt}</span></div>`;
+      }).join('');
+      const reqHtml = incomingReqs.map(f => {
+        const u = friendOf(f) || { id: f.requester, username: 'User' };
+        return `<div class="mob-notif-card unread">${avatarHtml(u, 38)}<div style="flex:1;min-width:0"><b>${escapeHtml(u.username)}</b><div class="ts">Sent you a friend request</div></div><button class="rbtn" title="Accept" onclick="answerFriend(${f.id},true)">✔</button><button class="rbtn" title="Ignore" onclick="answerFriend(${f.id},false)">✕</button></div>`;
+      }).join('');
+      const alertsHtml = recentAlerts.map(a => {
+        const av = a.avatar_url
+          ? `<img class="av" style="width:38px;height:38px" src="${escapeHtml(a.avatar_url)}" alt="">`
+          : `<div class="av" style="width:38px;height:38px;background:${colorFromName(a.username)};font-size:15px">${escapeHtml((a.username || 'N')[0].toUpperCase())}</div>`;
+        const rel = formatDateTime(a.ts || Date.now());
+        return `<button type="button" class="mob-notif-card ${a.read ? '' : 'unread'}" onclick="mobOpenNotif(${JSON.stringify(a.id)})">${av}<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px"><b style="color:#fff;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(a.title)}</b><small style="margin-left:auto;color:var(--mute);font-size:11px;flex:none">${escapeHtml(rel)}</small></div><div class="ts" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px">${escapeHtml(a.body || 'New activity')}</div></div></button>`;
+      }).join('');
+      const hasAny = incomingReqs.length || unreadDmRows || recentAlerts.length;
+      view.innerHTML = `<div class="mob-page-hdr"><h2>Notifications</h2><div style="display:flex;align-items:center;gap:6px"><button class="b g" style="padding:6px 12px;font-size:12px;border-radius:999px" onclick="markAllNotifsRead()">Mark all read</button></div></div>
+        <div class="mob-page-body">
+          ${incomingReqs.length ? `<div class="lbl" style="padding:2px 0">Friend Requests — ${incomingReqs.length}</div>${reqHtml}` : ''}
+          ${unreadDmRows ? `<div class="lbl" style="padding:2px 0">Unread DMs</div>${unreadDmRows}` : ''}
+          ${recentAlerts.length ? `<div class="lbl" style="padding:2px 0">Mentions &amp; Activity</div>${alertsHtml}` : ''}
+          ${!hasAny ? `<div class="empty" style="padding:48px 18px"><h2>All caught up!</h2><p>Mentions, friend requests, and unread DMs will appear here.</p></div>` : ''}
+        </div>`;
+    }
+    function renderMobYou() {
+      const view = $('#mob-you-view');
+      if (!view || !me) return;
+      const fl = getFlair(me.id);
+      const cs = activeCustomStatus();
+      const csText = cs ? `${cs.emoji ? cs.emoji + ' ' : ''}${cs.text || 'Custom Status'}` : 'Set a custom status';
+      const stCls = S.status === 'invisible' ? 'off' : (S.status || 'online');
+      const bStyle = me.banner_url
+        ? `background-image:url('${escapeHtml(me.banner_url)}')`
+        : `background:linear-gradient(135deg,${safeColor(me.banner_color || '#e11d2e')},#24162b)`;
+      const sts = [['online', '🟢', 'Online'], ['idle', '🌙', 'Idle'], ['dnd', '⛔', 'DND'], ['invisible', '⚫', 'Offline']];
+      view.innerHTML = `<div class="mob-page-hdr"><h2>You</h2><button class="ib" title="Settings" onclick="closeMob();settings()" style="font-size:18px">⚙️</button></div>
+        <div class="mob-page-body">
+          <div class="mob-you-card">
+            <div class="mob-you-banner" style="${bStyle}"></div>
+            <div class="mob-you-prof">
+              <div class="mob-you-av"><div class="dot">${avatarDecoHtml(me, 60, fl.deco)}<i class="${stCls}" style="width:14px;height:14px;border-width:3px"></i></div></div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px">
+                <b style="font-size:20px;color:#fff" ${isFounder(me) ? 'data-f' : ''}>${escapeHtml(me.username)}</b>
+                ${badgePills(me)}
+              </div>
+              ${fl.pronouns ? `<div class="ts" style="margin-top:2px">${escapeHtml(fl.pronouns)}</div>` : ''}
+              ${me.bio ? `<p style="margin:8px 0 0;font-size:13px;color:var(--text);line-height:1.4">${escapeHtml(me.bio)}</p>` : ''}
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <button type="button" class="b g" style="flex:1;border-radius:999px;font-size:13px" onclick="openStatusPopover(event)">${escapeHtml(csText)}</button>
+                <button type="button" class="b" style="border-radius:999px;font-size:13px" onclick="closeMob();settings('profile',null,{mob:true})">Edit Profile</button>
+              </div>
+            </div>
+          </div>
+          <div class="mob-status-row">
+            ${sts.map(([k, ic, lb]) => `<button type="button" class="mob-st-btn ${S.status === k ? 'on' : ''}" onclick="setMobStatus('${k}')"><span>${ic}</span><span>${lb}</span></button>`).join('')}
+          </div>
+          <div class="mob-you-menu">
+            <button type="button" class="mob-you-item" onclick="closeMob();settings('appearance',null,{mob:true})"><span>🎨</span><span>Appearance &amp; Themes</span><span style="margin-left:auto;color:var(--mute)">›</span></button>
+            <button type="button" class="mob-you-item" onclick="closeMob();settings('voice',null,{mob:true})"><span>🎙️</span><span>Voice &amp; Video</span><span style="margin-left:auto;color:var(--mute)">›</span></button>
+            <button type="button" class="mob-you-item" onclick="closeMob();settings('privacy',null,{mob:true})"><span>🛡️</span><span>Privacy &amp; Safety</span><span style="margin-left:auto;color:var(--mute)">›</span></button>
+            <button type="button" class="mob-you-item" onclick="closeMob();settings()"><span>⚙️</span><span>All User Settings</span><span style="margin-left:auto;color:var(--mute)">›</span></button>
+            <button type="button" class="mob-you-item" style="color:var(--red)" onclick="logout()"><span>🚪</span><span>Log Out</span></button>
+          </div>
+        </div>`;
     }
     function bindMobGestures() {
       const app = $('#app');
@@ -6259,7 +7013,7 @@
       let sx = 0, sy = 0, blocked = false;
       app.addEventListener('touchstart', e => {
         if (e.touches.length !== 1) return;
-        blocked = !!e.target.closest('.pcmp-wrap, .vstrip, .fr-scroll, .mob-srv-strip, input[type="range"], canvas');
+        blocked = !!e.target.closest('.pcmp-wrap, .vstrip, .fr-scroll, .mob-srv-strip, .mob-friends-tabs, input[type="range"], canvas');
         sx = e.touches[0].clientX;
         sy = e.touches[0].clientY;
       }, { passive: true });
@@ -6268,9 +7022,9 @@
         if ($('#set') || $('#modal')?.classList.contains('on')) return;
         const dx = e.changedTouches[0].clientX - sx;
         const dy = e.changedTouches[0].clientY - sy;
-        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
         if (dx > 0) {
-          if (mobPanel === 'mem') closeMob();
+          if (mobPanel === 'mem' || mobPanel === 'notifs' || mobPanel === 'you') closeMob();
           else if (!mobPanel && window.innerWidth <= 768) setMobPanel('nav');
         } else {
           if (mobPanel === 'nav') closeMob();
@@ -6318,12 +7072,16 @@
     }
 
     function renderAll() {
+      syncMobChrome();
       renderRail();
       renderSide();
       renderChat();
       renderDesktopBanner();
       renderMembers();
       renderMe();
+      if (mobPanel === 'notifs') renderMobNotifs();
+      if (mobPanel === 'you') renderMobYou();
+      renderMobTabs();
     }
 
     let dragSrvId = null;
@@ -6538,6 +7296,7 @@
       });
       $('#rail').innerHTML = `<div class="sv-wrap"><div class="brand" title="Home" style="cursor:pointer" onclick="goHome()"><svg width="36" height="36"><use href="#logo"/></svg></div>${badge(dmTotal)}</div><div class="sep"></div>` + itemsHtml.join('') + `<div class="sep"></div><button class="sv add" title="Add a server" onclick="serverModal()">+</button>${dlRail}`;
       bindRailDnD();
+      if (typeof renderMobTabs === 'function') renderMobTabs();
     }
 
     // ---------- Right-click menus ----------
@@ -6761,15 +7520,36 @@
       } catch {}
     }
 
-    async function loadMessages() {
-      let q = supabaseClient.from('messages').select('*').eq('channel_id', curCh.id);
-      q = curThread ? q.eq('thread_id', curThread.id) : q.is('thread_id', null);
-      const { data } = await q.order('id', { ascending: false }).limit(60);
+    async function loadMessages(prefetchedMsgRes = null, keepScroll = false) {
+      const targetCid = curCh?.id;
+      const targetThrId = curThread ? curThread.id : null;
+      if (!targetCid) return;
+      let data = prefetchedMsgRes && !prefetchedMsgRes.error ? prefetchedMsgRes.data : null;
+      if (!data) {
+        let q = supabaseClient.from('messages').select('*').eq('channel_id', targetCid);
+        q = targetThrId ? q.eq('thread_id', targetThrId) : q.is('thread_id', null);
+        const res = await q.order('id', { ascending: false }).limit(60);
+        data = res.data;
+      }
+      if (curCh?.id !== targetCid || (curThread?.id || null) !== targetThrId) return;
       const rawMsgs = (data || []).reverse();
-      await ensureProfilesLoaded(rawMsgs.map(m => m.user_id));
+      // Paint immediately with cached/known profiles, then hydrate threads, polls, reactions & missing profiles concurrently
       msgs = rawMsgs.map(r => ({ ...r, profiles: fastProfileFor(r.user_id) || { id: r.user_id, username: 'User' } }));
-      await Promise.all([loadChannelThreads(), loadPollVotes(), loadReactions()]);
-      renderChat();
+      renderChat(keepScroll);
+      scheduleBootSnapshot();
+      Promise.all([
+        ensureProfilesLoaded(rawMsgs.map(m => m.user_id)),
+        loadChannelThreads(),
+        loadPollVotes(),
+        loadReactions()
+      ]).then(() => {
+        if (curCh?.id !== targetCid || (curThread?.id || null) !== targetThrId) return;
+        msgs.forEach(m => {
+          const p = fastProfileFor(m.user_id);
+          if (p) m.profiles = p;
+        });
+        renderChat(true);
+      }).catch(() => {});
     }
 
     function forumHtml() {
@@ -6852,6 +7632,8 @@
       const { data } = await supabaseClient.from('friendships').select('*,r:profiles!friendships_requester_fkey(*),a:profiles!friendships_addressee_fkey(*)');
       friendRows = data || [];
       if (!cur) { renderSide(); if (!dmWith && !curGdm) renderChat(true); }
+      if (mobPanel === 'notifs' && typeof renderMobNotifs === 'function') renderMobNotifs();
+      if (typeof renderMobTabs === 'function') renderMobTabs();
     }
 
     const seenFastMsgIds = new Set();
@@ -6882,6 +7664,15 @@
         renderRail();
         renderSide();
         const who = senderProf?.username || 'a friend';
+        recordNotifAlert({
+          id: 'dm:' + raw.id,
+          kind: 'dm',
+          title: who,
+          body: raw.content || raw.attachment_name || 'Sent an attachment',
+          avatar_url: senderProf?.avatar_url || null,
+          username: who,
+          dmUserId: senderId
+        });
         if (canNotifyContext({ dmKey: senderId, content: raw.content })) {
           if (!isViewingThisDM) toast(`New message from ${who}`);
           if (document.hidden || !document.hasFocus()) {
@@ -6903,7 +7694,22 @@
       if (seenFastMsgIds.size > 400) seenFastMsgIds.clear();
       const mentioned = isMessageMentioningMe(raw, sid);
       unreadChans[raw.channel_id] = (unreadChans[raw.channel_id] || 0) + 1;
-      if (mentioned) unreadMentions[raw.channel_id] = (unreadMentions[raw.channel_id] || 0) + 1;
+      if (mentioned) {
+        unreadMentions[raw.channel_id] = (unreadMentions[raw.channel_id] || 0) + 1;
+        const srv = servers.find(s => s.id === sid);
+        const senderProf = fastProfileFor(raw.user_id, raw.profiles);
+        const senderName = senderProf?.username || 'Someone';
+        recordNotifAlert({
+          id: 'ch:' + raw.id,
+          kind: 'mention',
+          title: `${senderName} mentioned you${srv ? ' in ' + srv.name : ''}`,
+          body: raw.content || raw.attachment_name || 'Sent an attachment',
+          avatar_url: senderProf?.avatar_url || null,
+          username: senderName,
+          serverId: sid,
+          channelId: raw.channel_id
+        });
+      }
       if (canNotifyContext({ srvId: sid, content: raw.content, msg: raw })) {
         beep();
         const srv = servers.find(s => s.id === sid);
@@ -6950,6 +7756,17 @@
             if (!prof) hydrateMissingProfileAsync(r.sender);
           } else {
             unreadDMs['gdm:' + r.group_id] = (unreadDMs['gdm:' + r.group_id] || 0) + 1;
+            const g = dmGroups.find(x => x.id === r.group_id);
+            const prof = fastProfileFor(r.sender);
+            recordNotifAlert({
+              id: 'gdm:' + r.id,
+              kind: 'gdm',
+              title: g?.name || 'Group DM',
+              body: `${prof?.username || 'Member'}: ${r.content || r.attachment_name || 'Sent an attachment'}`,
+              avatar_url: prof?.avatar_url || null,
+              username: prof?.username || g?.name || 'G',
+              gdmId: r.group_id
+            });
             updateTabBadge(); renderRail(); renderSide();
             if (canNotifyContext({ dmKey: 'gdm:' + r.group_id, content: r.content, msg: r })) beep();
           }
@@ -6961,6 +7778,13 @@
           if (payload.eventType === 'INSERT' && payload.new?.addressee === me.id && payload.new?.status === 'pending') {
             beep();
             toast('New friend request!');
+            recordNotifAlert({
+              id: 'fr:' + (payload.new.id || Date.now()),
+              kind: 'friend',
+              title: 'New friend request',
+              body: 'Tap to view pending friend requests',
+              username: '+'
+            });
             if (document.hidden || !document.hasFocus() || cur || dmWith || curGdm || friendTab !== 'pending') {
               unreadAlerts = (unreadAlerts || 0) + 1;
               updateTabBadge();
@@ -6980,6 +7804,7 @@
       clearInterval(window._botPollTimer);
       cur = null; curCh = null; curThread = null; dmWith = null; curGdm = null; members = []; msgs = []; channels = []; srvBots = [];
       replyTarget = null; multiQuotes = []; sideDrawer = null; sideThread = null;
+      saveLastNavState();
       renderAll();
     }
 
@@ -6988,6 +7813,7 @@
       if (rt) { supabaseClient.removeChannel(rt); rt = null; }
       dmWith = null; curGdm = null; msgs = []; typers = {};
       replyTarget = null; multiQuotes = []; sideDrawer = null; sideThread = null;
+      saveLastNavState();
       renderAll();
     }
 
@@ -7000,11 +7826,12 @@
       if (unreadDMs[pid]) { delete unreadDMs[pid]; updateTabBadge(); renderRail(); }
       dmWith = p; curGdm = null; msgs = []; typers = {};
       replyTarget = null; multiQuotes = []; sideDrawer = null; sideThread = null;
+      saveLastNavState();
       const filter = `and(sender.eq.${me.id},recipient.eq.${pid}),and(sender.eq.${pid},recipient.eq.${me.id})`;
       const { data } = await supabaseClient.from('dm_messages').select('*').or(filter).order('id', { ascending: false }).limit(60);
       msgs = (data || []).reverse().map(dmRow);
-      await loadPollVotes();
       renderAll();
+      loadPollVotes();
       rt = supabaseClient.channel('dm-room-' + dmRoom(pid))
         .on('broadcast', { event: 'new_msg' }, ({ payload }) => handleIncomingDM(payload, true))
         .on('broadcast', { event: 'edit_msg' }, ({ payload }) => {
@@ -7040,6 +7867,7 @@
       if (unreadDMs['gdm:' + gid]) { delete unreadDMs['gdm:' + gid]; updateTabBadge(); renderRail(); }
       dmWith = null; curGdm = g; msgs = []; typers = {};
       replyTarget = null; multiQuotes = []; sideDrawer = null; sideThread = null;
+      saveLastNavState();
       const [mRes, msgRes] = await Promise.all([
         supabaseClient.from('dm_group_members').select('user_id').eq('group_id', gid),
         supabaseClient.from('dm_group_messages').select('*').eq('group_id', gid).order('id', { ascending: false }).limit(60)
@@ -7053,8 +7881,8 @@
         ...r, user_id: r.sender, dm: true, gdm: true,
         profiles: gdmMembers.find(u => u.id === r.sender) || fastProfileFor(r.sender) || { id: r.sender, username: 'Member' }
       }));
-      await loadPollVotes();
       renderAll();
+      loadPollVotes();
       rt = supabaseClient.channel('gdm-' + gid)
         .on('broadcast', { event: 'new_msg' }, ({ payload }) => {
           if (!payload || payload.user_id === me.id) return;
@@ -7173,6 +8001,10 @@
 
     function friendsHtml() {
       const label = { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb' };
+      const pendingCnt = friendRows.filter(f => f.status === 'pending').length;
+      const mobTabs = `<div class="mob-friends-tabs">
+        ${[['online', 'Online'], ['all', 'All'], ['pending', pendingCnt ? `Pending (${pendingCnt})` : 'Pending'], ['add', 'Add Friend']].map(([k, l]) => `<button type="button" class="mob-fr-tab ${friendTab === k ? 'on' : ''}" onclick="friendTab='${k}';renderChat()">${l}</button>`).join('')}
+      </div>`;
       const row = (p, actions) => `<div class="frow" data-n="${escapeHtml(p.username.toLowerCase())}" oncontextmenu="memCtx(event,'${p.id}')"><div class="dot">${avatarHtml(p, 36)}<i class="${friendStatus(p) || 'off'}"></i></div><div><b ${isFounder(p) ? 'data-f' : ''}>${escapeHtml(p.username)}</b>${badgePills(p)}<span class="stx">${label[friendStatus(p)] || 'Offline'}</span></div><span style="flex:1"></span>${actions}</div>`;
       let body;
       if (friendTab === 'add') body = `<h3>Add Friend</h3><p>You can add friends with their Proanchat username.</p><div class="nm2"><input id="fu" placeholder="You can add friends with their username" onkeydown="if(event.key==='Enter')addFriend()"><button class="b" style="margin:6px 0" onclick="addFriend()">Send Friend Request</button></div><div class="err" id="ferr"></div>`;
@@ -7184,10 +8016,10 @@
       } else {
         const list = myFriends().filter(p => friendTab === 'all' || friendStatus(p));
         body = `<div class="nm2" style="margin-bottom:16px"><span>🔍</span><input placeholder="Search" oninput="filterRows(this.value)"></div><div class="lbl" style="padding-left:0">${friendTab === 'all' ? 'All friends' : 'Online'} — ${list.length}</div>`
-          + (list.map(p => row(p, `<button class="rbtn" title="Message" onclick="openDM('${p.id}')">💬</button><button class="rbtn" title="Remove friend" onclick="removeFriend('${p.id}')">✕</button>`)).join('') || '<p class="ts">Nobody is here yet.</p>');
+          + (list.map(p => row(p, `<button class="rbtn" title="Call" onclick="openDM('${p.id}').then(()=>startCall())">📞</button><button class="rbtn" title="Message" onclick="openDM('${p.id}')">💬</button><button class="rbtn" title="Remove friend" onclick="removeFriend('${p.id}')">✕</button>`)).join('') || '<p class="ts">Nobody is here yet.</p>');
       }
       const nudge = servers.length ? '' : `<div class="card2"><b>You are not in any server yet.</b><div class="row" style="justify-content:flex-start"><button class="b" onclick="serverModal()">Create or join a server</button></div></div>`;
-      return `<div class="fr">${nudge}${body}</div>`;
+      return `<div class="fr">${mobTabs}${nudge}${body}</div>`;
     }
 
     async function addFriend() {
@@ -9788,6 +10620,8 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
           : `${sp(vc.cam ? 'on' : '', 'Camera', 'toggleCam()', icon('cam', !vc.cam, 18), 'cam')}<button class="vb ${vc.screen ? 'on' : ''}" title="Share your screen" onclick="toggleScreen()">${icon('screen', false, 18)}</button>${sp(vc.muted ? 'off' : '', S.pttMode ? 'Push-to-Talk active' : 'Mute', "voiceToggle('muted')", icon('mic', vc.muted, 18), 'mic')}${sp(vc.deaf ? 'off' : '', 'Deafen', "voiceToggle('deaf')", icon('head', vc.deaf, 18), 'spk')}`
         }</div>` : '';
       $('#me').innerHTML = `<div class="dot" style="cursor:pointer" title="Set custom status" onclick="openStatusPopover(event)" oncontextmenu="memCtx(event,'${me.id}')">${avatarHtml(me, 32)}<i class="${S.status === 'invisible' ? 'off' : S.status}"></i></div><div class="nm" style="cursor:pointer" title="Click to set custom status" onclick="openStatusPopover(event)" oncontextmenu="memCtx(event,'${me.id}')"><span ${isFounder(me) ? 'data-f' : ''}>${escapeHtml(me.username)}</span><small>${escapeHtml(actText)}</small></div><button class="ib" title="User settings" onclick="settings()">⚙</button>`;
+      if (mobPanel === 'you' && typeof renderMobYou === 'function') renderMobYou();
+      if (typeof renderMobTabs === 'function') renderMobTabs();
     }
     // ---------- Custom icon set: Proanchat's own icons replace the stock emoji in the interface ----------
     const svg = body => `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
@@ -9834,6 +10668,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
     // role icons and form fields are left alone so people's own emoji stay as they typed them.
     function iconize(root) {
       if (!root || (root.nodeType !== 1 && root.nodeType !== 3)) return;
+      if (root.nodeType === 1 && (root.classList?.contains('mc') || root.closest?.('#emo, #eauto, #rxp, #etip, .mc, [data-noico]'))) return;
       const skip = 'input, textarea, select, option, script, style, #emo, #eauto, #rxp, #etip, .mc, .ricon, [data-noico]';
       const nodes = [];
       if (root.nodeType === 3) nodes.push(root);
@@ -10059,14 +10894,16 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const chl = $('#chl');
       const prevScroll = chl ? chl.scrollTop : 0;
       if (!cur) {
-        $('#sh').innerHTML = '<span>Proanchat</span>';
+        const backPill = (dmWith || curGdm) ? `<button type="button" class="mob-chat-jump" onclick="event.stopPropagation();closeMob()">Chat ›</button>` : '';
+        $('#sh').innerHTML = `<span>Messages</span>${backPill}`;
         $('#sh').onclick = null;
         chl.oncontextmenu = null;
         const gdmRows = dmGroups.map(g => {
           const u = unreadDMs['gdm:' + g.id] || 0;
           return `<button class="ch dm dmrow ${curGdm?.id === g.id ? 'on' : ''} ${u ? 'unread' : ''}" data-n="${escapeHtml((g.name || 'group').toLowerCase())}" onclick="openGroupDM('${g.id}')"><div class="dot"><div class="av" style="width:32px;height:32px;background:var(--brand);font-size:14px">👥</div></div><span class="ch-txt">${escapeHtml(g.name || 'Group DM')}</span>${chBadge(u)}</button>`;
         }).join('');
-        chl.innerHTML = `<input class="find" placeholder="Find or start a conversation" oninput="filterDMs(this.value)"><button class="ch ${!dmWith && !curGdm ? 'on' : ''}" onclick="showFriends()">👥 Friends</button>`
+        const mobDmBar = `<div class="mob-dm-top"><input class="find" placeholder="Search DMs" oninput="filterDMs(this.value)"><button type="button" class="mob-dm-addbtn" onclick="friendTab='add';showFriends()">➕ Add Friends</button></div>`;
+        chl.innerHTML = mobDmBar + `<input class="find desk-find" placeholder="Find or start a conversation" oninput="filterDMs(this.value)"><button class="ch ${!dmWith && !curGdm ? 'on' : ''}" onclick="showFriends()">👥 Friends</button>`
           + `<div class="lbl"><span>Group DMs</span><button class="ib" style="padding:0 4px;font-size:16px;line-height:1" title="Create Group DM" onclick="event.stopPropagation();createGroupDmModal()">+</button></div>`
           + (gdmRows || `<div style="padding:2px 10px 6px;font-size:12px;color:var(--mute)">No group chats yet</div>`)
           + `<div class="lbl"><span>Direct messages</span></div>`
@@ -10077,7 +10914,12 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         chl.scrollTop = prevScroll;
         return;
       }
-      $('#sh').innerHTML = `<span>${escapeHtml(cur.name)}</span><span class="chev">⌄</span>`;
+      const sm = srvMeta(cur);
+      const miniIco = hasIconImg(sm.icon_url)
+        ? `<img src="${escapeHtml(sm.icon_url)}" alt="" style="width:20px;height:20px;border-radius:6px;object-fit:cover;flex:none">`
+        : '';
+      const chJump = curCh ? `<button type="button" class="mob-chat-jump" onclick="event.stopPropagation();closeMob()">Chat ›</button>` : '';
+      $('#sh').innerHTML = `<span style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">${miniIco}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(cur.name)}</span></span>${chJump}<span class="chev">⌄</span>`;
       $('#sh').onclick = serverDrop;
       const canEdit = can('manage_channels');
       catList = getOrderedCatList();
@@ -10103,8 +10945,9 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
     function renderChat(keep) {
       const el = $('#msgs'), ch = $('#ch'), comp = $('#comp');
       if (!el) return;
+      syncMobChrome();
       const hasUnr = totalUnreadCount() > 0;
-      const navBtn = `<button class="ib mob-btn" title="Channels &amp; Servers" onclick="setMobPanel('nav')" aria-label="Open navigation"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>${hasUnr ? '<i class="mob-unr-dot"></i>' : ''}</button>`;
+      const navBtn = `<button class="ib mob-btn" title="Channels &amp; Servers" onclick="setMobPanel('nav')" aria-label="Open navigation"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>${hasUnr ? '<i class="mob-unr-dot"></i>' : ''}</button>`;
       const memBtn = cur ? `<button class="ib mob-btn mem-btn" title="Members" onclick="setMobPanel('mem')" aria-label="Show members">👥</button>` : '';
       const pwaBtn = pwaInstallBtnHtml('hide-xs');
       const pinCnt = pinnedSet().size;
@@ -10113,7 +10956,10 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const switchBtn = `<button class="ib hide-mob" title="Quick Switcher (Ctrl+K)" onclick="openQuickSwitcher()">⌘K</button>`;
       const wrapRight = inner => inner ? `<div style="margin-left:auto;display:flex;align-items:center;gap:4px;flex:none">${inner}</div>` : '';
       if (!cur && !dmWith && !curGdm) {
-        ch.innerHTML = navBtn + friendHeaderHtml() + wrapRight(`${switchBtn}${searchBtn}${pwaInstallBtnHtml()}`);
+        const mobFrHdr = window.innerWidth <= 768;
+        ch.innerHTML = mobFrHdr
+          ? `${navBtn}<span style="font-size:18px;flex:none">👥</span><span class="ch-title">Friends</span>${wrapRight(`<button class="ib" title="Add Friend" onclick="friendTab='add';renderChat()">➕</button>${searchBtn}${pwaInstallBtnHtml()}`)}`
+          : (navBtn + friendHeaderHtml() + wrapRight(`${switchBtn}${searchBtn}${pwaInstallBtnHtml()}`));
         comp.style.display = 'none';
         $('#call').classList.remove('expanded'); $('#call').innerHTML = '';
         el.style.display = ''; el.classList.remove('stage');
@@ -10122,6 +10968,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         updateActivitySlot();
         renderStickySlots();
         renderReplyBar();
+        renderMobTabs();
         return;
       }
       const isDM = !cur && !!dmWith, isGdm = !cur && !!curGdm, kind = (isDM || isGdm) ? 'dm' : curCh?.kind;
@@ -10177,6 +11024,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       el.innerHTML = html || `<div class="empty"><h2>${isGdm ? 'Welcome to ' + escapeHtml(curGdm.name || 'Group DM') : isDM ? 'This is the start of your chat with ' + escapeHtml(dmWith.username) : 'Welcome to #' + escapeHtml(curCh?.name || '')}</h2><p>Say something!</p></div>`;
       hydrateInviteEmbeds();
       if (bottom) el.scrollTop = el.scrollHeight;
+      renderMobTabs();
     }
 
     function inviteEmbedsHtml(text) {
@@ -14022,12 +14870,15 @@ if __name__ == "__main__":
       fastBroadcastChans.clear();
       seenFastMsgIds.clear();
       profileCache.clear();
+      recentAlerts = []; window._officialProfsWarmed = false;
       unreadDMs = {}; unreadChans = {}; unreadMentions = {}; unreadAlerts = 0; chanSrvMap = {}; vcFocus = null; mobPanel = null;
       badgeUsers = []; badgeUsersLoaded = false; badgeTargetId = null; badgeUserQ = ''; badgeNeedsSql = false;
       mgrDash = null; mgrLoaded = false; mgrTargetId = null; mgrUserQ = ''; mgrManualEmail = ''; mgrManualIp = ''; mgrReason = '';
       activePlatformLock = null;
       platformAccess = { allowed: true, status: 'ok', is_owner: false, is_manager: false, manager_id: null, current_ip: null, warning: null };
       updateTabBadge();
+      if ($('#mob-tabs')) $('#mob-tabs').innerHTML = '';
+      syncMobChrome();
       me = null; meEmail = ''; cur = null; curCh = null; dmWith = null;
       await supabaseClient.auth.signOut({ scope: 'local' });
       authView('in');
