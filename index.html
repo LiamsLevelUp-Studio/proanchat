@@ -766,7 +766,12 @@
     .mc { font-size: var(--fs, 16px); }
     .mc code { background: #000a; padding: 2px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: .9em; }
     .mc a { color: #ff6b78; }
-    .mention { background: #e11d2e33; color: #ffb3b9; border-radius: 3px; padding: 0 3px; }
+    .mention { background: rgba(88, 101, 242, .22); color: #c9cdfb; border-radius: 5px; padding: 1px 4px; font-weight: 600; cursor: pointer; transition: background .12s, color .12s; }
+    .mention:hover { background: rgba(88, 101, 242, .42); color: #fff; }
+    .mention.me-ping { background: rgba(240, 178, 50, .24); color: #fde68a; }
+    .mention.me-ping:hover { background: rgba(240, 178, 50, .4); color: #fff; }
+    .msg.mentioned { background: rgba(240, 178, 50, .09); border-left: 3px solid #f0b232; padding-left: 9px; }
+    .msg.mentioned:hover { background: rgba(240, 178, 50, .14); }
     .ed { font-size: 11px; color: var(--mute); }
     #typ { height: 20px; padding: 0 16px; font-size: 12px; color: var(--mute); }
     .dots i { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--mute); margin-right: 2px; animation: blink 1.2s infinite; }
@@ -1019,7 +1024,7 @@
     .att { border-radius: 14px; }
     .file { border-radius: 12px; }
     .mc code { border-radius: 6px; }
-    .mention { border-radius: 6px; }
+    .mention { border-radius: 5px; }
     #comp { padding: 0 16px 20px; }
     #cbox { border-radius: 14px; background: var(--input); border: 1px solid var(--border); box-shadow: 0 4px 18px #0005; padding: 0 10px; transition: border-color .15s, box-shadow .15s; }
     #cbox:focus-within { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
@@ -1349,6 +1354,7 @@
       #typ:empty, #cnt:empty { display: none; }
       input, textarea, select { font-size: 16px; }
       .msg { gap: 10px; padding: 5px 10px; margin: 10px 4px 0; }
+      .msg.mentioned { padding-left: 7px; }
       .msg > div:first-child, .gt { width: 36px; }
       #sticky-top-slot { padding: 6px 8px 4px; }
       #sticky-bot-slot { padding: 4px 8px 6px; }
@@ -1693,10 +1699,11 @@
       .ea-rail { width: 44px; padding: 6px 4px; }
       .ea-rail-btn { width: 32px; height: 32px; font-size: 15px; }
     }
-    .ea-item { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 7px 10px; border-radius: 8px; text-align: left; color: var(--text); font-size: 14px; }
+    .ea-item { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 7px 10px; border-radius: 8px; text-align: left; color: var(--text); font-size: 14px; cursor: pointer; }
     .ea-item:hover, .ea-item.on { background: #ffffff14; }
-    .ea-item img { width: 24px; height: 24px; object-fit: contain; }
-    .ea-item small { margin-left: auto; color: var(--mute); font-size: 11px; }
+    .ea-item img { width: 24px; height: 24px; object-fit: cover; border-radius: 6px; flex: none; }
+    .ea-item.ea-mention img, .ea-item .ea-av { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; }
+    .ea-item small { margin-left: auto; color: var(--mute); font-size: 11px; flex: none; }
     #etip { position: fixed; z-index: 95; background: #111216; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; box-shadow: 0 12px 32px #000c; display: flex; align-items: center; gap: 12px; animation: pop .12s; max-width: 280px; }
     #etip img { width: 48px; height: 48px; object-fit: contain; }
     #rxp { max-width: 320px; width: 310px; padding: 10px; }
@@ -2098,10 +2105,12 @@
     /* ---- Unread badges, Incoming Call Ring UI, Lightbox & Stream Focus ---- */
     .sv-wrap { position: relative; width: 48px; height: 48px; flex: 0 0 48px; display: flex; align-items: center; justify-content: center; }
     .ubadge { position: absolute; right: -2px; bottom: -2px; z-index: 3; pointer-events: none; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--red); border: 2px solid var(--rail); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; line-height: 1; font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px #0008; }
+    .ubadge.ping { background: #e11d2e; box-shadow: 0 0 10px #e11d2e99; }
     .ch { display: flex; align-items: center; gap: 6px; }
     .ch .ch-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ch.unread { color: #fff; font-weight: 700; }
     .ch-ubadge { margin-left: auto; flex: none; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-variant-numeric: tabular-nums; }
+    .ch-ubadge.ping { background: #e11d2e; box-shadow: 0 0 8px #e11d2e66; }
     .chw:hover .ch-ubadge { opacity: 0; }
 
     /* ---- Drag-and-drop reordering for Servers, Channels & Categories ---- */
@@ -3374,6 +3383,7 @@
     const slowLast = {};     // channelId -> last message timestamp for slowmode
     let unreadDMs = {};      // userId -> unread message count
     let unreadChans = {};    // channelId -> unread message count
+    let unreadMentions = {}; // channelId -> unread @mention count
     let unreadAlerts = 0;    // pending friend requests / missed calls while away
     let chanSrvMap = {};     // channelId -> serverId across joined servers
     let vcFocus = null;      // enlarged stream/tile key ('uid:screen' | 'uid:cam' | 'uid:av')
@@ -3914,7 +3924,7 @@
     function clearActiveUnread() {
       if (!me || document.hidden) return;
       let changed = false;
-      if (cur && curCh && unreadChans[curCh.id]) { delete unreadChans[curCh.id]; changed = true; }
+      if (cur && curCh && (unreadChans[curCh.id] || unreadMentions[curCh.id])) { delete unreadChans[curCh.id]; delete unreadMentions[curCh.id]; changed = true; }
       if (!cur && dmWith && unreadDMs[dmWith.id]) { delete unreadDMs[dmWith.id]; changed = true; }
       if (!cur && curGdm && unreadDMs['gdm:' + curGdm.id]) { delete unreadDMs['gdm:' + curGdm.id]; changed = true; }
       if (unreadAlerts) { unreadAlerts = 0; changed = true; }
@@ -3956,15 +3966,53 @@
       setTimeout(() => t.remove(), 2600);
     }
 
-    function canNotifyContext({ srvId = null, dmKey = null, content = '' } = {}) {
+    const escRegExp = s => String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    function myRoleNames(srvId = cur?.id) {
+      if (!me || !srvId || cur?.id !== srvId || !Array.isArray(roles) || !Array.isArray(memberRoles)) return [];
+      const myIds = new Set(memberRoles.filter(m => m.user_id === me.id).map(m => m.role_id));
+      return roles.filter(r => myIds.has(r.id) && r.name).map(r => r.name);
+    }
+
+    function hasMentionToken(text, name) {
+      const clean = String(name || '').trim();
+      if (!clean || !text) return false;
+      const re = new RegExp(`(?:^|[^A-Za-z0-9_.])@${escRegExp(clean)}(?=$|(?![A-Za-z0-9_-])(?!\\.[A-Za-z0-9_]))`, 'i');
+      return re.test(String(text));
+    }
+
+    function isMessageMentioningMe(msgOrContent, srvId = cur?.id) {
+      if (!me || !msgOrContent) return false;
+      const isObj = typeof msgOrContent === 'object';
+      const content = isObj ? (msgOrContent.content || '') : String(msgOrContent || '');
+      if (isObj && msgOrContent.user_id && msgOrContent.user_id === me.id) return false;
+      if (isObj) {
+        const meta = getMsgMeta(msgOrContent);
+        if (meta?.reply_to?.username && me.username && meta.reply_to.username.toLowerCase() === me.username.toLowerCase()) return true;
+        if (msgOrContent.reply_to_id) {
+          const ref = msgs.find(x => String(x.id) === String(msgOrContent.reply_to_id));
+          if (ref && ref.user_id === me.id) return true;
+        }
+      }
+      if (!content.includes('@')) return false;
+      if (hasMentionToken(content, 'everyone') || hasMentionToken(content, 'here')) return true;
+      if (me.username && hasMentionToken(content, me.username)) return true;
+      if (srvId && myRoleNames(srvId).some(rn => hasMentionToken(content, rn))) return true;
+      return false;
+    }
+
+    function effectiveSrvNotifMode(srvId) {
+      if (!srvId) return 'all';
+      if (S.srvNotifs && S.srvNotifs[srvId]) return S.srvNotifs[srvId];
+      return srvMeta(srvId)?.engagement?.default_notif || 'all';
+    }
+
+    function canNotifyContext({ srvId = null, dmKey = null, content = '', msg = null } = {}) {
       if (S.status === 'dnd') return false;
       if (srvId) {
-        const mode = S.srvNotifs?.[srvId] || 'all';
+        const mode = effectiveSrvNotifMode(srvId);
         if (mode === 'muted') return false;
-        if (mode === 'mentions' && me?.username) {
-          const low = String(content || '').toLowerCase();
-          if (!low.includes('@' + me.username.toLowerCase()) && !low.includes('@everyone') && !low.includes('@here')) return false;
-        }
+        if (mode === 'mentions' && !isMessageMentioningMe(msg || content, srvId)) return false;
         const inFolder = (S.serverFolders || []).find(f => (f.serverIds || []).includes(srvId));
         if (inFolder?.muted) return false;
       }
@@ -4229,26 +4277,71 @@
       return count >= 1 && count <= 8;
     }
 
+    function fmtMentionsInSegment(seg) {
+      if (!seg || !seg.includes('@')) return seg;
+      const mentionMap = new Map();
+      const myRids = (cur && Array.isArray(memberRoles) && me)
+        ? new Set(memberRoles.filter(mr => mr.user_id === me.id).map(mr => mr.role_id))
+        : new Set();
+      if (cur && Array.isArray(roles)) {
+        roles.forEach(r => {
+          const nm = String(r.name || '').trim();
+          if (!nm) return;
+          const k = escapeHtml(nm).toLowerCase();
+          if (mentionMap.has(k)) return;
+          const col = safeColor(r.color);
+          const hasCustomCol = col.toLowerCase() !== '#99aab5';
+          const pingMe = myRids.has(r.id);
+          const st = hasCustomCol ? ` style="background:${col}28;color:${col}"` : '';
+          mentionMap.set(k, `<span class="mention${pingMe && !hasCustomCol ? ' me-ping' : ''}"${st}>@${escapeHtml(nm)}</span>`);
+        });
+      }
+      const userPool = curGdm
+        ? [...gdmMembers, ...(me ? [me] : [])]
+        : (cur ? members : [...(dmWith ? [dmWith] : []), ...(me ? [me] : [])]);
+      const seenU = new Set();
+      userPool.forEach(u => {
+        if (!u?.username) return;
+        const k = escapeHtml(String(u.username).trim()).toLowerCase();
+        if (!k || seenU.has(k)) return;
+        seenU.add(k);
+        const pingMe = Boolean(me && u.id === me.id);
+        const idAttr = u.id ? ` onclick="event.stopPropagation();showProfile('${escapeHtml(String(u.id))}')"` : '';
+        mentionMap.set(k, `<span class="mention${pingMe ? ' me-ping' : ''}"${idAttr}>@${escapeHtml(u.username)}</span>`);
+      });
+      mentionMap.set('everyone', '<span class="mention me-ping">@everyone</span>');
+      mentionMap.set('here', '<span class="mention me-ping">@here</span>');
+      const keys = [...mentionMap.keys()].filter(Boolean).sort((a, b) => b.length - a.length);
+      if (!keys.length) return seg;
+      const mRe = new RegExp(`(^|[^A-Za-z0-9_.])@(${keys.map(escRegExp).join('|')})(?=$|(?![A-Za-z0-9_-])(?!\\.[A-Za-z0-9_]))`, 'gi');
+      return seg.replace(mRe, (full, pre, name) => {
+        const html = mentionMap.get(String(name).toLowerCase());
+        return html ? pre + html : full;
+      });
+    }
+
     // Turns **bold**, *italic*, ~~strike~~, __underline__, `code`, ||spoiler||, > quote, links and @mentions into HTML
     function fmtText(text) {
-      return text.split(/((?:https?:\/\/|proanchat\.com\/)[^\s<]+)/i).map((part, i) => {
+      return String(text || '').split(/((?:https?:\/\/|proanchat\.com\/)[^\s<]+)/i).map((part, i) => {
         if (i % 2) {
           const href = /^https?:\/\//i.test(part) ? part : 'https://' + part;
           const codes = extractInviteCodes(part);
           const onClick = codes.length ? ` onclick="event.preventDefault();openPendingInvite('${escapeHtml(codes[0])}')"` : '';
           return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"${onClick}>${escapeHtml(part)}</a>`;
         }
-        return escapeHtml(part)
+        const md = escapeHtml(part)
           .replace(/```([\s\S]+?)```/g, '<pre class="mc-code-block"><code>$1</code></pre>')
           .replace(/`([^`\n]+)`/g, '<code>$1</code>')
           .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-          .replace(/(^|\s)\*(.+?)\*(?=\s|$)/g, '$1<i>$2</i>')
+          .replace(/(^|\s)\*(.+?)\*(?=\s|$|[.,!?;:])/g, '$1<i>$2</i>')
           .replace(/~~(.+?)~~/g, '<s>$1</s>')
           .replace(/__(.+?)__/g, '<u>$1</u>')
           .replace(/\|\|(.+?)\|\|/g, '<span class="spoiler" title="Click to reveal spoiler" onclick="this.classList.toggle(\'revealed\')">$1</span>')
           .replace(/(?:^|\n)&gt; (.+)/g, '<blockquote>$1</blockquote>')
-          .replace(/:(\w{2,32}):/g, (x, n) => EM[n.toLowerCase()] ? emojiHtml(x, true) : x)
-          .replace(/@(\w+)/g, (x, n) => members.some(m => (m.username || '').toLowerCase() === n.toLowerCase()) ? `<span class="mention">${x}</span>` : x);
+          .replace(/:(\w{2,32}):/g, (x, n) => EM[n.toLowerCase()] ? emojiHtml(x, true) : x);
+        return md.split(/(<pre class="mc-code-block">[\s\S]*?<\/pre>|<code>[\s\S]*?<\/code>|<[^>]+>)/g)
+          .map((seg, j) => (j % 2 ? seg : fmtMentionsInSegment(seg)))
+          .join('');
       }).join('');
     }
 
@@ -4809,7 +4902,7 @@
       watchers = [];
       servers = []; channels = []; members = []; msgs = [];
       cur = null; curCh = null; dmWith = null;
-      unreadDMs = {}; unreadChans = {}; unreadAlerts = 0; chanSrvMap = {}; vcFocus = null; mobPanel = null;
+      unreadDMs = {}; unreadChans = {}; unreadMentions = {}; unreadAlerts = 0; chanSrvMap = {}; vcFocus = null; mobPanel = null;
       updateTabBadge();
     }
 
@@ -5084,12 +5177,21 @@
         sendTyping();
       };
       inp.addEventListener('select', updateSelToolbar);
+      inp.addEventListener('click', () => { updateEmojiAuto(); setTimeout(updateSelToolbar, 10); });
       inp.addEventListener('mouseup', () => setTimeout(updateSelToolbar, 10));
-      inp.addEventListener('keyup', () => setTimeout(updateSelToolbar, 10));
+      inp.addEventListener('keyup', e => {
+        if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) updateEmojiAuto();
+        setTimeout(updateSelToolbar, 10);
+      });
       inp.addEventListener('blur', () => {
         setTimeout(() => {
           if (document.activeElement !== inp && !document.querySelector('#sel-toolbar:hover')) {
             $('#sel-toolbar')?.classList.remove('on');
+          }
+          if (document.activeElement !== inp && !document.querySelector('#eauto:hover') && !document.activeElement?.closest?.('#eauto')) {
+            $('#eauto')?.classList.remove('on', 'slash-mode');
+            eaList = [];
+            eaRange = null;
           }
         }, 180);
       });
@@ -5938,7 +6040,7 @@
       if (!curCh) return;
       curThread = null; dmWith = null; curGdm = null; typers = {};
       replyTarget = null; multiQuotes = []; sideDrawer = null; sideThread = null;
-      if (unreadChans[id]) { delete unreadChans[id]; updateTabBadge(); renderRail(); }
+      if (unreadChans[id] || unreadMentions[id]) { delete unreadChans[id]; delete unreadMentions[id]; updateTabBadge(); renderRail(); }
       if (rt) { supabaseClient.removeChannel(rt); rt = null; }
       renderSide();
       if (curCh.kind === 'voice' || curCh.kind === 'stage') { msgs = []; return renderChat(); }
@@ -5958,7 +6060,7 @@
         const prof = fastProfileFor(raw.user_id, raw.profiles);
         addMsg({ ...raw, profiles: prof || { id: raw.user_id, username: 'User' } });
         if (!prof) hydrateMissingProfileAsync(raw.user_id);
-        if (raw.user_id !== me.id && !document.hidden && document.hasFocus() && !userBlocks.has(raw.user_id) && canNotifyContext({ srvId: cur?.id, content: raw.content })) beep();
+        if (raw.user_id !== me.id && !document.hidden && document.hasFocus() && !userBlocks.has(raw.user_id) && canNotifyContext({ srvId: cur?.id, content: raw.content, msg: raw })) beep();
       };
       rt = supabaseClient.channel('msg-' + id)
         .on('broadcast', { event: 'new_msg' }, ({ payload }) => onIncomingChanMsg(payload))
@@ -6126,7 +6228,8 @@
       const idAttr = typeof m.id === 'number' || typeof m.id === 'string' ? `data-mid="${escapeHtml(String(m.id))}"` : '';
       const ctxFn = m._optimistic ? '' : `oncontextmenu="msgCtx(event,${m.id},'${m.user_id}')"`;
       const rxAct = m._optimistic || curGdm ? '' : `<div class="racts"><button class="ib" onclick="rxPick(event,${m.id},${m.dm ? 1 : 0})" title="Add reaction">😀</button></div>`;
-      return `<div class="msg ${grouped ? 'grouped grp' : ''} ${isNew ? 'new' : ''}" ${idAttr} onclick="tapMsg(event,this)" ${ctxFn}>${left}<div class="mb">${replyHtml}${head}<div class="mc ${jumbo ? 'jumbo' : ''}">${body}</div></div>${acts}${rxAct}</div>`;
+      const isMentioned = m.content !== '[call]' && isMessageMentioningMe(m, (!m.dm && !curGdm) ? cur?.id : null);
+      return `<div class="msg ${grouped ? 'grouped grp' : ''} ${isNew ? 'new' : ''} ${isMentioned ? 'mentioned' : ''}" ${idAttr} onclick="tapMsg(event,this)" ${ctxFn}>${left}<div class="mb">${replyHtml}${head}<div class="mc ${jumbo ? 'jumbo' : ''}">${body}</div></div>${acts}${rxAct}</div>`;
     }
 
     function addMsg(m) {
@@ -6427,7 +6530,10 @@
     function renderRail() {
       const dmTotal = Object.values(unreadDMs).reduce((a, b) => a + (b || 0), 0) + (unreadAlerts || 0);
       const srvUnread = sid => Object.entries(unreadChans).reduce((sum, [cid, cnt]) => sum + (chanSrvMap[cid] === sid ? (cnt || 0) : 0), 0);
-      const badge = n => n > 0 ? `<span class="ubadge">${n > 99 ? '99+' : n}</span>` : '';
+      const srvMentions = sid => Object.entries(unreadMentions).reduce((sum, [cid, cnt]) => sum + (chanSrvMap[cid] === sid ? (cnt || 0) : 0), 0);
+      const badge = (n, m = 0) => m > 0
+        ? `<span class="ubadge ping" title="${m} unread @mention${m === 1 ? '' : 's'}">@${m > 99 ? '99+' : m}</span>`
+        : (n > 0 ? `<span class="ubadge">${n > 99 ? '99+' : n}</span>` : '');
       const dlRail = isDesktopWeb() ? `<button class="sv dl" title="Download the desktop app" aria-label="Download the desktop app" onclick="openDownloadPage()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 19.5h14"/></svg></button>` : '';
       const ordered = getOrderedServers();
       const srvBtn = s => {
@@ -6435,7 +6541,7 @@
         const inner = hasIconImg(m.icon_url)
           ? `<img src="${escapeHtml(m.icon_url)}" alt="" draggable="false">`
           : escapeHtml(s.name.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase());
-        return `<div class="sv-wrap" draggable="true" data-sid="${s.id}"><div role="button" tabindex="0" class="sv ${cur?.id === s.id ? 'on' : ''}" title="${escapeHtml(s.name)} (drag edge to reorder, center to folder)" onclick="selectServer('${s.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" oncontextmenu="svCtx(event,'${s.id}')">${inner}</div>${badge(srvUnread(s.id))}</div>`;
+        return `<div class="sv-wrap" draggable="true" data-sid="${s.id}"><div role="button" tabindex="0" class="sv ${cur?.id === s.id ? 'on' : ''}" title="${escapeHtml(s.name)} (drag edge to reorder, center to folder)" onclick="selectServer('${s.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" oncontextmenu="svCtx(event,'${s.id}')">${inner}</div>${badge(srvUnread(s.id), srvMentions(s.id))}</div>`;
       };
       const folders = (S.serverFolders || []).filter(f => (f.serverIds || []).some(id => ordered.some(s => s.id === id)));
       const renderedIds = new Set();
@@ -6451,11 +6557,12 @@
         const membersInFld = fld.serverIds.map(id => ordered.find(x => x.id === id)).filter(Boolean);
         membersInFld.forEach(x => renderedIds.add(x.id));
         const fUnread = membersInFld.reduce((acc, x) => acc + srvUnread(x.id), 0);
+        const fMentions = membersInFld.reduce((acc, x) => acc + srvMentions(x.id), 0);
         const col = safeColor(fld.color || '#5865f2');
         const headBtn = `<div class="sv-wrap" oncontextmenu="folderCtx(event,'${fld.id}')"><div role="button" tabindex="0" class="sv-folder-btn" style="background:${col}2e;border-color:${col}66" title="${escapeHtml(fld.name)}${fld.muted ? ' (Muted)' : ''} — Click to ${fld.open ? 'collapse' : 'expand'}" onclick="toggleFolderOpen('${fld.id}')">${fld.open ? `<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;font-size:18px" data-noico>${escapeHtml(fld.emoji || '📁')}</div>` : membersInFld.slice(0, 4).map(x => {
           const xm = srvMeta(x);
           return `<div class="sv-folder-mini">${hasIconImg(xm.icon_url) ? `<img src="${escapeHtml(xm.icon_url)}" alt="">` : escapeHtml(x.name[0]?.toUpperCase() || 'S')}</div>`;
-        }).join('')}</div>${!fld.open ? badge(fUnread) : ''}</div>`;
+        }).join('')}</div>${!fld.open ? badge(fUnread, fMentions) : ''}</div>`;
         itemsHtml.push(fld.open ? `<div class="sv-folder" style="background:${col}18;border-color:${col}44">${headBtn}${membersInFld.map(srvBtn).join('')}</div>` : headBtn);
       });
       $('#rail').innerHTML = `<div class="sv-wrap"><div class="brand" title="Home" style="cursor:pointer" onclick="goHome()"><svg width="36" height="36"><use href="#logo"/></svg></div>${badge(dmTotal)}</div><div class="sep"></div>` + itemsHtml.join('') + `<div class="sep"></div><button class="sv add" title="Add a server" onclick="serverModal()">+</button>${dlRail}`;
@@ -6494,7 +6601,7 @@
       const ordered = getOrderedServers();
       const pos = ordered.findIndex(x => x.id === sid);
       const inFolder = (S.serverFolders || []).find(f => (f.serverIds || []).includes(sid));
-      const notifMode = S.srvNotifs?.[sid] || 'all';
+      const notifMode = effectiveSrvNotifMode(sid);
       const it = (ic, t, code, dg) => [`<span class="ci">${ic}</span>${t}`, code, dg];
       const items = [
         it('🔗', 'Invite to Server', `selectServer('${sid}').then(()=>serverMenu())`),
@@ -6822,15 +6929,25 @@
       const viewingHere = !document.hidden && document.hasFocus() && cur && curCh?.id === raw.channel_id && (raw.thread_id || null) === (curThread?.id || null);
       if (viewingHere) return;
       seenFastMsgIds.add('ch:' + raw.id);
+      if (seenFastMsgIds.size > 400) seenFastMsgIds.clear();
+      const mentioned = isMessageMentioningMe(raw, sid);
       unreadChans[raw.channel_id] = (unreadChans[raw.channel_id] || 0) + 1;
-      if (canNotifyContext({ srvId: sid, content: raw.content })) {
+      if (mentioned) unreadMentions[raw.channel_id] = (unreadMentions[raw.channel_id] || 0) + 1;
+      if (canNotifyContext({ srvId: sid, content: raw.content, msg: raw })) {
         beep();
+        const srv = servers.find(s => s.id === sid);
+        const senderName = fastProfileFor(raw.user_id, raw.profiles)?.username || '';
+        const chObj = cur?.id === sid ? channels.find(c => c.id === raw.channel_id) : null;
         if (document.hidden || !document.hasFocus()) {
-          const srv = servers.find(s => s.id === sid);
-          showDesktopNotif(srv ? `${srv.name}` : 'New message', raw.content || 'Sent an attachment', () => {
+          const title = mentioned
+            ? `${senderName ? senderName + ' ' : ''}mentioned you${srv ? ' in ' + srv.name : ''}`
+            : (srv ? srv.name : 'New message');
+          showDesktopNotif(title, raw.content || 'Sent an attachment', () => {
             if (!cur || cur.id !== sid) selectServer(sid).then(() => selectChannel(raw.channel_id));
             else selectChannel(raw.channel_id);
           }, 'ch-' + raw.channel_id);
+        } else if (mentioned) {
+          toast(`${senderName || 'Someone'} mentioned you in ${srv?.name || 'server'}${chObj ? ' #' + chObj.name : ''}`);
         }
       }
       updateTabBadge();
@@ -6863,7 +6980,7 @@
           } else {
             unreadDMs['gdm:' + r.group_id] = (unreadDMs['gdm:' + r.group_id] || 0) + 1;
             updateTabBadge(); renderRail(); renderSide();
-            if (canNotifyContext({ dmKey: 'gdm:' + r.group_id, content: r.content })) beep();
+            if (canNotifyContext({ dmKey: 'gdm:' + r.group_id, content: r.content, msg: r })) beep();
           }
         }).subscribe(),
         supabaseClient.channel('msg-notif-' + me.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => {
@@ -9965,7 +10082,9 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
     }
 
     function renderSide() {
-      const chBadge = n => n > 0 ? `<span class="ch-ubadge">${n > 99 ? '99+' : n}</span>` : '';
+      const chBadge = (n, m = 0) => m > 0
+        ? `<span class="ch-ubadge ping" title="${m} unread @mention${m === 1 ? '' : 's'}">@${m > 99 ? '99+' : m}</span>`
+        : (n > 0 ? `<span class="ch-ubadge">${n > 99 ? '99+' : n}</span>` : '');
       const chl = $('#chl');
       const prevScroll = chl ? chl.scrollTop : 0;
       if (!cur) {
@@ -9973,7 +10092,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         $('#sh').onclick = null;
         chl.oncontextmenu = null;
         const gdmRows = dmGroups.map(g => {
-          const u = unreadChans['gdm:' + g.id] || 0;
+          const u = unreadDMs['gdm:' + g.id] || 0;
           return `<button class="ch dm dmrow ${curGdm?.id === g.id ? 'on' : ''} ${u ? 'unread' : ''}" data-n="${escapeHtml((g.name || 'group').toLowerCase())}" onclick="openGroupDM('${g.id}')"><div class="dot"><div class="av" style="width:32px;height:32px;background:var(--brand);font-size:14px">👥</div></div><span class="ch-txt">${escapeHtml(g.name || 'Group DM')}</span>${chBadge(u)}</button>`;
         }).join('');
         chl.innerHTML = `<input class="find" placeholder="Find or start a conversation" oninput="filterDMs(this.value)"><button class="ch ${!dmWith && !curGdm ? 'on' : ''}" onclick="showFriends()">👥 Friends</button>`
@@ -10001,8 +10120,8 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         if (!list.length && !canEdit) return '';
         return `<div class="lbl" ${canEdit ? 'draggable="true" title="Drag to reorder category (or drop a channel here)"' : ''} data-cat="${escapeHtml(cat)}" oncontextmenu="catCtx(event,${i})"><span style="cursor:pointer" onclick="toggleCat(${i})">${collapsed[cat] ? '▸' : '▾'} ${escapeHtml(cat)}${row?.private ? ' 🔒' : ''}</span>${canEdit ? '<span class="drag-grip">⋮⋮</span>' : ''}</div>`
           + (collapsed[cat] ? '' : list.map(c => {
-            const u = unreadChans[c.id] || 0;
-            return `<div class="chw" ${canEdit ? 'draggable="true" title="Drag to reorder channel"' : ''} data-cid="${c.id}" oncontextmenu="chanCtx(event,'${c.id}')"><div role="button" tabindex="0" class="ch ${curCh?.id === c.id ? 'on' : ''} ${u ? 'unread' : ''}" onclick="selectChannel('${c.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">${c.private ? '🔒' : ICON[c.kind] || '#'} <span class="ch-txt">${escapeHtml(c.name)}</span>${chBadge(u)}</div>${vusersHtml(c)}</div>`;
+            const u = unreadChans[c.id] || 0, um = unreadMentions[c.id] || 0;
+            return `<div class="chw" ${canEdit ? 'draggable="true" title="Drag to reorder channel"' : ''} data-cid="${c.id}" oncontextmenu="chanCtx(event,'${c.id}')"><div role="button" tabindex="0" class="ch ${curCh?.id === c.id ? 'on' : ''} ${u ? 'unread' : ''}" onclick="selectChannel('${c.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">${c.private ? '🔒' : ICON[c.kind] || '#'} <span class="ch-txt">${escapeHtml(c.name)}</span>${chBadge(u, um)}</div>${vusersHtml(c)}</div>`;
           }).join(''));
       }).join('');
       bindSideDnD();
@@ -11144,32 +11263,78 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       eaMode = '';
       eaSlashBot = 'all';
 
-      // Check for @mention autocomplete (@username or @role)
-      const mat = /(?:^|\s)(@([a-zA-Z0-9_\s]{0,30}))$/.exec(before);
+      // Check for @mention autocomplete (@username, @role, @everyone, @here)
+      const mat = /(?:^|\s)(@([^\s@\n\r][^\n\r@]{0,30}|))$/.exec(before);
       if (mat) {
-        const q = mat[2].trim().toLowerCase();
-        eaRange = [pos - mat[1].trim().length - 1, pos];
+        const q = mat[2].toLowerCase();
+        const atIdx = before.length - mat[1].length;
+        eaRange = [atIdx, pos];
+        const scoreMention = (name, query, tierBias) => {
+          const n = String(name || '').toLowerCase();
+          if (!query) return tierBias * 10;
+          if (n === query) return 0 + tierBias * 0.1;
+          if (n.startsWith(query)) return 10 + tierBias * 0.1 + n.length * 0.001;
+          if (n.split(/[\s._-]+/).some(w => w.startsWith(query))) return 20 + tierBias * 0.1;
+          if (n.includes(query)) return 30 + tierBias * 0.1;
+          return 999;
+        };
         const hits = [];
-        if (roles && roles.length) {
-          roles.forEach(r => {
-            if (!q || r.name.toLowerCase().includes(q)) {
-              hits.push({ label: '@' + r.name, val: '@' + r.name, kind: 'Role', color: r.color || '#99aab5', isMention: true });
-            }
-          });
-        }
-        const mList = curGdm ? gdmMembers : members;
-        if (mList && mList.length) {
-          mList.forEach(u => {
-            if (!q || u.username.toLowerCase().includes(q)) {
-              hits.push({ label: '@' + u.username, val: '@' + u.username, kind: 'User', avatar: u.avatar_url, username: u.username, isMention: true });
-            }
-          });
-        }
-        ['everyone', 'here', 'game', 'time'].forEach(sp => {
-          if (!q || sp.includes(q)) hits.push({ label: '@' + sp, val: '@' + sp, kind: 'Mention', isMention: true });
+        const mList = curGdm ? [...gdmMembers, ...(me ? [me] : [])] : (cur ? members : [...(dmWith ? [dmWith] : []), ...(me ? [me] : [])]);
+        const seenUsers = new Set();
+        (mList || []).forEach(u => {
+          if (!u?.username) return;
+          const low = u.username.toLowerCase();
+          if (seenUsers.has(low)) return;
+          seenUsers.add(low);
+          const sc = scoreMention(u.username, q, u.id === me?.id ? 1.5 : 0);
+          if (sc < 999) {
+            hits.push({
+              score: sc,
+              label: '@' + u.username,
+              val: '@' + u.username,
+              desc: u.id === me?.id ? 'You' : '',
+              kind: 'User',
+              avatar: u.avatar_url,
+              username: u.username,
+              isMention: true
+            });
+          }
         });
-        eaList = hits.slice(0, 8);
-        if (!eaList.length) { box.classList.remove('on', 'slash-mode'); return; }
+        if (cur && roles && roles.length) {
+          roles.forEach((r, idx) => {
+            if (!r?.name) return;
+            const sc = scoreMention(r.name, q, 1 + idx * 0.001);
+            if (sc < 999) {
+              hits.push({
+                score: sc,
+                label: '@' + r.name,
+                val: '@' + r.name,
+                kind: 'Role',
+                color: safeColor(r.color || '#99aab5'),
+                isMention: true
+              });
+            }
+          });
+        }
+        [
+          ['everyone', 'Notify everyone who can view this channel'],
+          ['here', 'Notify online members in this channel']
+        ].forEach(([sp, desc], idx) => {
+          const sc = scoreMention(sp, q, q ? 0.05 : 2 + idx * 0.01);
+          if (sc < 999) {
+            hits.push({
+              score: sc,
+              label: '@' + sp,
+              val: '@' + sp,
+              desc,
+              kind: 'Mention',
+              isMention: true
+            });
+          }
+        });
+        hits.sort((a, b) => a.score - b.score || a.label.localeCompare(b.label));
+        eaList = hits.slice(0, 10);
+        if (!eaList.length) { box.classList.remove('on', 'slash-mode'); eaRange = null; return; }
         eaIdx = 0;
         renderEmojiAuto();
         return;
@@ -11235,27 +11400,45 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       box.innerHTML = eaList.map((it, idx) => {
         let iconHtml = '';
         if (it.isSlash) iconHtml = `<span style="font-size:16px;width:24px;text-align:center">⚡</span>`;
-        else if (it.isMention) iconHtml = it.avatar ? `<img src="${escapeHtml(it.avatar)}" alt="" style="border-radius:50%">` : it.color ? `<span style="width:12px;height:12px;border-radius:50%;background:${escapeHtml(it.color)};display:inline-block"></span>` : '<span style="font-size:16px">@</span>';
+        else if (it.isMention) {
+          if (hasIconImg(it.avatar)) iconHtml = `<img src="${escapeHtml(it.avatar)}" alt="">`;
+          else if (it.username) iconHtml = `<span class="ea-av" style="background:var(--accent)">${escapeHtml(it.username[0]?.toUpperCase() || '?')}</span>`;
+          else if (it.color) iconHtml = `<span style="width:12px;height:12px;border-radius:50%;background:${safeColor(it.color)};display:inline-block;margin:0 6px;flex:none"></span>`;
+          else iconHtml = `<span class="ea-av" style="background:#5865f2">@</span>`;
+        }
         else iconHtml = it.url ? `<img src="${escapeHtml(it.url)}" alt="">` : `<span style="font-size:20px;width:24px;text-align:center">${it.emo}</span>`;
-        return `<button class="ea-item ${idx === eaIdx ? 'on' : ''}" onmousedown="event.preventDefault();pickAuto(${idx})">${iconHtml}<b>${escapeHtml(it.label)}</b>${it.desc ? `<span style="color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${escapeHtml(it.desc)}</span>` : ''}<small>${it.kind}</small></button>`;
+        return `<button type="button" class="ea-item ${it.isMention ? 'ea-mention' : ''} ${idx === eaIdx ? 'on' : ''}" onmousedown="event.preventDefault();pickAuto(${idx})" onclick="if(eaList.length)pickAuto(${idx})" onmouseenter="eaIdx=${idx};document.querySelectorAll('#eauto .ea-item').forEach((el,i)=>el.classList.toggle('on',i===${idx}))">${iconHtml}<b>${escapeHtml(it.label)}</b>${it.desc ? `<span style="color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${escapeHtml(it.desc)}</span>` : ''}<small>${escapeHtml(it.kind)}</small></button>`;
       }).join('');
+      const activeItem = box.querySelector('.ea-item.on');
+      if (activeItem) activeItem.scrollIntoView({ block: 'nearest' });
     }
 
     function pickAuto(idx) {
       const it = eaList[idx], inp = $('#inp'), box = $('#eauto');
       if (!it || !inp || !eaRange) return;
       const [a, b] = eaRange;
-      const add = it.val + ' ';
-      inp.value = inp.value.slice(0, a) + add + inp.value.slice(b);
-      inp.selectionStart = inp.selectionEnd = a + add.length;
-      inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px';
+      const safeA = Math.max(0, Math.min(a, inp.value.length));
+      const safeB = Math.max(safeA, Math.min(b, inp.value.length));
+      const afterChar = inp.value[safeB] || '';
+      const add = it.val + (/^\s/.test(afterChar) ? '' : ' ');
+      inp.value = inp.value.slice(0, safeA) + add + inp.value.slice(safeB);
+      const nextPos = safeA + add.length;
+      inp.selectionStart = inp.selectionEnd = nextPos;
+      inp.style.height = 'auto';
+      inp.style.height = inp.scrollHeight + 'px';
+      $('#cbox')?.classList.toggle('has-txt', inp.value.trim().length > 0);
+      const len = inp.value.length;
+      if ($('#cnt')) $('#cnt').textContent = len > 3800 ? `${len}/4000` : '';
       if (!it.isSlash && !it.isMention) {
         S.recentEmojis = [it.val, ...(S.recentEmojis || []).filter(x => x !== it.val)].slice(0, 16);
         saveS();
       }
-      box.classList.remove('on');
+      box?.classList.remove('on', 'slash-mode');
       eaList = [];
+      eaRange = null;
+      eaMode = '';
       inp.focus();
+      updateSelToolbar();
     }
 
     function handleAutoKey(e) {
@@ -13853,7 +14036,7 @@ if __name__ == "__main__":
       fastBroadcastChans.clear();
       seenFastMsgIds.clear();
       profileCache.clear();
-      unreadDMs = {}; unreadChans = {}; unreadAlerts = 0; chanSrvMap = {}; vcFocus = null; mobPanel = null;
+      unreadDMs = {}; unreadChans = {}; unreadMentions = {}; unreadAlerts = 0; chanSrvMap = {}; vcFocus = null; mobPanel = null;
       badgeUsers = []; badgeUsersLoaded = false; badgeTargetId = null; badgeUserQ = ''; badgeNeedsSql = false;
       mgrDash = null; mgrLoaded = false; mgrTargetId = null; mgrUserQ = ''; mgrManualEmail = ''; mgrManualIp = ''; mgrReason = '';
       activePlatformLock = null;
@@ -15721,7 +15904,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
           </div>
           <div class="card2"><b style="display:block;margin-bottom:8px">Per-Server Notification Overrides</b>
           ${servers.map(s => `<div class="srow" style="padding:6px 0"><span>${escapeHtml(s.name)}</span><select class="t" style="max-width:170px" onchange="S.srvNotifs=S.srvNotifs||{};S.srvNotifs['${s.id}']=this.value;saveS()">
-            ${[['all', 'All Messages'], ['mentions', 'Only @Mentions'], ['muted', 'Muted']].map(([k, l]) => `<option value="${k}" ${(S.srvNotifs?.[s.id] || 'all') === k ? 'selected' : ''}>${l}</option>`).join('')}
+            ${[['all', 'All Messages'], ['mentions', 'Only @Mentions'], ['muted', 'Muted']].map(([k, l]) => `<option value="${k}" ${effectiveSrvNotifMode(s.id) === k ? 'selected' : ''}>${l}</option>`).join('')}
           </select></div>`).join('') || '<p class="ts">Join a server to customize per-server alerts.</p>'}
           </div>
           <div class="card2"><b style="display:block;margin-bottom:8px">Per-DM &amp; Group DM Overrides</b>
