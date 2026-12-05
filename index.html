@@ -1356,11 +1356,7 @@
       .msg { gap: 10px; padding: 5px 10px; margin: 10px 4px 0; }
       .msg.mentioned { padding-left: 7px; }
       .msg > div:first-child, .gt { width: 36px; }
-      #sticky-top-slot { padding: 6px 8px 4px; }
-      #sticky-bot-slot { padding: 4px 8px 6px; }
-      .sticky-card { padding: 8px 10px; gap: 9px; }
-      .sticky-card-av { width: 30px; height: 30px; }
-      .sticky-card-body { max-height: 110px; font-size: 13px; }
+      .sticky-msg-av { width: 36px; height: 36px; }
       .ch { min-height: 42px; padding: 8px 10px; }
       .mm { min-height: 44px; }
       .rbtn { width: 42px; height: 42px; }
@@ -2864,33 +2860,18 @@
     #main-split { display: flex; flex: 1; min-height: 0; min-width: 0; position: relative; }
     #chat-col { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
     #sticky-top-slot:empty, #sticky-bot-slot:empty { display: none; }
-    #sticky-top-slot { flex: none; padding: 8px 14px 4px; border-bottom: 1px solid #ffffff12; background: #14151b88; z-index: 4; }
-    #sticky-bot-slot { flex: none; padding: 4px 14px 8px; border-top: 1px solid #ffffff12; background: #14151b88; z-index: 4; }
-    .sticky-card {
-      position: relative;
-      display: flex;
-      gap: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: linear-gradient(95deg, rgba(168, 56, 86, 0.22) 0%, rgba(166, 98, 52, 0.16) 52%, rgba(217, 119, 6, 0.22) 100%), #1a1b22;
-      border: 1px solid #f59e0b38;
-      border-left: 3px solid #f59e0b;
-      box-shadow: 0 4px 16px #00000038;
-    }
-    .sticky-card-av {
-      flex: none;
-      width: 36px;
-      height: 36px;
+    #sticky-top-slot, #sticky-bot-slot { display: none; }
+    .sticky-msg-av {
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex: none;
     }
-    .sticky-card-main { min-width: 0; flex: 1; }
-    .sticky-card-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
-    .sticky-card-name { font-weight: 700; font-size: 14px; color: #fff; }
-    .sticky-app-bdg {
+    .sticky-bot-bdg {
       display: inline-flex;
       align-items: center;
       gap: 3px;
@@ -2902,28 +2883,16 @@
       background: #5865f2;
       color: #fff;
       line-height: 1.4;
+      vertical-align: middle;
     }
     .sticky-pin-lbl {
-      font-size: 13px;
+      font-size: var(--fs, 16px);
       font-weight: 700;
       text-decoration: underline;
       color: #fff;
-      margin-bottom: 4px;
-      display: inline-block;
+      margin-bottom: 8px;
+      display: block;
     }
-    .sticky-card-body {
-      font-size: 13.5px;
-      line-height: 1.45;
-      color: #eceef5;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 165px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .sticky-card-acts { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: none; }
-    .sticky-card-acts .b.g { padding: 3px 8px; font-size: 11px; background: #ffffff12; color: #e4e4e7; border: 1px solid #ffffff1a; }
-    .sticky-card-acts .b.g:hover { background: #ffffff22; color: #fff; }
     #side-drawer {
       width: 360px;
       max-width: 92vw;
@@ -3413,7 +3382,7 @@
     let botTokReveal = {};
     let botInviteCache = {};
 
-    const STICKYBOT_AVATAR = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ff8c1a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23d93800%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22url(%23g)%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2238%22%20fill%3D%22%23111%22%3ES%3C%2Ftext%3E%3C%2Fsvg%3E';
+    const STICKYBOT_AVATAR = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ef4444%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23991b1b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M22%2017h20v6l-4%205v8l5%205v3H34v10l-2%203-2-3V44H21v-3l5-5v-8l-4-5v-6z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E';
     const CURATED_BOTS = [
       {
         id: 'funbox',
@@ -3469,9 +3438,9 @@
       },
       {
         id: 'stickybot',
-        name: 'StickyBot',
+        name: 'StickyPin',
         avatar: STICKYBOT_AVATAR,
-        script: 'stickybot',
+        script: 'stickypin',
         bio: 'Sticks important admin messages permanently to the top or bottom of a channel so members always see them.',
         commands: [
           { name: 'sticky', description: 'Open sticky pin editor for this channel' },
@@ -6249,14 +6218,16 @@
       msgs.push(m);
       animateLast = true;
       const el = $('#msgs');
-      const canAppend = el && (dmWith || curGdm || (cur && curCh && !['voice', 'stage', 'forum'].includes(curCh.kind)) || curThread) && !el.querySelector('.empty') && el.children.length > 0;
+      const canAppend = msgs.length > 1 && el && (dmWith || curGdm || (cur && curCh && !['voice', 'stage', 'forum'].includes(curCh.kind)) || curThread) && !el.querySelector('.empty') && el.children.length > 0;
       if (canAppend && (!prev || new Date(prev.created_at).toDateString() === new Date(m.created_at).toDateString())) {
-        const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
+        const botSticky = el.querySelector('.msg.sticky-msg.sticky-bottom');
+        const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < (140 + (botSticky ? botSticky.offsetHeight : 0));
         const wrap = document.createElement('div');
         wrap.innerHTML = msgRowHtml(m, prev);
         const node = wrap.firstElementChild;
         if (node) {
-          el.appendChild(node);
+          if (botSticky) el.insertBefore(node, botSticky);
+          else el.appendChild(node);
           animateLast = false;
           hydrateInviteEmbeds();
           if (atBottom) el.scrollTop = el.scrollHeight;
@@ -8188,7 +8159,7 @@
           </div>
           ${instPresets.map(b => `<div class="frow" style="padding:6px 0">
             ${botAvatarCircleHtml(b.avatar, 28, 'bot-av sm')}
-            <div style="flex:1"><b>${escapeHtml(b.name)}</b> <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">✓ APP</span><div class="ts" style="font-size:12px">${b.commands.map(c => '/' + c.name).join(' · ')}</div></div>
+            <div style="flex:1"><b>${escapeHtml(b.name)}</b> <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">✓ BOT</span><div class="ts" style="font-size:12px">${b.commands.map(c => '/' + c.name).join(' · ')}</div></div>
             <button class="b r" style="padding:4px 10px;font-size:12px" onclick="toggleCuratedBot('${b.id}','bots')">Remove</button>
           </div>`).join('')}
           ${srvBots.map(b => `<div class="frow" style="padding:6px 0">
@@ -8313,7 +8284,7 @@
               <div class="bot-meta">
                 <div class="bot-title">
                   <span>${escapeHtml(b.name)}</span>
-                  <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">✓ APP</span>
+                  <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">✓ BOT</span>
                   <span class="bot-dot ${livePy?.online ? 'on' : ''}">${livePy?.online ? '🟢 Python Live' : '⚡ Instant Ready'}</span>
                 </div>
                 <div class="ts" style="margin-top:4px">${escapeHtml(b.bio)}</div>
@@ -10185,12 +10156,15 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       renderStickySlots();
       $('#inp').disabled = !!locked;
       $('#inp').placeholder = locked ? 'You do not have permission to send messages in this channel' : isGdm ? `Message ${curGdm.name || 'Group DM'}` : isDM ? `Message @${dmWith.username}` : curThread ? 'Reply to this post' : `Message ${ICON[kind] || '#'}${curCh?.name || ''}`;
-      const bottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120 || !keep;
+      const botStickyH = el.querySelector('.msg.sticky-msg.sticky-bottom')?.offsetHeight || 0;
+      const bottom = el.scrollHeight - el.scrollTop - el.clientHeight < (120 + botStickyH) || !keep;
       let html = '';
       if (cur && permTestUid) {
         const tp = fastProfileFor(permTestUid);
         html += `<div style="position:sticky;top:0;z-index:5;background:#5865f2;color:#fff;padding:8px 14px;border-radius:8px;margin-bottom:8px;display:flex;align-items:center;gap:10px;font-size:13px"><b>🧪 Viewing permissions as ${escapeHtml(tp?.username || permTestUid)}</b><span style="flex:1"></span><button class="b g" style="padding:4px 10px;font-size:12px;background:#00000033;color:#fff" onclick="permTestUid=null;renderSide();renderChat(true)">Exit Preview</button></div>`;
       }
+      const chSticky = !isDM && !isGdm && !curThread ? getChannelSticky() : null;
+      if (chSticky && chSticky.position === 'top') html += stickyMessageRowHtml(chSticky);
       let day = '';
       msgs.forEach((m, i) => {
         const pv = msgs[i - 1], d = new Date(m.created_at).toDateString();
@@ -10198,6 +10172,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         if (d !== day) { day = d; divider = `<div class="dd">${new Date(m.created_at).toLocaleDateString([], { dateStyle: 'long' })}</div>`; }
         html += divider + msgRowHtml(m, divider ? null : pv);
       });
+      if (chSticky && chSticky.position !== 'top') html += stickyMessageRowHtml(chSticky);
       animateLast = false;
       el.innerHTML = html || `<div class="empty"><h2>${isGdm ? 'Welcome to ' + escapeHtml(curGdm.name || 'Group DM') : isDM ? 'This is the start of your chat with ' + escapeHtml(dmWith.username) : 'Welcome to #' + escapeHtml(curCh?.name || '')}</h2><p>Say something!</p></div>`;
       hydrateInviteEmbeds();
@@ -11687,7 +11662,14 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       await saveSrvMeta({ stickyPins: curPins });
       const chName = channels.find(c => c.id === chId)?.name || 'channel';
       logAudit(stickyObj ? 'Sticky Pin Set' : 'Sticky Pin Removed', '#' + chName, { position: stickyObj?.position || 'off' });
-      renderStickySlots();
+      renderStickySlots(true);
+      if (curCh?.id === chId) {
+        renderChat(true);
+        const msgBox = $('#msgs');
+        if (msgBox && stickyObj && String(stickyObj.content || '').trim()) {
+          msgBox.scrollTop = stickyObj.position === 'top' ? 0 : msgBox.scrollHeight;
+        }
+      }
       if (sideDrawer === 'pins') renderSideDrawer();
       return true;
     }
@@ -11731,7 +11713,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         return;
       }
       await setChannelSticky(curCh.id, { content: body, position: pos, style: 'stickybot' });
-      toast(`StickyBot pinned to ${pos === 'top' ? 'top' : 'bottom'} of #${curCh.name}!`);
+      toast(`StickyPin pinned to ${pos === 'top' ? 'top' : 'bottom'} of #${curCh.name}!`);
     }
 
     function openStickyModal(chId = curCh?.id, prefillMsgId = null, forcedPos = null) {
@@ -11749,21 +11731,21 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const pinnedChoices = msgs.filter(m => isMsgPinned(m) && (m.content || m.attachment_name)).slice(-8).reverse();
       modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button>
         <h2>📍 Channel Sticky Pin</h2>
-        <p class="ts" style="margin-top:0">Stays visible at all times for everyone in <b>#${escapeHtml(ch?.name || 'channel')}</b>. Regular members cannot dismiss or remove it.</p>
-        <label class="f">Pin Position on Screen</label>
+        <p class="ts" style="margin-top:0">Posts as a real bot message inside <b>#${escapeHtml(ch?.name || 'channel')}</b> that stays at the top or bottom of chat (new messages always go above it when set to bottom). Regular members cannot dismiss or remove it.</p>
+        <label class="f">Position in Chat</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
           <label class="card2" style="margin:0;padding:10px;cursor:pointer;display:flex;align-items:center;gap:8px">
             <input type="radio" name="st-pos" value="top" ${initPos === 'top' ? 'checked' : ''}>
-            <div><b style="font-size:13px">⬆️ Top of Screen</b><div class="ts" style="font-size:11px">Always docked below channel header</div></div>
+            <div><b style="font-size:13px">⬆️ Top of Chat</b><div class="ts" style="font-size:11px">First message at the top of the channel</div></div>
           </label>
           <label class="card2" style="margin:0;padding:10px;cursor:pointer;display:flex;align-items:center;gap:8px">
             <input type="radio" name="st-pos" value="bottom" ${initPos !== 'top' ? 'checked' : ''}>
-            <div><b style="font-size:13px">⬇️ Bottom of Screen</b><div class="ts" style="font-size:11px">Always docked above message box</div></div>
+            <div><b style="font-size:13px">⬇️ Bottom of Chat</b><div class="ts" style="font-size:11px">Always the newest message at the bottom</div></div>
           </label>
         </div>
         <label class="f">Display Style</label>
         <select class="t" id="st-style" style="margin-bottom:10px">
-          <option value="stickybot" ${initStyle !== 'author' ? 'selected' : ''}>StickyBot (✓ APP) — Discord StickyBot style</option>
+          <option value="stickybot" ${initStyle !== 'author' ? 'selected' : ''}>StickyPin (✓ BOT) — Chat message style</option>
           <option value="author" ${initStyle === 'author' ? 'selected' : ''}>Admin / Original Author Pin</option>
         </select>
         ${pinnedChoices.length ? `<label class="f">Or Fill From Channel Pins</label>
@@ -11802,49 +11784,53 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       }
     }
 
-    function renderStickySlots(forceClear = false) {
-      const topEl = $('#sticky-top-slot'), botEl = $('#sticky-bot-slot');
-      if (!topEl || !botEl) return;
-      const st = forceClear ? null : getChannelSticky();
-      if (!st) { topEl.innerHTML = ''; botEl.innerHTML = ''; return; }
+    function stickyMsgCtx(e) {
+      const st = getChannelSticky();
+      if (!st || !curCh) return;
+      const it = (ic, t, code, dg) => [`<span class="ci">${ic}</span>${t}`, code, dg];
+      const items = [it('📄', 'Copy Text', `copyInvite(null,${JSON.stringify(st.content)},'Message copied')`)];
+      if (canAdminSticky()) {
+        items.push('-',
+          it(st.position === 'top' ? '⬇️' : '⬆️', `Move Sticky to ${st.position === 'top' ? 'Bottom' : 'Top'}`, `setChannelSticky('${curCh.id}',{...getChannelSticky('${curCh.id}'),position:'${st.position === 'top' ? 'bottom' : 'top'}'})`),
+          it('✏️', 'Edit Sticky Message', `openStickyModal('${curCh.id}')`),
+          it('🗑', 'Unstick Message', `setChannelSticky('${curCh.id}',null);toast('Sticky pin removed')`, true)
+        );
+      }
+      ctxMenu(e, items);
+    }
+
+    function stickyMessageRowHtml(st) {
+      if (!st || !curCh) return '';
       const isBotStyle = st.style !== 'author';
       const isAdmin = canAdminSticky();
       const avHtml = isBotStyle
-        ? `<img src="${STICKYBOT_AVATAR}" alt="StickyBot" style="width:100%;height:100%;object-fit:cover">`
+        ? `<div class="sticky-msg-av"><img src="${STICKYBOT_AVATAR}" alt="StickyPin" style="width:100%;height:100%;object-fit:cover"></div>`
         : (hasIconImg(st.authorAvatar)
-          ? `<img src="${escapeHtml(st.authorAvatar)}" alt="" style="width:100%;height:100%;object-fit:cover">`
-          : `<div class="av" style="width:100%;height:100%;font-size:14px">${escapeHtml((st.authorName || 'A').slice(0, 2).toUpperCase())}</div>`);
-      const nameHtmlStr = isBotStyle ? 'StickyBot' : escapeHtml(st.authorName || 'Administrator');
+          ? `<div class="sticky-msg-av"><img src="${escapeHtml(st.authorAvatar)}" alt="" style="width:100%;height:100%;object-fit:cover"></div>`
+          : `<div class="sticky-msg-av av" style="font-size:14px">${escapeHtml((st.authorName || 'A').slice(0, 2).toUpperCase())}</div>`);
+      const nameHtmlStr = isBotStyle
+        ? `<span class="nm" style="color:#fff">StickyPin</span>`
+        : `<span class="nm">${escapeHtml(st.authorName || 'Administrator')}</span>`;
       const badgeHtml = isBotStyle
-        ? `<span title="Official Sticky Pin">🛡️</span><span class="sticky-app-bdg">✓ APP</span>`
-        : `<span class="sticky-app-bdg">📌 PINNED BY ADMIN</span>`;
+        ? `<span title="Official Channel Sticky Bot">🛡️</span><span class="sticky-bot-bdg">✓ BOT</span>`
+        : `<span class="sticky-bot-bdg">📌 PINNED</span>`;
       const jumpAvailable = st.messageId && msgs.some(x => String(x.id) === String(st.messageId));
-      const adminBtns = isAdmin ? `<div class="sticky-card-acts">
-        <button type="button" class="b g" onclick="setChannelSticky('${curCh.id}',{...getChannelSticky('${curCh.id}'),position:'${st.position === 'top' ? 'bottom' : 'top'}'})" title="Move sticky pin to ${st.position === 'top' ? 'bottom' : 'top'} of screen">${st.position === 'top' ? '⬇️ Bottom' : '⬆️ Top'}</button>
-        <button type="button" class="b g" onclick="openStickyModal('${curCh.id}')" title="Edit Sticky Pin">✏️</button>
-        <button type="button" class="b g" onclick="setChannelSticky('${curCh.id}',null);toast('Sticky pin removed')" title="Unstick from channel">Unstick</button>
-      </div>` : '';
-      const cardHtml = `<div class="sticky-card" role="region" aria-label="Stickied Message">
-        <div class="sticky-card-av">${avHtml}</div>
-        <div class="sticky-card-main">
-          <div class="sticky-card-head">
-            <span class="sticky-card-name">${nameHtmlStr}</span>
-            ${badgeHtml}
-            ${st.updatedAt ? `<span class="ts" style="font-size:11px">${formatDateTime(st.updatedAt)}</span>` : ''}
-            ${jumpAvailable ? `<button type="button" class="b g" style="padding:1px 7px;font-size:11px" onclick="jumpToMessage('${escapeHtml(String(st.messageId))}')">Jump ↗</button>` : ''}
-            ${adminBtns}
-          </div>
-          <div class="sticky-pin-lbl">Stickied Message:</div>
-          <div class="sticky-card-body mc">${fmtText(st.content)}</div>
-        </div>
-      </div>`;
-      if (st.position === 'top') {
-        topEl.innerHTML = cardHtml;
-        botEl.innerHTML = '';
-      } else {
-        botEl.innerHTML = cardHtml;
-        topEl.innerHTML = '';
-      }
+      const actsBtns = [
+        jumpAvailable ? `<button type="button" class="ib" onclick="event.stopPropagation();jumpToMessage('${escapeHtml(String(st.messageId))}')" title="Jump to original message">↗</button>` : '',
+        isAdmin ? `<button type="button" class="ib" onclick="event.stopPropagation();setChannelSticky('${curCh.id}',{...getChannelSticky('${curCh.id}'),position:'${st.position === 'top' ? 'bottom' : 'top'}'})" title="Move to ${st.position === 'top' ? 'Bottom' : 'Top'}">${st.position === 'top' ? '⬇️' : '⬆️'}</button>` : '',
+        isAdmin ? `<button type="button" class="ib" onclick="event.stopPropagation();openStickyModal('${curCh.id}')" title="Edit Sticky Pin">✏️</button>` : '',
+        isAdmin ? `<button type="button" class="ib" onclick="event.stopPropagation();setChannelSticky('${curCh.id}',null);toast('Sticky pin removed')" title="Unstick">🗑</button>` : ''
+      ].filter(Boolean).join('');
+      const actsHtml = actsBtns ? `<div class="acts">${actsBtns}</div>` : '';
+      const posCls = st.position === 'top' ? 'sticky-top' : 'sticky-bottom';
+      const cleanBody = String(st.content || '').replace(/^\s*Stickied Message:\s*/i, '');
+      return `<div class="msg sticky-msg ${posCls}" role="region" aria-label="Stickied Message" onclick="tapMsg(event,this)" oncontextmenu="stickyMsgCtx(event)"><div>${avHtml}</div><div class="mb"><div class="mh">${nameHtmlStr}${badgeHtml}${st.updatedAt ? `<span class="ts">${formatDateTime(st.updatedAt)}</span>` : ''}</div><div class="mc"><span class="sticky-pin-lbl">Stickied Message:</span>${fmtText(cleanBody)}</div></div>${actsHtml}</div>`;
+    }
+
+    function renderStickySlots() {
+      const topEl = $('#sticky-top-slot'), botEl = $('#sticky-bot-slot');
+      if (topEl) topEl.innerHTML = '';
+      if (botEl) botEl.innerHTML = '';
     }
 
     function togglePinsDrawer() {
@@ -12427,7 +12413,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
             <div><label class="f" style="margin-top:0">Screen Position</label><select class="t" id="cs-pos"><option value="off" ${!curSticky ? 'selected' : ''}>Off</option><option value="top" ${curSticky?.position === 'top' ? 'selected' : ''}>⬆️ Top of Screen</option><option value="bottom" ${curSticky && curSticky.position !== 'top' ? 'selected' : ''}>⬇️ Bottom of Screen</option></select></div>
-            <div><label class="f" style="margin-top:0">Display Style</label><select class="t" id="cs-style"><option value="stickybot" ${curSticky?.style !== 'author' ? 'selected' : ''}>StickyBot (✓ APP)</option><option value="author" ${curSticky?.style === 'author' ? 'selected' : ''}>Admin Pin</option></select></div>
+            <div><label class="f" style="margin-top:0">Display Style</label><select class="t" id="cs-style"><option value="stickybot" ${curSticky?.style !== 'author' ? 'selected' : ''}>StickyPin (✓ BOT)</option><option value="author" ${curSticky?.style === 'author' ? 'selected' : ''}>Admin Pin</option></select></div>
           </div>
           <label class="f" style="margin-top:2px">Stickied Message Content</label>
           <textarea class="t" id="cs-txt" rows="3" maxlength="2000" placeholder="Enter message to pin permanently in this channel...">${escapeHtml(curSticky?.content || '')}</textarea>
