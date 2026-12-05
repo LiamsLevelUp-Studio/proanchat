@@ -1350,6 +1350,11 @@
       input, textarea, select { font-size: 16px; }
       .msg { gap: 10px; padding: 5px 10px; margin: 10px 4px 0; }
       .msg > div:first-child, .gt { width: 36px; }
+      #sticky-top-slot { padding: 6px 8px 4px; }
+      #sticky-bot-slot { padding: 4px 8px 6px; }
+      .sticky-card { padding: 8px 10px; gap: 9px; }
+      .sticky-card-av { width: 30px; height: 30px; }
+      .sticky-card-body { max-height: 110px; font-size: 13px; }
       .ch { min-height: 42px; padding: 8px 10px; }
       .mm { min-height: 44px; }
       .rbtn { width: 42px; height: 42px; }
@@ -2849,6 +2854,67 @@
 
     #main-split { display: flex; flex: 1; min-height: 0; min-width: 0; position: relative; }
     #chat-col { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+    #sticky-top-slot:empty, #sticky-bot-slot:empty { display: none; }
+    #sticky-top-slot { flex: none; padding: 8px 14px 4px; border-bottom: 1px solid #ffffff12; background: #14151b88; z-index: 4; }
+    #sticky-bot-slot { flex: none; padding: 4px 14px 8px; border-top: 1px solid #ffffff12; background: #14151b88; z-index: 4; }
+    .sticky-card {
+      position: relative;
+      display: flex;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: linear-gradient(95deg, rgba(168, 56, 86, 0.22) 0%, rgba(166, 98, 52, 0.16) 52%, rgba(217, 119, 6, 0.22) 100%), #1a1b22;
+      border: 1px solid #f59e0b38;
+      border-left: 3px solid #f59e0b;
+      box-shadow: 0 4px 16px #00000038;
+    }
+    .sticky-card-av {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sticky-card-main { min-width: 0; flex: 1; }
+    .sticky-card-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+    .sticky-card-name { font-weight: 700; font-size: 14px; color: #fff; }
+    .sticky-app-bdg {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .3px;
+      background: #5865f2;
+      color: #fff;
+      line-height: 1.4;
+    }
+    .sticky-pin-lbl {
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: underline;
+      color: #fff;
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+    .sticky-card-body {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #eceef5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 165px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .sticky-card-acts { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: none; }
+    .sticky-card-acts .b.g { padding: 3px 8px; font-size: 11px; background: #ffffff12; color: #e4e4e7; border: 1px solid #ffffff1a; }
+    .sticky-card-acts .b.g:hover { background: #ffffff22; color: #fff; }
     #side-drawer {
       width: 360px;
       max-width: 92vw;
@@ -3337,6 +3403,7 @@
     let botTokReveal = {};
     let botInviteCache = {};
 
+    const STICKYBOT_AVATAR = 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ff8c1a%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23d93800%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22url(%23g)%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%2238%22%20fill%3D%22%23111%22%3ES%3C%2Ftext%3E%3C%2Fsvg%3E';
     const CURATED_BOTS = [
       {
         id: 'funbox',
@@ -3388,6 +3455,19 @@
           { name: 'choose', description: 'Pick randomly (/choose Pizza | Burgers | Tacos)' },
           { name: 'calc', description: 'Calculate a math expression (/calc (12+8)*3)' },
           { name: 'coinflip', description: 'Flip a coin (Heads or Tails)' }
+        ]
+      },
+      {
+        id: 'stickybot',
+        name: 'StickyBot',
+        avatar: STICKYBOT_AVATAR,
+        script: 'stickybot',
+        bio: 'Sticks important admin messages permanently to the top or bottom of a channel so members always see them.',
+        commands: [
+          { name: 'sticky', description: 'Open sticky pin editor for this channel' },
+          { name: 'sticktop', description: 'Stick a permanent message at the top (/sticktop text)' },
+          { name: 'stickbottom', description: 'Stick a permanent message at the bottom (/stickbottom text)' },
+          { name: 'stickstop', description: 'Remove the sticky message from this channel' }
         ]
       }
     ];
@@ -3530,7 +3610,8 @@
       autoResponders: [],
       installedBots: [],
       botStats: {},
-      botWarns: {}
+      botWarns: {},
+      stickyPins: {}
     });
     const hasIconImg = u => {
       const s = String(u || '').trim();
@@ -3564,6 +3645,9 @@
       m.chanPerms = remoteNewer
         ? { ...base.chanPerms, ...(local.chanPerms || {}), ...(remote.chanPerms || {}) }
         : { ...base.chanPerms, ...(remote.chanPerms || {}), ...(local.chanPerms || {}) };
+      m.stickyPins = remoteNewer
+        ? ((remote.stickyPins && typeof remote.stickyPins === 'object') ? { ...remote.stickyPins } : { ...(local.stickyPins || {}) })
+        : ((local.stickyPins && typeof local.stickyPins === 'object') ? { ...local.stickyPins } : { ...(remote.stickyPins || {}) });
       if (!Array.isArray(m.botCommands)) m.botCommands = [];
       if (!Array.isArray(m.autoResponders)) m.autoResponders = [];
       if (!Array.isArray(m.installedBots)) m.installedBots = [];
@@ -3638,8 +3722,8 @@
           if (!err3) synced = true;
         } catch (e2) {}
       }
-      if (!synced && patch && patch.chanPerms) {
-        toast('Saved locally — run server-settings.sql in Supabase so channel permission overrides apply for all members.');
+      if (!synced && patch && (patch.chanPerms || patch.stickyPins)) {
+        toast('Saved locally — run server-settings.sql in Supabase so sticky pins and overrides sync for all members.');
       }
       if (sl) {
         sl.send({ type: 'broadcast', event: 'srv_meta', payload: next });
@@ -4925,7 +5009,9 @@
           <div id="act-slot"></div>
           <div id="main-split">
            <div id="chat-col">
+            <div id="sticky-top-slot"></div>
             <div id="msgs"></div>
+            <div id="sticky-bot-slot"></div>
             <div id="comp">
              <div id="reply-bar"></div>
              <div id="sel-toolbar" class="sel-toolbar" role="toolbar" aria-label="Text Formatting">
@@ -6018,11 +6104,13 @@
         : '';
       const canDel = m.user_id === me.id || (!m.dm && !curGdm && canCh('manage_messages'));
       const canPin = !m._optimistic && m.content !== '[call]' && (m.dm || curGdm || canCh('manage_messages'));
+      const canSticky = !m._optimistic && m.content !== '[call]' && !m.dm && !curGdm && curCh && !curThread && canAdminSticky();
       const acts = !m._optimistic && m.content !== '[call]' ? `<div class="acts">
         <button class="ib" onclick="event.stopPropagation();setReplyTarget(${m.id})" title="Reply">↩</button>
         <button class="ib" onclick="event.stopPropagation();addMultiQuote(${m.id})" title="Quote">❝</button>
         ${!m.dm && !curGdm && curCh?.kind === 'text' ? `<button class="ib" onclick="event.stopPropagation();createThreadFromMsg(${m.id})" title="Create Thread">🧵</button>` : ''}
         ${canPin ? `<button class="ib" onclick="event.stopPropagation();togglePinMsg(${m.id})" title="${isMsgPinned(m) ? 'Unpin' : 'Pin'}">📌</button>` : ''}
+        ${canSticky ? `<button class="ib" onclick="event.stopPropagation();openStickyModal('${curCh.id}',${JSON.stringify(m.id)})" title="Stick Pin to Top or Bottom of Channel">📍</button>` : ''}
         <button class="ib" onclick="event.stopPropagation();openForwardModal(${m.id})" title="Forward">↪</button>
         ${m.user_id === me.id ? `<button class="ib" onclick="event.stopPropagation();editMsg(${m.id})" title="Edit">✏️</button>` : ''}
         ${canDel ? `<button class="ib" onclick="event.stopPropagation();delMsg(${m.id})" title="Delete">🗑</button>` : ''}
@@ -6142,6 +6230,7 @@
         acts.push(['❝', 'Quote', `closeM();addMultiQuote(${JSON.stringify(m.id)})`]);
         if (!m.dm && !curGdm && curCh?.kind === 'text') acts.push(['🧵', chanThreads.get(m.id) ? 'Open Thread' : 'Create Thread', `closeM();createThreadFromMsg(${JSON.stringify(m.id)})`]);
         if (canPin) acts.push(['📌', isMsgPinned(m) ? 'Unpin Message' : 'Pin Message', `closeM();togglePinMsg(${JSON.stringify(m.id)})`]);
+        if (!m.dm && !curGdm && curCh && !curThread && canAdminSticky()) acts.push(['📍', 'Stick to Top / Bottom', `closeM();openStickyModal('${curCh.id}',${JSON.stringify(m.id)})`]);
         acts.push(['↪', 'Forward Message', `closeM();openForwardModal(${JSON.stringify(m.id)})`]);
         if (m.content) acts.push(['📄', 'Copy Text', `closeM();copyInvite(null,${JSON.stringify(m.content)},'Message copied')`]);
       }
@@ -6467,6 +6556,11 @@
         items.push(it('❝', 'Add to Quote', `addMultiQuote(${id})`));
         if (!m.dm && !curGdm && curCh?.kind === 'text') items.push(it('🧵', 'Open / Create Thread', `createThreadFromMsg(${id})`));
         if (m.dm || curGdm || canCh('manage_messages')) items.push(it('📌', isMsgPinned(m) ? 'Unpin Message' : 'Pin Message', `togglePinMsg(${id})`));
+        if (!m.dm && !curGdm && curCh && !curThread && canAdminSticky()) {
+          items.push(it('⬆️', 'Stick Pin to Top', `stickMessageToChannel(${JSON.stringify(id)},'top')`));
+          items.push(it('⬇️', 'Stick Pin to Bottom', `stickMessageToChannel(${JSON.stringify(id)},'bottom')`));
+          items.push(it('📍', 'Customize Sticky Pin…', `openStickyModal('${curCh.id}',${JSON.stringify(id)})`));
+        }
         items.push(it('↪', 'Forward Message', `openForwardModal(${id})`));
       }
       if (m && m.content && m.content !== '[call]') items.push(it('📄', 'Copy Text', `copyInvite(null,${JSON.stringify(m.content)},'Message copied')`));
@@ -7256,7 +7350,13 @@
         } else if (t === 'servers') {
           const { data } = await supabaseClient.from('servers').select('*').eq('id', id);
           if (!data || !data.length) { toast('This server no longer exists.'); servers = servers.filter(s => s.id !== id); return goHome(); }
-          Object.assign(cur, data[0]); renderRail(); renderSide();
+          Object.assign(cur, data[0]);
+          const rs = (data[0].settings && typeof data[0].settings === 'object') ? data[0].settings : null;
+          if (rs && (rs.meta_ts || 0) >= (S.srvMeta?.[id]?.meta_ts || 0)) {
+            S.srvMeta = { ...(S.srvMeta || {}), [id]: rs };
+            saveS();
+          }
+          renderRail(); renderSide(); renderMembers(); renderChat(true);
         } else if (t === 'server_bots' || t === 'bots') {
           await loadServerBots(id);
         }
@@ -7970,8 +8070,8 @@
             </div>
           </div>
           ${instPresets.map(b => `<div class="frow" style="padding:6px 0">
-            <span style="font-size:18px">${b.avatar}</span>
-            <div style="flex:1"><b>${escapeHtml(b.name)}</b> <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">BOT</span><div class="ts" style="font-size:12px">${b.commands.map(c => '/' + c.name).join(' · ')}</div></div>
+            ${botAvatarCircleHtml(b.avatar, 28, 'bot-av sm')}
+            <div style="flex:1"><b>${escapeHtml(b.name)}</b> <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">✓ APP</span><div class="ts" style="font-size:12px">${b.commands.map(c => '/' + c.name).join(' · ')}</div></div>
             <button class="b r" style="padding:4px 10px;font-size:12px" onclick="toggleCuratedBot('${b.id}','bots')">Remove</button>
           </div>`).join('')}
           ${srvBots.map(b => `<div class="frow" style="padding:6px 0">
@@ -8092,11 +8192,11 @@
           const livePy = srvBots.find(x => (x.name || '').toLowerCase().includes(b.id) || (x.name || '').toLowerCase() === b.name.toLowerCase());
           return `<div class="bot-card">
             <div class="bot-head">
-              <div class="bot-ico">${b.avatar}</div>
+              <div class="bot-ico">${hasIconImg(b.avatar) ? `<img src="${escapeHtml(b.avatar)}" alt="">` : escapeHtml(b.avatar)}</div>
               <div class="bot-meta">
                 <div class="bot-title">
                   <span>${escapeHtml(b.name)}</span>
-                  <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">✓ BOT</span>
+                  <span class="bdg" style="background:#5865f233;color:#a5b4fc;border:1px solid #5865f266">✓ APP</span>
                   <span class="bot-dot ${livePy?.online ? 'on' : ''}">${livePy?.online ? '🟢 Python Live' : '⚡ Instant Ready'}</span>
                 </div>
                 <div class="ts" style="margin-top:4px">${escapeHtml(b.bio)}</div>
@@ -9930,6 +10030,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         el.innerHTML = friendsHtml();
         renderSideDrawer();
         updateActivitySlot();
+        renderStickySlots();
         renderReplyBar();
         return;
       }
@@ -9958,10 +10059,11 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       updateActivitySlot();
       renderSideDrawer();
       renderReplyBar();
-      if (callExpanded) return;
-      if (kind === 'voice') { el.innerHTML = voiceRoomHtml(); mountVideos(); return; }
-      if (kind === 'stage') { el.innerHTML = stageRoomHtml(); mountVideos(); return; }
-      if (kind === 'forum' && !curThread) { el.innerHTML = forumHtml(); return; }
+      if (callExpanded) { renderStickySlots(true); return; }
+      if (kind === 'voice') { renderStickySlots(true); el.innerHTML = voiceRoomHtml(); mountVideos(); return; }
+      if (kind === 'stage') { renderStickySlots(true); el.innerHTML = stageRoomHtml(); mountVideos(); return; }
+      if (kind === 'forum' && !curThread) { renderStickySlots(true); el.innerHTML = forumHtml(); return; }
+      renderStickySlots();
       $('#inp').disabled = !!locked;
       $('#inp').placeholder = locked ? 'You do not have permission to send messages in this channel' : isGdm ? `Message ${curGdm.name || 'Group DM'}` : isDM ? `Message @${dmWith.username}` : curThread ? 'Reply to this post' : `Message ${ICON[kind] || '#'}${curCh?.name || ''}`;
       const bottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120 || !keep;
@@ -10130,6 +10232,20 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         return toast('You do not have permission to send messages in this channel.');
       }
       if (t.length > 4000) return toast('Messages are limited to 4000 characters.');
+      if (cur && curCh && !dmWith && !curGdm && !curThread && /^\?(?:stick|sticky|stickstart|sticktop|stickbottom|stickstop|stickremove)(?:\s|$)/i.test(t)) {
+        const sm = /^\?(stick|sticky|stickstart|sticktop|stickbottom|stickstop|stickremove)(?:\s+([\s\S]*))?$/i.exec(t);
+        if (sm) {
+          if (!canAdminSticky(me.id)) {
+            toast('Only server administrators can manage channel sticky pins.');
+            return;
+          }
+          const sub = sm[1].toLowerCase(), body = (sm[2] || '').trim();
+          inp.value = ''; inp.style.height = ''; $('#cnt').textContent = ''; $('#cbox')?.classList.remove('has-txt');
+          if ($('#eauto')) $('#eauto').classList.remove('on');
+          await handleStickyCommand(sub, body);
+          return;
+        }
+      }
       if (t.startsWith('/') && !t.startsWith('//')) {
         const handled = await runSlashCommand(t);
         if (handled) {
@@ -10755,7 +10871,9 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const installedKeys = cur ? (srvMeta(cur).installedBots || []) : [];
       const curatedCmds = [];
       CURATED_BOTS.forEach(b => {
-        if (!installedKeys.includes(b.id)) return;
+        if (b.id === 'stickybot') {
+          if (!cur || dmWith || curGdm || !canAdminSticky()) return;
+        } else if (!installedKeys.includes(b.id)) return;
         b.commands.forEach(sc => {
           if (seenNames.has(sc.name)) return;
           seenNames.add(sc.name);
@@ -10955,6 +11073,18 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
           }
         }
         openPollModal(rest);
+        return true;
+      }
+      if (['sticky', 'stickstart', 'sticktop', 'stickbottom', 'stickstop', 'stickremove'].includes(cmd)) {
+        if (!cur || !curCh || dmWith || curGdm) {
+          toast('Sticky pins can only be used inside server channels.');
+          return true;
+        }
+        if (!canAdminSticky(me?.id)) {
+          toast('Only server administrators can set or remove sticky pins.');
+          return true;
+        }
+        await handleStickyCommand(cmd, raw.slice(1 + (parts[0] || '').length).trim());
         return true;
       }
       if (cur) {
@@ -11332,8 +11462,206 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       } catch (e) {}
       m.pinned = pinned;
       try { if (rt) rt.send({ type: 'broadcast', event: 'pin_msg', payload: { id: m.id, pinned } }); } catch (e) {}
-      toast(pinned ? 'Message pinned!' : 'Message unpinned');
+      toast(pinned ? (cur && !dmWith && !curGdm && canAdminSticky() && !getChannelSticky(curCh?.id) ? 'Message pinned! Open 📌 or right-click → Stick to Top/Bottom to keep it visible on screen.' : 'Message pinned!') : 'Message unpinned');
       renderChat(true);
+    }
+
+    function canAdminSticky(uid = permTestUid || me?.id) {
+      if (!cur || !uid) return false;
+      if (cur.owner_id === uid) return true;
+      const uRoles = roles.filter(r => memberRoles.some(m => m.user_id === uid && m.role_id === r.id));
+      return uRoles.some(r => (r.perms || []).includes('administrator'));
+    }
+
+    function getChannelSticky(chId = curCh?.id) {
+      if (!cur || !chId || dmWith || curGdm || curThread) return null;
+      const st = srvMeta(cur).stickyPins?.[chId];
+      if (!st || !st.content || !String(st.content).trim()) return null;
+      return { position: st.position === 'top' ? 'top' : 'bottom', style: st.style === 'author' ? 'author' : 'stickybot', ...st };
+    }
+
+    async function setChannelSticky(chId, stickyObj) {
+      if (!cur || !chId || !canAdminSticky(me?.id)) {
+        toast('Only server administrators can modify sticky pins.');
+        return false;
+      }
+      const curPins = { ...(srvMeta(cur).stickyPins || {}) };
+      if (stickyObj && String(stickyObj.content || '').trim()) {
+        curPins[chId] = {
+          content: String(stickyObj.content).trim(),
+          position: stickyObj.position === 'top' ? 'top' : 'bottom',
+          style: stickyObj.style === 'author' ? 'author' : 'stickybot',
+          messageId: stickyObj.messageId || null,
+          authorId: stickyObj.authorId || me.id,
+          authorName: stickyObj.authorName || me.username,
+          authorAvatar: stickyObj.authorAvatar || me.avatar_url || '',
+          updatedAt: new Date().toISOString(),
+          updatedBy: me.username
+        };
+      } else {
+        delete curPins[chId];
+      }
+      await saveSrvMeta({ stickyPins: curPins });
+      const chName = channels.find(c => c.id === chId)?.name || 'channel';
+      logAudit(stickyObj ? 'Sticky Pin Set' : 'Sticky Pin Removed', '#' + chName, { position: stickyObj?.position || 'off' });
+      renderStickySlots();
+      if (sideDrawer === 'pins') renderSideDrawer();
+      return true;
+    }
+
+    async function stickMessageToChannel(msgId, position = 'bottom', style = 'stickybot') {
+      if (!cur || !curCh || !canAdminSticky(me?.id)) return toast('Only server administrators can set sticky pins.');
+      const m = msgs.find(x => String(x.id) === String(msgId));
+      if (!m) return;
+      if (!isMsgPinned(m)) await togglePinMsg(m.id);
+      const meta = getMsgMeta(m);
+      const p = members.find(u => u.id === m.user_id) || m.profiles || fastProfileFor(m.user_id) || {};
+      const text = (m.content || '').trim() || (m.attachment_name ? `📎 Attachment: ${m.attachment_name}` : '');
+      if (!text) return toast('This message has no text to stick.');
+      await setChannelSticky(curCh.id, {
+        content: text,
+        position,
+        style,
+        messageId: m.id,
+        authorId: m.user_id,
+        authorName: (meta.botName || p.username || 'Admin'),
+        authorAvatar: (meta.botAvatar || p.avatar_url || '')
+      });
+      toast(`Stickied to ${position === 'top' ? 'Top' : 'Bottom'} of #${curCh.name}!`);
+    }
+
+    async function handleStickyCommand(cmd, body) {
+      if (!curCh) return;
+      if (cmd === 'stickstop' || cmd === 'stickremove') {
+        await setChannelSticky(curCh.id, null);
+        toast(`Sticky pin removed from #${curCh.name}`);
+        return;
+      }
+      if (cmd === 'sticky' && !body) {
+        openStickyModal(curCh.id);
+        return;
+      }
+      const curSt = getChannelSticky(curCh.id);
+      const pos = cmd === 'sticktop' ? 'top' : cmd === 'stickbottom' ? 'bottom' : (curSt?.position || 'bottom');
+      if (!body) {
+        openStickyModal(curCh.id, null, pos);
+        return;
+      }
+      await setChannelSticky(curCh.id, { content: body, position: pos, style: 'stickybot' });
+      toast(`StickyBot pinned to ${pos === 'top' ? 'top' : 'bottom'} of #${curCh.name}!`);
+    }
+
+    function openStickyModal(chId = curCh?.id, prefillMsgId = null, forcedPos = null) {
+      if (!cur || !chId || !canAdminSticky(me?.id)) return toast('Only server administrators can edit sticky pins.');
+      const ch = channels.find(x => x.id === chId) || curCh;
+      const existing = srvMeta(cur).stickyPins?.[chId] || null;
+      const preMsg = prefillMsgId ? msgs.find(x => String(x.id) === String(prefillMsgId)) : null;
+      const preMsgMeta = preMsg ? getMsgMeta(preMsg) : {};
+      const preMsgProf = preMsg ? (members.find(u => u.id === preMsg.user_id) || preMsg.profiles || fastProfileFor(preMsg.user_id) || {}) : {};
+      const initContent = preMsg
+        ? ((preMsg.content || '').trim() || (preMsg.attachment_name ? `📎 Attachment: ${preMsg.attachment_name}` : ''))
+        : (existing?.content || '');
+      const initPos = forcedPos || existing?.position || 'bottom';
+      const initStyle = existing?.style || 'stickybot';
+      const pinnedChoices = msgs.filter(m => isMsgPinned(m) && (m.content || m.attachment_name)).slice(-8).reverse();
+      modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button>
+        <h2>📍 Channel Sticky Pin</h2>
+        <p class="ts" style="margin-top:0">Stays visible at all times for everyone in <b>#${escapeHtml(ch?.name || 'channel')}</b>. Regular members cannot dismiss or remove it.</p>
+        <label class="f">Pin Position on Screen</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <label class="card2" style="margin:0;padding:10px;cursor:pointer;display:flex;align-items:center;gap:8px">
+            <input type="radio" name="st-pos" value="top" ${initPos === 'top' ? 'checked' : ''}>
+            <div><b style="font-size:13px">⬆️ Top of Screen</b><div class="ts" style="font-size:11px">Always docked below channel header</div></div>
+          </label>
+          <label class="card2" style="margin:0;padding:10px;cursor:pointer;display:flex;align-items:center;gap:8px">
+            <input type="radio" name="st-pos" value="bottom" ${initPos !== 'top' ? 'checked' : ''}>
+            <div><b style="font-size:13px">⬇️ Bottom of Screen</b><div class="ts" style="font-size:11px">Always docked above message box</div></div>
+          </label>
+        </div>
+        <label class="f">Display Style</label>
+        <select class="t" id="st-style" style="margin-bottom:10px">
+          <option value="stickybot" ${initStyle !== 'author' ? 'selected' : ''}>StickyBot (✓ APP) — Discord StickyBot style</option>
+          <option value="author" ${initStyle === 'author' ? 'selected' : ''}>Admin / Original Author Pin</option>
+        </select>
+        ${pinnedChoices.length ? `<label class="f">Or Fill From Channel Pins</label>
+        <select class="t" id="st-pin-pick" style="margin-bottom:10px" onchange="if(this.value){$('#st-txt').value=this.value}">
+          <option value="">Choose a pinned message to stick…</option>
+          ${pinnedChoices.map(pm => `<option value="${escapeHtml(pm.content || '')}">${escapeHtml((pm.profiles?.username || 'User') + ': ' + (pm.content || '[Attachment]').slice(0, 55))}</option>`).join('')}
+        </select>` : ''}
+        <label class="f">Stickied Message Content</label>
+        <textarea class="t" id="st-txt" rows="5" maxlength="2000" placeholder="Stickied Message:&#10;Read rules before posting...">${escapeHtml(initContent)}</textarea>
+        <input type="hidden" id="st-mid" value="${escapeHtml(String(preMsg ? preMsg.id : (existing?.messageId || '')))}">
+        <input type="hidden" id="st-aname" value="${escapeHtml(String(preMsg ? (preMsgMeta.botName || preMsgProf.username || me.username) : (existing?.authorName || me.username)))}">
+        <input type="hidden" id="st-aav" value="${escapeHtml(String(preMsg ? (preMsgMeta.botAvatar || preMsgProf.avatar_url || '') : (existing?.authorAvatar || me.avatar_url || '')))}">
+        <div class="row">
+          ${existing ? `<button type="button" class="b r" onclick="closeM();setChannelSticky('${chId}',null);toast('Sticky pin removed')">Unstick</button>` : ''}
+          <button type="button" class="b g" onclick="closeM()">Cancel</button>
+          <button type="button" class="b" onclick="saveStickyModal('${chId}')">Save Sticky Pin</button>
+        </div>`);
+    }
+
+    async function saveStickyModal(chId) {
+      const content = ($('#st-txt')?.value || '').trim();
+      const pos = document.querySelector('input[name="st-pos"]:checked')?.value || 'bottom';
+      const style = $('#st-style')?.value || 'stickybot';
+      if (!content) return toast('Enter a message to stick to the channel (or click Unstick).');
+      const ok = await setChannelSticky(chId, {
+        content,
+        position: pos,
+        style,
+        messageId: $('#st-mid')?.value || null,
+        authorName: $('#st-aname')?.value || me.username,
+        authorAvatar: $('#st-aav')?.value || ''
+      });
+      if (ok) {
+        closeM();
+        toast(`Stickied to ${pos === 'top' ? 'Top' : 'Bottom'} of channel!`);
+      }
+    }
+
+    function renderStickySlots(forceClear = false) {
+      const topEl = $('#sticky-top-slot'), botEl = $('#sticky-bot-slot');
+      if (!topEl || !botEl) return;
+      const st = forceClear ? null : getChannelSticky();
+      if (!st) { topEl.innerHTML = ''; botEl.innerHTML = ''; return; }
+      const isBotStyle = st.style !== 'author';
+      const isAdmin = canAdminSticky();
+      const avHtml = isBotStyle
+        ? `<img src="${STICKYBOT_AVATAR}" alt="StickyBot" style="width:100%;height:100%;object-fit:cover">`
+        : (hasIconImg(st.authorAvatar)
+          ? `<img src="${escapeHtml(st.authorAvatar)}" alt="" style="width:100%;height:100%;object-fit:cover">`
+          : `<div class="av" style="width:100%;height:100%;font-size:14px">${escapeHtml((st.authorName || 'A').slice(0, 2).toUpperCase())}</div>`);
+      const nameHtmlStr = isBotStyle ? 'StickyBot' : escapeHtml(st.authorName || 'Administrator');
+      const badgeHtml = isBotStyle
+        ? `<span title="Official Sticky Pin">🛡️</span><span class="sticky-app-bdg">✓ APP</span>`
+        : `<span class="sticky-app-bdg">📌 PINNED BY ADMIN</span>`;
+      const jumpAvailable = st.messageId && msgs.some(x => String(x.id) === String(st.messageId));
+      const adminBtns = isAdmin ? `<div class="sticky-card-acts">
+        <button type="button" class="b g" onclick="setChannelSticky('${curCh.id}',{...getChannelSticky('${curCh.id}'),position:'${st.position === 'top' ? 'bottom' : 'top'}'})" title="Move sticky pin to ${st.position === 'top' ? 'bottom' : 'top'} of screen">${st.position === 'top' ? '⬇️ Bottom' : '⬆️ Top'}</button>
+        <button type="button" class="b g" onclick="openStickyModal('${curCh.id}')" title="Edit Sticky Pin">✏️</button>
+        <button type="button" class="b g" onclick="setChannelSticky('${curCh.id}',null);toast('Sticky pin removed')" title="Unstick from channel">Unstick</button>
+      </div>` : '';
+      const cardHtml = `<div class="sticky-card" role="region" aria-label="Stickied Message">
+        <div class="sticky-card-av">${avHtml}</div>
+        <div class="sticky-card-main">
+          <div class="sticky-card-head">
+            <span class="sticky-card-name">${nameHtmlStr}</span>
+            ${badgeHtml}
+            ${st.updatedAt ? `<span class="ts" style="font-size:11px">${formatDateTime(st.updatedAt)}</span>` : ''}
+            ${jumpAvailable ? `<button type="button" class="b g" style="padding:1px 7px;font-size:11px" onclick="jumpToMessage('${escapeHtml(String(st.messageId))}')">Jump ↗</button>` : ''}
+            ${adminBtns}
+          </div>
+          <div class="sticky-pin-lbl">Stickied Message:</div>
+          <div class="sticky-card-body mc">${fmtText(st.content)}</div>
+        </div>
+      </div>`;
+      if (st.position === 'top') {
+        topEl.innerHTML = cardHtml;
+        botEl.innerHTML = '';
+      } else {
+        botEl.innerHTML = cardHtml;
+        topEl.innerHTML = '';
+      }
     }
 
     function togglePinsDrawer() {
@@ -11410,12 +11738,34 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       box.classList.add('on');
       if (sideDrawer === 'pins') {
         const pinnedMsgs = msgs.filter(m => isMsgPinned(m)).reverse();
-        box.innerHTML = `<div class="sd-hd"><b>📌 Pinned Messages (${pinnedMsgs.length})</b><button class="ib" onclick="closeSideDrawer()">✕</button></div>
+        const curSticky = getChannelSticky();
+        const isStickyAdm = cur && curCh && !dmWith && !curGdm && !curThread && canAdminSticky();
+        const stickyHdr = curSticky ? `<div class="pin-card" style="margin:8px 12px 0;border-color:#f59e0b66;background:linear-gradient(95deg,rgba(245,158,11,.14),rgba(168,85,247,.1))">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+            <b style="font-size:12px;color:#fbbf24">📍 ALWAYS VISIBLE (${curSticky.position === 'top' ? 'TOP' : 'BOTTOM'})</b>
+            <span style="flex:1"></span>
+            ${isStickyAdm ? `<button class="b g" style="padding:2px 7px;font-size:11px" onclick="openStickyModal('${curCh.id}')">Edit</button><button class="b r" style="padding:2px 7px;font-size:11px" onclick="setChannelSticky('${curCh.id}',null)">Unstick</button>` : ''}
+          </div>
+          <div style="font-size:12px;white-space:pre-wrap;word-break:break-word;max-height:70px;overflow:hidden">${escapeHtml(curSticky.content)}</div>
+        </div>` : '';
+        box.innerHTML = `<div class="sd-hd"><b>📌 Pinned Messages (${pinnedMsgs.length})</b>${isStickyAdm ? `<button class="b g" style="padding:3px 8px;font-size:11px;margin-left:auto;margin-right:6px" onclick="openStickyModal('${curCh.id}')">+ Sticky</button>` : ''}<button class="ib" onclick="closeSideDrawer()">✕</button></div>
+          ${stickyHdr}
           <div style="padding:8px 12px 0"><input class="t" id="pin-q" placeholder="Filter pinned messages..." oninput="renderPinsFilter()" style="padding:7px 10px;font-size:13px"></div>
-          <div class="sd-bd" id="pin-list">${pinnedMsgs.length ? pinnedMsgs.map(m => `<div class="pin-card" data-q="${escapeHtml((m.content || '').toLowerCase())}">
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">${avatarHtml(m.profiles || fastProfileFor(m.user_id), 22)}<b style="font-size:13px">${escapeHtml(m.profiles?.username || 'User')}</b><span style="font-size:11px;color:var(--mute);flex:1">${new Date(m.created_at).toLocaleDateString()}</span><button class="b g" style="padding:2px 8px;font-size:11px" onclick="jumpToMessage('${escapeHtml(String(m.id))}')">Jump</button></div>
-            <div style="font-size:13px;word-break:break-word">${escapeHtml(m.content || '[Attachment]')}</div>
-          </div>`).join('') : '<div style="padding:20px;color:var(--mute);text-align:center">No pinned messages in this chat yet. Hover a message and click 📌 to pin it.</div>'}</div>`;
+          <div class="sd-bd" id="pin-list">${pinnedMsgs.length ? pinnedMsgs.map(m => {
+            const isStuck = curSticky && String(curSticky.messageId) === String(m.id);
+            return `<div class="pin-card" data-q="${escapeHtml((m.content || '').toLowerCase())}">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">${avatarHtml(m.profiles || fastProfileFor(m.user_id), 22)}<b style="font-size:13px">${escapeHtml(m.profiles?.username || 'User')}</b><span style="font-size:11px;color:var(--mute);flex:1">${new Date(m.created_at).toLocaleDateString()}</span><button class="b g" style="padding:2px 8px;font-size:11px" onclick="jumpToMessage('${escapeHtml(String(m.id))}')">Jump</button></div>
+              <div style="font-size:13px;word-break:break-word">${escapeHtml(m.content || '[Attachment]')}</div>
+              ${isStickyAdm ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+                ${isStuck
+                  ? `<span class="bdg" style="background:#f59e0b22;color:#fbbf24;border:1px solid #f59e0b55">📍 Stuck to ${curSticky.position === 'top' ? 'Top' : 'Bottom'}</span>
+                     <button class="b g" style="padding:2px 8px;font-size:11px" onclick="setChannelSticky('${curCh.id}',{...getChannelSticky('${curCh.id}'),position:'${curSticky.position === 'top' ? 'bottom' : 'top'}'})">Move ${curSticky.position === 'top' ? 'Bottom' : 'Top'}</button>
+                     <button class="b r" style="padding:2px 8px;font-size:11px" onclick="setChannelSticky('${curCh.id}',null)">Unstick</button>`
+                  : `<button class="b g" style="padding:2px 8px;font-size:11px" onclick="stickMessageToChannel(${JSON.stringify(m.id)},'top')">⬆️ Stick Top</button>
+                     <button class="b g" style="padding:2px 8px;font-size:11px" onclick="stickMessageToChannel(${JSON.stringify(m.id)},'bottom')">⬇️ Stick Bottom</button>`}
+              </div>` : ''}
+            </div>`;
+          }).join('') : '<div style="padding:20px;color:var(--mute);text-align:center">No pinned messages in this chat yet. Hover a message and click 📌 to pin it.</div>'}</div>`;
       } else if (sideDrawer === 'thread' && sideThread) {
         box.innerHTML = `<div class="sd-hd"><b>🧵 ${escapeHtml(sideThread.title)}</b><button class="ib" title="Start Thread Voice Huddle" onclick="startThreadHuddle(${sideThread.id})">🎧</button><button class="ib" onclick="closeSideDrawer()">✕</button></div>
           <div class="sd-bd" id="thr-list">${sideThreadMsgs.length ? sideThreadMsgs.map(m => `<div class="pin-card">
@@ -11878,6 +12228,8 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         ...roles.map(r => ({ key: 'role:' + r.id, label: '🛡️ Role: ' + r.name })),
         ...members.filter(m => m.id !== cur.owner_id).map(m => ({ key: 'mem:' + m.id, label: '@' + m.username }))
       ];
+      const curSticky = srvMeta(cur).stickyPins?.[id] || null;
+      const isStickyAdm = canAdminSticky(me?.id);
       modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button><h2>Channel settings</h2><p>${ICON[c.kind] || '#'} ${escapeHtml(c.name)}</p>
         <label class="f">Channel type</label><select class="t" id="ck">${kindOptions(c.kind)}</select>
         <label class="f">Channel name</label><input class="t" id="cn" value="${escapeHtml(c.name)}">
@@ -11885,6 +12237,18 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         <label class="f">Topic</label><input class="t" id="ct" maxlength="120" value="${escapeHtml(c.topic || '')}">
         <div class="lockrow"><div><b>🔒 Private Channel</b><small>Only you and the roles you choose will be able to view this channel.</small></div><input type="checkbox" class="tg" id="cpv" ${c.private ? 'checked' : ''} onchange="$('#crl').style.display=this.checked?'block':'none'"></div>
         <div id="crl" style="display:${c.private ? 'block' : 'none'}">${roleChecks(sel)}</div>
+        ${isStickyAdm ? `<div class="card2" style="margin-top:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <b>📍 Always-Visible Sticky Pin</b>
+            <small style="color:var(--mute)">Locked so members cannot remove it</small>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+            <div><label class="f" style="margin-top:0">Screen Position</label><select class="t" id="cs-pos"><option value="off" ${!curSticky ? 'selected' : ''}>Off</option><option value="top" ${curSticky?.position === 'top' ? 'selected' : ''}>⬆️ Top of Screen</option><option value="bottom" ${curSticky && curSticky.position !== 'top' ? 'selected' : ''}>⬇️ Bottom of Screen</option></select></div>
+            <div><label class="f" style="margin-top:0">Display Style</label><select class="t" id="cs-style"><option value="stickybot" ${curSticky?.style !== 'author' ? 'selected' : ''}>StickyBot (✓ APP)</option><option value="author" ${curSticky?.style === 'author' ? 'selected' : ''}>Admin Pin</option></select></div>
+          </div>
+          <label class="f" style="margin-top:2px">Stickied Message Content</label>
+          <textarea class="t" id="cs-txt" rows="3" maxlength="2000" placeholder="Enter message to pin permanently in this channel...">${escapeHtml(curSticky?.content || '')}</textarea>
+        </div>` : ''}
         <div class="card2" style="margin-top:12px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
             <b>🔐 Role &amp; Member Permission Overrides</b>
@@ -13082,7 +13446,21 @@ if __name__ == "__main__":
       if (u.private && rids.length) await supabaseClient.from('channel_roles').insert(rids.map(role_id => ({ channel_id: id, role_id })));
       if (u.private) chanRolesMap.set(id, rids); else chanRolesMap.delete(id);
       const chanPerms = { ...(srvMeta(cur).chanPerms || {}), [id]: __chOvDraft };
-      await saveSrvMeta({ chanPerms });
+      const metaPatch = { chanPerms };
+      if ($('#cs-pos') && canAdminSticky(me?.id)) {
+        const stickyPins = { ...(srvMeta(cur).stickyPins || {}) };
+        const stPos = $('#cs-pos').value;
+        const stTxt = ($('#cs-txt')?.value || '').trim();
+        const stStyle = $('#cs-style')?.value || 'stickybot';
+        if (stPos !== 'off' && stTxt) {
+          const prev = stickyPins[id] || {};
+          stickyPins[id] = { ...prev, content: stTxt, position: stPos === 'top' ? 'top' : 'bottom', style: stStyle === 'author' ? 'author' : 'stickybot', authorName: prev.authorName || me.username, authorAvatar: prev.authorAvatar || me.avatar_url || '', updatedAt: new Date().toISOString(), updatedBy: me.username };
+        } else {
+          delete stickyPins[id];
+        }
+        metaPatch.stickyPins = stickyPins;
+      }
+      await saveSrvMeta(metaPatch);
       Object.assign(channels.find(x => x.id === id), u);
       if (curCh?.id === id) curCh = channels.find(x => x.id === id);
       watchVoice();
