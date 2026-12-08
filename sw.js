@@ -30,6 +30,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+  if (req.cache === 'no-store' || req.cache === 'reload') return;
   const url = new URL(req.url);
 
   // Cache immutable versioned CDN dependencies (e.g. supabase-js@2.45.4) cache-first
