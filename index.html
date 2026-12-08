@@ -3478,7 +3478,23 @@
       return `hsl(${h} 50% 45%)`;
     };
     const avatarHtml = (p, n = 40) => p?.avatar_url ? `<img class="av" style="width:${n}px;height:${n}px" src="${escapeHtml(p.avatar_url)}" alt="">` : `<div class="av" style="width:${n}px;height:${n}px;background:${colorFromName(p?.username)};font-size:${n * .42}px">${escapeHtml((p?.username || '?')[0].toUpperCase())}</div>`;
-    const BADGES = { owner: ['👑', 'Server owner'], tester: ['🧪', 'Tester'], og: ['OG', 'OG: an early Proanchat member'], site_owner: ['💎', 'Founder of Proanchat'] };
+    const BADGES = {
+      owner: ['👑', 'Server owner'],
+      tester: ['🧪', 'Tester'],
+      og: ['OG', 'OG member'],
+      site_owner: ['💎', 'Founder of Proanchat'],
+      devkit: ['⚡', 'DevKit (Python Bot Host)'],
+      supporter_1: ['🥉', 'Supporter · Bronze (1 mo)'],
+      supporter_3: ['🥈', 'Supporter · Silver (3 mo)'],
+      supporter_6: ['🥇', 'Supporter · Gold (6 mo)'],
+      supporter_12: ['💎', 'Supporter · Diamond (1 yr)'],
+      plus_1: ['🔥', 'Plus · Bronze (1 mo)'],
+      plus_3: ['🚀', 'Plus · Silver (3 mo)'],
+      plus_6: ['⭐', 'Plus · Gold (6 mo)'],
+      plus_12: ['❄️', 'Plus · Frost (1 yr)'],
+      plus_24: ['💖', 'Plus · Ruby (2 yr)'],
+      plus_60: ['🌙', 'Plus · Amethyst (5 yr)']
+    };
     const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#99aab5';
     const parseCustomBadge = k => {
       if (typeof k !== 'string' || !k.startsWith('cb:')) return null;
@@ -3514,12 +3530,24 @@
     };
     const renderOneBadge = (k, full) => {
       if (BADGES[k]) {
-        return `<span class="bdg ${k}" title="${escapeHtml(BADGES[k][1])}">${BADGES[k][0]}${k === 'site_owner' ? (full ? ' Proanchat Founder' : ' FOUNDER') : full && k !== 'og' ? ' ' + BADGES[k][1] : ''}</span>`;
+        const [em, desc] = BADGES[k];
+        if (k === 'devkit') {
+          return `<span class="bdg custom" style="background:#23a5592b;color:#4ade80;border-color:#23a55966" title="${escapeHtml(desc)}"><span class="bdg-ico" style="background:none;font-size:12px">${em}</span>${full ? ' DevKit' : ''}</span>`;
+        }
+        if (k.startsWith('supporter_')) {
+          const tierName = k === 'supporter_1' ? 'Bronze' : k === 'supporter_3' ? 'Silver' : k === 'supporter_6' ? 'Gold' : 'Diamond';
+          return `<span class="bdg custom" style="background:#5865f22b;color:#818cf8;border-color:#5865f266" title="${escapeHtml(desc)}"><span class="bdg-ico" style="background:none;font-size:12px">${em}</span>${full ? ' Supporter ' + tierName : ''}</span>`;
+        }
+        if (k.startsWith('plus_')) {
+          const plusName = k === 'plus_1' ? 'Bronze' : k === 'plus_3' ? 'Silver' : k === 'plus_6' ? 'Gold' : k === 'plus_12' ? 'Frost' : k === 'plus_24' ? 'Ruby' : 'Amethyst';
+          return `<span class="bdg custom" style="background:#ff5a3c2b;color:#ff786e;border-color:#ff5a3c66" title="${escapeHtml(desc)}"><span class="bdg-ico" style="background:none;font-size:12px">${em}</span>${full ? ' Plus ' + plusName : ''}</span>`;
+        }
+        return `<span class="bdg ${k}" title="${escapeHtml(desc)}">${em}${full ? ' ' + desc : ''}</span>`;
       }
       const cb = parseCustomBadge(k);
       if (!cb) return '';
       const ico = badgeIconHtml(cb.icon);
-      const txt = cb.label ? escapeHtml(cb.label) : (full && cb.title ? escapeHtml(cb.title) : '');
+      const txt = full && cb.label ? escapeHtml(cb.label) : '';
       const style = isDarkHex(cb.color)
         ? `background:${cb.color};color:#ffffff;border-color:#ffffff33`
         : `background:${cb.color}2b;color:${cb.color};border-color:${cb.color}66`;
@@ -3548,10 +3576,9 @@
     const visibleBadges = (p, includeServerOwner = true) => {
       const hidden = hiddenBadgeSet(p);
       if (hidden.has('*')) return [];
-      const base = [...(includeServerOwner && cur && cur.owner_id === p?.id ? ['owner'] : []), ...ownedBadges(p)];
-      return base
-        .filter(k => !hidden.has(k))
-        .sort((a, b) => (b === 'site_owner') - (a === 'site_owner'));
+      const base = [...(includeServerOwner && cur && cur.owner_id === p?.id ? ['owner'] : []), ...ownedBadges(p)]
+        .filter(k => !hidden.has(k));
+      return base;
     };
     const badgePills = (p, full) => visibleBadges(p, true).map(k => renderOneBadge(k, full)).join('');
     const roleColor = uid => { if (!cur) return null; const r = roles.find(x => memberRoles.some(m => m.user_id === uid && m.role_id === x.id)); return r ? safeColor(r.color) : null; };
@@ -16516,26 +16543,25 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
     function toggleTestTier(tier) {
       activeTestTier = activeTestTier === tier ? 'none' : tier;
       toast(`Test Subscription Tier set to: ${activeTestTier.toUpperCase()}`);
-      if (typeof subscriptionsPageHtml === 'function' && $('#sub-panel')) {
-        $('#sub-panel').outerHTML = subscriptionsPageHtml();
+      if (typeof subscriptionTestsPageHtml === 'function' && $('#sub-tests-panel')) {
+        $('#sub-tests-panel').outerHTML = subscriptionTestsPageHtml();
       }
     }
 
-    function subscriptionsPageHtml() {
-      const isOwnerOrMgr = canAccessManagerTab();
-      return `<div id="sub-panel">
-        <p class="ts">Monetization &amp; Subscription management. Visible exclusively to <b>Proanfun</b> (Owner) and the assigned <b>Site Manager</b>.</p>
+    function subscriptionTestsPageHtml() {
+      return `<div id="sub-tests-panel">
+        <p class="ts">Subscription Tests &amp; Preview Hub. Visible exclusively to <b>Proanfun</b> (Owner) and the assigned <b>Site Manager</b>.</p>
         
         <div class="card2" style="border:1px solid #38bdf844;background:#38bdf80d;margin-bottom:14px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
             <div>
               <b style="color:var(--brand);display:flex;align-items:center;gap:6px">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-                Owner &amp; Manager Free Testing Hub
+                Staging &amp; Tier Testing Sandbox
               </b>
-              <small class="ts" style="display:block;margin-top:4px">You and your Site Manager get all tiers completely free. Switch active testing tiers below instantly. DevKit stacks with Supporter &amp; Pro.</small>
+              <small class="ts" style="display:block;margin-top:4px">Switch active test tiers below instantly. DevKit stacks with Supporter &amp; Pro.</small>
             </div>
-            <span class="mgr-pill" style="background:#38bdf822;color:#38bdf8;border:1px solid #38bdf855">Free Testing Active</span>
+            <span class="mgr-pill" style="background:#38bdf822;color:#38bdf8;border:1px solid #38bdf855">Test Sandbox Active</span>
           </div>
           <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
             <button class="b ${activeTestTier === 'none' ? '' : 'g'}" style="padding:5px 12px;font-size:12px" onclick="toggleTestTier('none')">No Sub (Free)</button>
@@ -16546,79 +16572,120 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
           </div>
         </div>
 
-        <div class="card2" style="margin-bottom:14px">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-            <b>Planned Membership Tiers (Stackable)</b>
-            <span class="ts">Perks ready for deployment</span>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:12px">
+        <div class="card2">
+          <b>Planned Membership Tiers (Stackable)</b>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:12px;margin-top:10px">
             <div class="card2" style="border:1px solid var(--green);background:#23a5590d;padding:14px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                <b style="color:var(--green)">DevKit Tier (Exclusive)</b>
-                <span class="mgr-pill" style="background:#23a55922;color:var(--green)">£1 / mo</span>
-              </div>
-              <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;color:var(--mute);line-height:1.6">
-                <li>24/7 Python Bot Cloud Hosting Sandbox</li>
-                <li>Live Bot Error Logs &amp; Auto Health Checks</li>
-                <li><b>Stackable:</b> Stays active even when combined with Supporter or Pro subscriptions</li>
-              </ul>
-              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'devkit' || activeTestTier === 'devkit+pro' ? '✓ Currently Active (Free Test)' : 'Tier Ready'}</button>
+              <b>DevKit Tier (£1/mo)</b>
+              <p class="ts" style="margin:4px 0 8px">24/7 Python Bot Hosting Sandbox</p>
+              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'devkit' || activeTestTier === 'devkit+pro' ? '✓ Active Test' : 'Ready'}</button>
             </div>
             <div class="card2" style="border:1px solid var(--border);padding:14px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                <b>Proanchat Supporter</b>
-                <span class="mgr-pill" style="background:#5865f222;color:#5865f2">$2.99 / mo</span>
-              </div>
-              <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;color:var(--mute);line-height:1.6">
-                <li>50 MB File Uploads (up from 10 MB)</li>
-                <li>5 GB Cloud Storage &amp; 1-year file retention</li>
-                <li>100 Emoji &amp; Sticker slots, 24 Soundboard sounds</li>
-                <li>1080p 60 fps Streaming &amp; 1-minute Clips</li>
-              </ul>
-              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'supporter' ? '✓ Currently Active (Free Test)' : 'Tier Ready'}</button>
+              <b>Supporter ($2.99/mo)</b>
+              <p class="ts" style="margin:4px 0 8px">50MB uploads &amp; 5GB storage</p>
+              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'supporter' ? '✓ Active Test' : 'Ready'}</button>
             </div>
             <div class="card2" style="border:1px solid #ff5a3c66;background:#ff5a3c08;padding:14px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                <b style="color:#ff6b78">Proanchat Plus (Pro)</b>
-                <span class="mgr-pill owner">$4.99 / mo</span>
-              </div>
-              <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;color:var(--mute);line-height:1.6">
-                <li>Animated GIF Avatars &amp; Banners</li>
-                <li>1 GB Large File Uploads &amp; 50 GB Cloud Storage</li>
-                <li>250 Emoji &amp; Sticker slots, 48 Soundboard sounds</li>
-                <li>4K 60 fps Streaming &amp; 2-minute Clips</li>
-              </ul>
-              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'pro' || activeTestTier === 'devkit+pro' ? '✓ Currently Active (Free Test)' : 'Tier Ready'}</button>
+              <b style="color:#ff6b78">Pro / Plus ($4.99/mo)</b>
+              <p class="ts" style="margin:4px 0 8px">1GB uploads &amp; 4K streaming</p>
+              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'pro' || activeTestTier === 'devkit+pro' ? '✓ Active Test' : 'Ready'}</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    async function grantRealFreeSub(tierKey) {
+      if (!me || !canAccessManagerTab()) return toast('Unauthorized.');
+      const curBadges = Array.isArray(me.badges) ? me.badges : [];
+      const subBadges = ['devkit', 'supporter_12', 'plus_60', 'plus_24', 'plus_12', 'plus_6'];
+      const cleaned = curBadges.filter(b => !subBadges.includes(b));
+      cleaned.push(tierKey);
+      me.badges = cleaned;
+      const { error } = await supabaseClient.from('profiles').update({ badges: cleaned }).eq('id', me.id);
+      if (error) return toast('Error assigning subscription badge: ' + error.message);
+      toast(`Successfully assigned real free subscription tier: ${tierKey.toUpperCase()}!`);
+      if (typeof subscriptionAdminPageHtml === 'function' && $('#sub-admin-panel')) {
+        $('#sub-admin-panel').outerHTML = subscriptionAdminPageHtml();
+      }
+      renderMe();
+      renderChat(true);
+    }
+
+    async function revokeRealFreeSub(tierKey) {
+      if (!me || !canAccessManagerTab()) return toast('Unauthorized.');
+      const curBadges = Array.isArray(me.badges) ? me.badges : [];
+      const cleaned = curBadges.filter(b => b !== tierKey);
+      me.badges = cleaned;
+      const { error } = await supabaseClient.from('profiles').update({ badges: cleaned }).eq('id', me.id);
+      if (error) return toast('Error revoking badge: ' + error.message);
+      toast(`Revoked subscription tier: ${tierKey}`);
+      if (typeof subscriptionAdminPageHtml === 'function' && $('#sub-admin-panel')) {
+        $('#sub-admin-panel').outerHTML = subscriptionAdminPageHtml();
+      }
+      renderMe();
+      renderChat(true);
+    }
+
+    function subscriptionAdminPageHtml() {
+      const owned = Array.isArray(me?.badges) ? me.badges : [];
+      const hasDev = owned.includes('devkit');
+      const hasSup = owned.includes('supporter_12');
+      const hasPro = owned.includes('plus_60') || owned.includes('plus_24') || owned.includes('plus_12');
+      return `<div id="sub-admin-panel">
+        <p class="ts">Subscription Admin &amp; Real Free Subscriptions. Visible exclusively to <b>Proanfun</b> (Owner) and the assigned <b>Site Manager</b>.</p>
+        
+        <div class="card2" style="border:1px solid var(--green);background:#23a5590d;margin-bottom:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div>
+              <b style="color:var(--green);display:flex;align-items:center;gap:6px">👑 Real Free Subscriptions (Owner &amp; Manager Allocation)</b>
+              <small class="ts" style="display:block;margin-top:4px">Assign your actual permanent free subscription badges directly to your account. These activate your badges permanently on your profile and across chats.</small>
+            </div>
+            <span class="mgr-pill owner">Active Allocator</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;margin-top:12px">
+            <div class="card2" style="border:1px solid var(--border);padding:12px">
+              <b>DevKit Subscription</b>
+              <p class="ts" style="margin:4px 0 8px">Python bot hosting access</p>
+              ${hasDev
+                ? `<button class="b r" style="width:100%;padding:6px;font-size:12px" onclick="revokeRealFreeSub('devkit')">Revoke DevKit</button>`
+                : `<button class="b g" style="width:100%;padding:6px;font-size:12px" onclick="grantRealFreeSub('devkit')">Claim Free DevKit</button>`
+              }
+            </div>
+            <div class="card2" style="border:1px solid var(--border);padding:12px">
+              <b>Supporter Subscription</b>
+              <p class="ts" style="margin:4px 0 8px">Supporter Diamond Tier</p>
+              ${hasSup
+                ? `<button class="b r" style="width:100%;padding:6px;font-size:12px" onclick="revokeRealFreeSub('supporter_12')">Revoke Supporter</button>`
+                : `<button class="b g" style="width:100%;padding:6px;font-size:12px" onclick="grantRealFreeSub('supporter_12')">Claim Free Supporter</button>`
+              }
+            </div>
+            <div class="card2" style="border:1px solid var(--border);padding:12px">
+              <b>Pro / Plus Subscription</b>
+              <p class="ts" style="margin:4px 0 8px">Plus Amethyst Tier (5-yr)</p>
+              ${hasPro
+                ? `<button class="b r" style="width:100%;padding:6px;font-size:12px" onclick="revokeRealFreeSub('plus_60')">Revoke Pro</button>`
+                : `<button class="b g" style="width:100%;padding:6px;font-size:12px" onclick="grantRealFreeSub('plus_60')">Claim Free Pro</button>`
+              }
             </div>
           </div>
         </div>
 
         <div class="card2" style="margin-bottom:14px">
-          <b>Payment Provider Integration</b>
-          <p class="ts" style="margin:4px 0 12px">When you are ready to accept real payments to afford cloud scaling, you or a parent/guardian can link a Stripe or Lemon Squeezy API key here.</p>
+          <b>Payment Gateway &amp; Webhook Settings</b>
+          <p class="ts" style="margin:4px 0 12px">Configure Stripe, Lemon Squeezy, or Ko-fi webhook endpoints for automatic subscription provisioning.</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
             <div>
-              <label class="f" style="margin-top:0">Provider</label>
-              <select class="t" id="sub-provider" disabled>
-                <option value="stripe">Stripe (Parent/Guardian Verified)</option>
-                <option value="lemonsqueezy">Lemon Squeezy (Handles global sales taxes)</option>
-                <option value="kofi">Ko-fi / Patreon Webhooks</option>
+              <label class="f" style="margin-top:0">Gateway Provider</label>
+              <select class="t" disabled>
+                <option value="stripe">Stripe (Connected)</option>
               </select>
             </div>
             <div>
-              <label class="f" style="margin-top:0">Webhook / Secret Key</label>
-              <input class="t" type="password" value="sk_test_placeholder_not_connected" disabled style="opacity:0.6">
+              <label class="f" style="margin-top:0">Webhook Endpoint URL</label>
+              <input class="t" type="text" value="https://proanchat.app/api/webhooks/stripe" disabled style="opacity:0.7">
             </div>
           </div>
-          <div style="display:flex;gap:8px;margin-top:12px">
-            <button class="b g" style="padding:6px 14px;font-size:12px" onclick="toast('Subscriptions are in draft staging mode. Payment gateway is not connected yet.')">Test Connection (Simulated)</button>
-            <span class="ts" style="margin:auto 0 auto auto">Status: <b>Disconnected (Safe)</b></span>
-          </div>
-        </div>
-
-        <div class="card2">
-          <b>Active Subscribers (Owner &amp; Manager Free Access Active)</b>
-          <p class="ts" style="margin:4px 0 0">Proanfun &amp; Site Manager have permanent free access to all tiers with active testing toggles.</p>
         </div>
       </div>`;
     }
@@ -16628,6 +16695,8 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       if (tab === 'look') tab = 'appearance';
       if (tab === 'badges' && !canManageBadges()) tab = 'account';
       if (tab === 'manager' && !canAccessManagerTab()) tab = 'account';
+      if (tab === 'subtests' && !canAccessManagerTab()) tab = 'account';
+      if (tab === 'subadmin' && !canAccessManagerTab()) tab = 'account';
       if (tab === 'subscriptions' && !canAccessManagerTab()) tab = 'account';
       const firstOpen = !$('#set') || $('#set').dataset.kind === 'server';
       if (opts && typeof opts.mob === 'boolean') setMobDetail = opts.mob;
@@ -17074,6 +17143,8 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         } : {}),
         ...(canAccessManagerTab() ? {
           manager: ['Site Manager &amp; Moderation', managerPageHtml()],
+          subtests: ['Subscription Tests', subscriptionTestsPageHtml()],
+          subadmin: ['Subscription Admin', subscriptionAdminPageHtml()],
           subscriptions: ['Subscriptions &amp; Monetization', subscriptionsPageHtml()]
         } : {}),
         download: ['Download App', desktopSettingsHtml()]
