@@ -4309,6 +4309,41 @@
       } catch (e) {}
     }
 
+    function beep(soundOverride = null) {
+      if (!S.sound) return;
+      try {
+        const c = getAudioCtx();
+        if (!c) return;
+        const kind = soundOverride || S.notifSound || 'chime';
+        const t0 = c.currentTime + 0.02;
+        const playTone = (freq, startOff, dur, type = 'sine', peak = 0.18) => {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(freq, t0 + startOff);
+          g.gain.setValueAtTime(0.0001, t0 + startOff);
+          g.gain.linearRampToValueAtTime(peak, t0 + startOff + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + startOff + dur);
+          o.connect(g); g.connect(c.destination);
+          o.start(t0 + startOff); o.stop(t0 + startOff + dur + 0.03);
+        };
+        if (kind === 'pop') {
+          playTone(880, 0, 0.12, 'sine', 0.2);
+          playTone(1320, 0.08, 0.14, 'sine', 0.18);
+        } else if (kind === 'bell') {
+          playTone(1046.5, 0, 0.45, 'triangle', 0.16);
+          playTone(2093, 0.02, 0.35, 'sine', 0.1);
+        } else if (kind === 'retro') {
+          playTone(523.25, 0, 0.1, 'square', 0.12);
+          playTone(659.25, 0.08, 0.1, 'square', 0.12);
+          playTone(783.99, 0.16, 0.16, 'square', 0.14);
+        } else {
+          // chime (default discord-like double bell)
+          playTone(659.25, 0, 0.18, 'sine', 0.16);
+          playTone(830.61, 0.12, 0.28, 'sine', 0.18);
+        }
+      } catch (e) {}
+    }
+
     function playRingBurst(mode = 'in') {
       if (!S.sound) return;
       try {
@@ -4316,15 +4351,15 @@
         if (!c) return;
         const t0 = c.currentTime + 0.02;
         const notes = mode === 'in'
-          ? [[659.25, 0, 0.14], [830.61, 0.13, 0.14], [987.77, 0.26, 0.18], [1318.51, 0.41, 0.28], [659.25, 0.85, 0.14], [830.61, 0.98, 0.14], [987.77, 1.11, 0.18], [1318.51, 1.26, 0.32]]
-          : [[440, 0, 0.42], [480, 0, 0.42]];
+          ? [[659.25, 0, 0.18], [830.61, 0.16, 0.18], [987.77, 0.32, 0.22], [1318.51, 0.5, 0.36], [659.25, 1.0, 0.18], [830.61, 1.16, 0.18], [987.77, 1.32, 0.22], [1318.51, 1.5, 0.45]]
+          : [[440, 0, 0.35], [523.25, 0.25, 0.35], [659.25, 0.5, 0.45]];
         notes.forEach(([freq, off, dur]) => {
           const o = c.createOscillator(), g = c.createGain();
           o.type = mode === 'in' ? 'triangle' : 'sine';
           o.frequency.setValueAtTime(freq, t0 + off);
-          const vol = mode === 'in' ? 0.13 : 0.045;
+          const vol = mode === 'in' ? 0.22 : 0.08;
           g.gain.setValueAtTime(0.0001, t0 + off);
-          g.gain.linearRampToValueAtTime(vol, t0 + off + 0.015);
+          g.gain.linearRampToValueAtTime(vol, t0 + off + 0.02);
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + dur);
           o.connect(g); g.connect(c.destination);
           o.start(t0 + off); o.stop(t0 + off + dur + 0.03);
@@ -4333,16 +4368,60 @@
     }
 
     function showDesktopNotif(title, body, onClick, tag) {
-      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (!('Notification' in window)) return;
       try {
-        const n = new Notification(title, { body, tag: tag || undefined, silent: true });
+        if (Notification.permission === 'granted') {
+          const opts = {
+            body,
+            icon: '/pwa-192x192.png',
+            badge: '/pwa-192x192.png',
+            tag: tag || undefined,
+            renotify: true,
+            vibrate: [200, 100, 200]
+          };
+          if (window.ServiceWorkerRegistration && navigator.serviceWorker?.ready) {
+            navigator.serviceWorker.ready.then(reg => {
+              if (reg && reg.showNotification) {
+                reg.showNotification(title, opts).then(() => {
+                  window.__lastNotifClick = onClick;
+                }).catch(() => fallbackDirectNotif(title, opts, onClick));
+              } else {
+                fallbackDirectNotif(title, opts, onClick);
+              }
+            }).catch(() => fallbackDirectNotif(title, opts, onClick));
+          } else {
+            fallbackDirectNotif(title, opts, onClick);
+          }
+        } else if (Notification.permission === 'default') {
+          Notification.requestPermission().then(p => {
+            if (p === 'granted') showDesktopNotif(title, body, onClick, tag);
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function fallbackDirectNotif(title, opts, onClick) {
+      try {
+        const n = new Notification(title, opts);
         n.onclick = () => { window.focus(); if (onClick) onClick(); n.close(); };
       } catch (e) {}
     }
 
-    function requestNotifPerm() {
-      if (!('Notification' in window)) return;
-      if (Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+    function requestNotifPerm(forcePrompt = false) {
+      if (!('Notification' in window)) return Promise.resolve('unsupported');
+      if (Notification.permission === 'granted') return Promise.resolve('granted');
+      if (Notification.permission === 'default' || forcePrompt) {
+        return Notification.requestPermission().then(perm => {
+          if (perm === 'granted') {
+            toast('Notifications enabled successfully!');
+            beep();
+          } else if (perm === 'denied') {
+            toast('Notifications blocked. Please enable them in your browser/device settings.');
+          }
+          return perm;
+        }).catch(() => 'denied');
+      }
+      return Promise.resolve(Notification.permission);
     }
 
     function renderRingBanner() {
@@ -16729,7 +16808,17 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
             </select>
           </div>`],
         notifications: ['Notifications', `<div class="card2">${chk('sound', 'Play a sound for new messages &amp; call ringtones')}
-          <label class="f">Notification Sound Style</label>
+          <div style="margin-top:12px;padding:12px;background:#ffffff08;border-radius:10px;border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span style="font-size:22px">🔔</span>
+              <div style="flex:1"><b>Push &amp; Mobile Notifications</b><small class="ts" style="display:block">Receive instant alerts for mentions, DMs, and incoming calls (Android, iPhone &amp; Desktop)</small></div>
+            </div>
+            ${'Notification' in window && Notification.permission === 'granted'
+              ? `<span class="badge" style="background:var(--green)">Notifications Enabled</span>`
+              : `<button class="b" style="width:100%;margin-top:4px" onclick="requestNotifPerm(true).then(()=>settings('notifications'))">Enable Notifications / Request Permission</button>`
+            }
+          </div>
+          <label class="f" style="margin-top:14px">Notification Sound Style</label>
           <div style="display:flex;gap:8px;align-items:center">
             <select class="t" onchange="S.notifSound=this.value;saveS();beep(this.value)">
               ${[['chime', 'Chime (Default)'], ['pop', 'Pop'], ['bell', 'Crystal Bell'], ['retro', 'Retro Ping']].map(([k, l]) => `<option value="${k}" ${(S.notifSound || 'chime') === k ? 'selected' : ''}>${l}</option>`).join('')}
@@ -16737,7 +16826,6 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
             <button class="b g" onclick="beep()">Test Sound</button>
             <button class="b g" onclick="playRingBurst('in')">Ringtone</button>
           </div>
-          ${'Notification' in window && Notification.permission !== 'granted' ? `<div style="margin-top:10px"><button class="b" onclick="Notification.requestPermission().then(()=>settings('notifications'))">Enable Desktop Notifications</button></div>` : ''}
           </div>
           <div class="card2"><b style="display:block;margin-bottom:8px">Per-Server Notification Overrides</b>
           ${servers.map(s => `<div class="srow" style="padding:6px 0"><span>${escapeHtml(s.name)}</span><select class="t" style="max-width:170px" onchange="S.srvNotifs=S.srvNotifs||{};S.srvNotifs['${s.id}']=this.value;saveS()">
