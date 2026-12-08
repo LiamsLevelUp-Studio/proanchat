@@ -16626,38 +16626,47 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
 
     async function grantRealFreeSub(tierKey) {
       if (!me || !canAccessManagerTab()) return toast('Unauthorized.');
-      const curBadges = Array.isArray(me.badges) ? me.badges : [];
-      const subBadges = ['devkit', 'supporter_12', 'plus_60', 'plus_24', 'plus_12', 'plus_6'];
-      const cleaned = curBadges.filter(b => !subBadges.includes(b));
-      cleaned.push(tierKey);
-      me.badges = cleaned;
-      const { error } = await supabaseClient.from('profiles').update({ badges: cleaned }).eq('id', me.id);
-      if (error) return toast('Error assigning subscription badge: ' + error.message);
-      toast(`Successfully assigned real free subscription tier: ${tierKey.toUpperCase()}!`);
+      const owned = rawOwnedBadges(me);
+      let nextOwned;
+      if (tierKey === 'devkit') {
+        nextOwned = owned.includes('devkit') ? [...owned] : [...owned, 'devkit'];
+      } else {
+        const planBadges = ['supporter_1', 'supporter_3', 'supporter_6', 'supporter_12', 'plus_1', 'plus_3', 'plus_6', 'plus_12', 'plus_24', 'plus_60'];
+        nextOwned = owned.filter(b => !planBadges.includes(b));
+        nextOwned.push(tierKey);
+      }
+      const ok = await saveTargetBadges(me.id, nextOwned);
+      if (!ok) return;
+      toast(`Activated free subscription: ${tierKey.toUpperCase()}!`);
       if (typeof subscriptionAdminPageHtml === 'function' && $('#sub-admin-panel')) {
         $('#sub-admin-panel').outerHTML = subscriptionAdminPageHtml();
       }
       renderMe();
+      renderMembers();
       renderChat(true);
     }
 
     async function revokeRealFreeSub(tierKey) {
       if (!me || !canAccessManagerTab()) return toast('Unauthorized.');
-      const curBadges = Array.isArray(me.badges) ? me.badges : [];
-      const cleaned = curBadges.filter(b => b !== tierKey);
-      me.badges = cleaned;
-      const { error } = await supabaseClient.from('profiles').update({ badges: cleaned }).eq('id', me.id);
-      if (error) return toast('Error revoking badge: ' + error.message);
-      toast(`Revoked subscription tier: ${tierKey}`);
+      const owned = rawOwnedBadges(me);
+      const nextOwned = tierKey.startsWith('plus_')
+        ? owned.filter(b => !b.startsWith('plus_'))
+        : tierKey.startsWith('supporter_')
+          ? owned.filter(b => !b.startsWith('supporter_'))
+          : owned.filter(b => b !== tierKey);
+      const ok = await saveTargetBadges(me.id, nextOwned);
+      if (!ok) return;
+      toast(`Revoked subscription tier: ${tierKey.toUpperCase()}`);
       if (typeof subscriptionAdminPageHtml === 'function' && $('#sub-admin-panel')) {
         $('#sub-admin-panel').outerHTML = subscriptionAdminPageHtml();
       }
       renderMe();
+      renderMembers();
       renderChat(true);
     }
 
     function subscriptionAdminPageHtml() {
-      const owned = Array.isArray(me?.badges) ? me.badges : [];
+      const owned = rawOwnedBadges(me);
       const hasDev = owned.includes('devkit');
       const hasSup = owned.includes('supporter_12');
       const hasPro = owned.includes('plus_60') || owned.includes('plus_24') || owned.includes('plus_12');
