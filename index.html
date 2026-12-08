@@ -902,8 +902,26 @@
     .mn { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; row-gap: 3px; white-space: normal; }
     .mn .bdg { margin-left: 4px; margin-right: 0; }
 
-    .bdg { display: inline-block; font-size: 11px; line-height: 16px; padding: 0 5px; border-radius: 4px; background: #ffffff1c; margin-left: 6px; vertical-align: middle; font-weight: 600; cursor: default; }
-    .bdg.site_owner { background: linear-gradient(110deg, #1a0a0c 30%, #3d1510 50%, #1a0a0c 70%); background-size: 220% 100%; color: #ffb347; border: 1px solid #ff5a3c88; box-shadow: 0 0 10px #ff5a3c55; letter-spacing: .4px; animation: sheen 3s linear infinite; }
+    .bdg { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; line-height: 16px; padding: 0 5px; border-radius: 4px; background: #ffffff1c; margin-left: 6px; vertical-align: middle; font-weight: 600; cursor: default; }
+    .bdg-feat { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 800; line-height: 14px; letter-spacing: .4px; text-transform: uppercase; border: 1px solid #ffffff2b; box-shadow: 0 1px 3px #00000044; white-space: nowrap; }
+    .bdg-feat-ico { font-size: 11px; line-height: 1; display: inline-flex; align-items: center; flex: none; }
+    .bdg.site_owner { background: linear-gradient(110deg, #1d0a0c 25%, #4a1811 50%, #1d0a0c 75%); background-size: 220% 100%; color: #ffca63; border: 1px solid #ff5a3c99; box-shadow: 0 0 8px #ff5a3c44; animation: sheen 3s linear infinite; }
+    .bdg-feat.bdg-mgr { background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #eff6ff; border-color: #93c5fd88; }
+    .bdg-feat.bdg-dev { background: linear-gradient(180deg, #1d5e37, #113a21); color: #86efac; border-color: #4ade8077; }
+    .bdg-feat.bdg-sup { background: linear-gradient(180deg, #5b67f1, #3d45b8); color: #eef2ff; border-color: #a5b4fc77; }
+    .bdg-feat.bdg-sup.supporter_1 { background: linear-gradient(180deg, #9a6946, #6b4428); color: #fef3c7; border-color: #d9a06677; }
+    .bdg-feat.bdg-sup.supporter_3 { background: linear-gradient(180deg, #94a3b8, #5b6778); color: #f8fafc; border-color: #cbd5e188; }
+    .bdg-feat.bdg-sup.supporter_6 { background: linear-gradient(180deg, #e0b34c, #9f751b); color: #1f1402; border-color: #fde04788; }
+    .bdg-feat.bdg-sup.supporter_12 { background: linear-gradient(180deg, #6366f1, #3730a3); color: #eef2ff; border-color: #a5b4fc88; }
+    .bdg-feat.bdg-plus { background: linear-gradient(180deg, #d79c6b, #9e6234); color: #1f1106; border-color: #f4c89e88; }
+    .bdg-feat.bdg-plus.plus_1 { background: linear-gradient(180deg, #d79c6b, #9e6234); color: #1f1106; border-color: #f4c89e88; }
+    .bdg-feat.bdg-plus.plus_3 { background: linear-gradient(180deg, #cfd6df, #8b94a3); color: #0f172a; border-color: #e2e8f099; }
+    .bdg-feat.bdg-plus.plus_6 { background: linear-gradient(180deg, #f3d078, #b58428); color: #1e1302; border-color: #fde68a99; }
+    .bdg-feat.bdg-plus.plus_12 { background: linear-gradient(180deg, #bae6fd, #5b8bb5); color: #082f49; border-color: #e0f2fe99; }
+    .bdg-feat.bdg-plus.plus_24 { background: linear-gradient(180deg, #682b37, #3e1620); color: #fecdd3; border-color: #fb718588; }
+    .bdg-feat.bdg-plus.plus_60 { background: linear-gradient(180deg, #543d75, #2f1f48); color: #f3e8ff; border-color: #c084fc88; }
+    .mm .bdg-feat, .msg .bdg-feat { padding: 1px 5px; font-size: 9.5px; line-height: 13px; border-radius: 4px; gap: 3px; }
+    .mm .bdg-feat-ico, .msg .bdg-feat-ico { font-size: 9.5px; }
     @keyframes sheen { to { background-position: -220% 0; } }
     [data-f] { display: inline-block; filter: drop-shadow(0 0 6px rgba(255, 150, 60, .7)); animation: fglow 3s ease-in-out infinite; }
     @keyframes fglow { 50% { filter: drop-shadow(0 0 11px rgba(255, 90, 60, .95)); } }
@@ -2266,8 +2284,10 @@
     .ppop-st.dnd { background: #f23f43; }
     .ppop-name { font-size: 20px; font-weight: 800; line-height: 1.2; margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ppop-sub { font-size: 13px; color: #d4d4d8; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
-    .ppop-badges { display: inline-flex; align-items: center; gap: 4px; background: #00000048; border: 1px solid #ffffff14; padding: 2px 6px; border-radius: 8px; }
+    .ppop-badges { display: inline-flex; align-items: center; gap: 5px; background: #00000048; border: 1px solid #ffffff14; padding: 3px 7px; border-radius: 8px; }
     .ppop-badges .bdg { margin: 0; }
+    .ppop-feat-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+    .ppop-feat-badges .bdg { margin: 0; }
     .ppop-mutual { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d4d4d8; margin-top: 10px; }
     .ppop-card { background: #00000042; border: 1px solid #ffffff12; border-radius: 10px; padding: 10px 12px; margin-top: 12px; }
     .ppop-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #cbd5e1; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
@@ -3483,6 +3503,7 @@
       tester: ['🧪', 'Tester'],
       og: ['OG', 'OG member'],
       site_owner: ['💎', 'Founder of Proanchat'],
+      site_manager: ['🛡️', 'Site Manager'],
       devkit: ['⚡', 'DevKit (Python Bot Host)'],
       supporter_1: ['🥉', 'Supporter · Bronze (1 mo)'],
       supporter_3: ['🥈', 'Supporter · Silver (3 mo)'],
@@ -3528,30 +3549,57 @@
       const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
       return (0.299 * r + 0.587 * g + 0.114 * b) < 92;
     };
+    const isManagerCustomBadge = k => {
+      const cb = parseCustomBadge(k);
+      return Boolean(cb && cb.label && cb.label.trim().toLowerCase() === 'manager');
+    };
+    const isFeaturedBadge = k => k === 'site_owner' || k === 'site_manager' || k === 'devkit' || isManagerCustomBadge(k) || (typeof k === 'string' && (k.startsWith('plus_') || k.startsWith('supporter_')));
+    const badgeRank = k => {
+      if (k === 'site_owner') return 0;
+      if (k === 'site_manager' || isManagerCustomBadge(k)) return 5;
+      if (typeof k === 'string' && k.startsWith('plus_')) {
+        const order = { plus_60: 10, plus_24: 11, plus_12: 12, plus_6: 13, plus_3: 14, plus_1: 15 };
+        return order[k] ?? 19;
+      }
+      if (typeof k === 'string' && k.startsWith('supporter_')) {
+        const order = { supporter_12: 20, supporter_6: 21, supporter_3: 22, supporter_1: 23 };
+        return order[k] ?? 29;
+      }
+      if (k === 'devkit') return 30;
+      if (k === 'owner') return 40;
+      if (k === 'og') return 50;
+      if (k === 'tester') return 60;
+      return 70;
+    };
     const renderOneBadge = (k, full) => {
       if (BADGES[k]) {
         const [em, desc] = BADGES[k];
+        if (k === 'site_owner') {
+          return `<span class="bdg site_owner bdg-feat" title="${escapeHtml(desc)}"><span class="bdg-feat-ico">${em}</span><span>FOUNDER</span></span>`;
+        }
+        if (k === 'site_manager') {
+          return `<span class="bdg bdg-feat bdg-mgr" title="${escapeHtml(desc)}"><span class="bdg-feat-ico">${em}</span><span>MANAGER</span></span>`;
+        }
         if (k === 'devkit') {
-          return `<span class="bdg custom" style="background:#23a5592b;color:#4ade80;border-color:#23a55966" title="${escapeHtml(desc)}"><span class="bdg-ico" style="background:none;font-size:12px">${em}</span>${full ? ' DevKit' : ''}</span>`;
+          return `<span class="bdg bdg-feat bdg-dev" title="${escapeHtml(desc)}"><span class="bdg-feat-ico">${em}</span><span>DEVKIT</span></span>`;
         }
         if (k.startsWith('supporter_')) {
-          const tierName = k === 'supporter_1' ? 'Bronze' : k === 'supporter_3' ? 'Silver' : k === 'supporter_6' ? 'Gold' : 'Diamond';
-          return `<span class="bdg custom" style="background:#5865f22b;color:#818cf8;border-color:#5865f266" title="${escapeHtml(desc)}"><span class="bdg-ico" style="background:none;font-size:12px">${em}</span>${full ? ' Supporter ' + tierName : ''}</span>`;
+          return `<span class="bdg bdg-feat bdg-sup ${k}" title="${escapeHtml(desc)}"><span class="bdg-feat-ico">${em}</span><span>SUPPORTER</span></span>`;
         }
         if (k.startsWith('plus_')) {
-          const plusName = k === 'plus_1' ? 'Bronze' : k === 'plus_3' ? 'Silver' : k === 'plus_6' ? 'Gold' : k === 'plus_12' ? 'Frost' : k === 'plus_24' ? 'Ruby' : 'Amethyst';
-          return `<span class="bdg custom" style="background:#ff5a3c2b;color:#ff786e;border-color:#ff5a3c66" title="${escapeHtml(desc)}"><span class="bdg-ico" style="background:none;font-size:12px">${em}</span>${full ? ' Plus ' + plusName : ''}</span>`;
+          return `<span class="bdg bdg-feat bdg-plus ${k}" title="${escapeHtml(desc)}"><span class="bdg-feat-ico">${em}</span><span>PLUS</span></span>`;
         }
         return `<span class="bdg ${k}" title="${escapeHtml(desc)}">${em}${full ? ' ' + desc : ''}</span>`;
       }
       const cb = parseCustomBadge(k);
       if (!cb) return '';
       const ico = badgeIconHtml(cb.icon);
-      const txt = full && cb.label ? escapeHtml(cb.label) : '';
+      const isMgr = cb.label && cb.label.trim().toLowerCase() === 'manager';
+      const txt = (full || isMgr) && cb.label ? escapeHtml(cb.label) : '';
       const style = isDarkHex(cb.color)
         ? `background:${cb.color};color:#ffffff;border-color:#ffffff33`
         : `background:${cb.color}2b;color:${cb.color};border-color:${cb.color}66`;
-      return `<span class="bdg custom" style="${style}" title="${escapeHtml(cb.title)}">${ico}${ico && txt ? ' ' : ''}${txt}</span>`;
+      return `<span class="bdg custom ${isMgr ? 'bdg-feat' : ''}" style="${style}" title="${escapeHtml(cb.title)}">${ico ? `<span class="bdg-feat-ico">${ico}</span>` : ''}${txt ? `<span>${txt}</span>` : ''}</span>`;
     };
     const HIDDEN_BADGE_PFX = 'hb:';
     const rawOwnedBadges = p => (p?.badges || []).filter(k => typeof k === 'string' && !k.startsWith(HIDDEN_BADGE_PFX) && (BADGES[k] || parseCustomBadge(k)));
@@ -3576,11 +3624,28 @@
     const visibleBadges = (p, includeServerOwner = true) => {
       const hidden = hiddenBadgeSet(p);
       if (hidden.has('*')) return [];
-      const base = [...(includeServerOwner && cur && cur.owner_id === p?.id ? ['owner'] : []), ...ownedBadges(p)]
-        .filter(k => !hidden.has(k));
-      return base;
+      const isAssignedMgr = Boolean(p?.id && platformAccess?.manager_id && p.id === platformAccess.manager_id);
+      const owned = ownedBadges(p);
+      const hasCustomMgr = owned.some(isManagerCustomBadge);
+      const base = [
+        ...(includeServerOwner && cur && cur.owner_id === p?.id ? ['owner'] : []),
+        ...(isAssignedMgr && !hasCustomMgr ? ['site_manager'] : []),
+        ...owned
+      ].filter(k => !hidden.has(k));
+      const seen = new Set();
+      const deduped = base.filter(k => (seen.has(k) ? false : (seen.add(k), true)));
+      return deduped
+        .map((k, i) => ({ k, i, r: badgeRank(k) }))
+        .sort((a, b) => (a.r - b.r) || (a.i - b.i))
+        .map(x => x.k);
     };
     const badgePills = (p, full) => visibleBadges(p, true).map(k => renderOneBadge(k, full)).join('');
+    const memberBadgePills = p => {
+      const list = visibleBadges(p, true);
+      const feat = list.filter(isFeaturedBadge);
+      const norm = list.filter(k => !isFeaturedBadge(k)).slice(0, 1);
+      return [...feat, ...norm].map(k => renderOneBadge(k, false)).join('');
+    };
     const roleColor = uid => { if (!cur) return null; const r = roles.find(x => memberRoles.some(m => m.user_id === uid && m.role_id === x.id)); return r ? safeColor(r.color) : null; };
     const STYLES = [['solid', 'Solid'], ['gradient', 'Gradient'], ['holo', 'Holographic']];
     const roleStyleAttr = r => r.style === 'holo' ? 'class="holo"' : r.style === 'gradient'
@@ -5963,6 +6028,29 @@
         });
       }
     }
+    const APP_BUILD_ID = '2026-12-08-1502';
+    (function checkForLiveAppUpdate() {
+      if (!location.protocol.startsWith('http') || navigator.onLine === false) return;
+      const runCheck = async () => {
+        if (navigator.onLine === false) return;
+        try {
+          const targetUrl = location.href.split('#')[0];
+          const res = await fetch(targetUrl, { cache: 'reload' });
+          if (!res || !res.ok) return;
+          const html = await res.text();
+          const m = html.match(/const APP_BUILD_ID\s*=\s*['"]([^'"]+)['"]/);
+          if (!m || !m[1] || m[1] === APP_BUILD_ID) return;
+          if (sessionStorage.getItem('pc_auto_updated_to') === m[1]) return;
+          sessionStorage.setItem('pc_auto_updated_to', m[1]);
+          if (window.caches) {
+            const keys = await caches.keys().catch(() => []);
+            await Promise.all(keys.map(k => caches.delete(k).catch(() => false)));
+          }
+          location.reload();
+        } catch {}
+      };
+      setTimeout(runCheck, 900);
+    })();
     const isDesktopViewport = () => !isIosDevice() && !isAndroidDevice() && window.innerWidth > 768;
     const isDesktopWeb = () => isDesktopViewport() && !isDesktopShell() && !isPwaStandalone() && !pwaInstalled;
     const isDesktopNavVisible = () => isDesktopViewport() && !isIosDevice() && !isAndroidDevice();
@@ -11263,7 +11351,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       if (!box) return;
       $('#app').classList.toggle('nomem', !cur);
       const st = p => { const d = p.id === me.id ? { status: S.status } : online.get(p.id); const s = d?.status; return s && s !== 'invisible' ? s : null; };
-      const row = p => `<div class="mm ${st(p) ? '' : 'off'}" onclick="showProfile('${p.id}')" oncontextmenu="memCtx(event,'${p.id}')"><div class="dot">${avatarHtml(p, 32)}${st(p) ? `<i class="${st(p)}"></i>` : ''}</div><div class="mn"><span ${roleAttr(p.id)} ${isFounder(p) ? 'data-f' : ''}>${escapeHtml(p.username)}</span>${roleIcon(p.id)}${srvTagPill(p.id)}${badgePills(p)}</div></div>`;
+      const row = p => `<div class="mm ${st(p) ? '' : 'off'}" onclick="showProfile('${p.id}')" oncontextmenu="memCtx(event,'${p.id}')"><div class="dot">${avatarHtml(p, 32)}${st(p) ? `<i class="${st(p)}"></i>` : ''}</div><div class="mn"><span ${roleAttr(p.id)} ${isFounder(p) ? 'data-f' : ''}>${escapeHtml(p.username)}</span>${roleIcon(p.id)}${srvTagPill(p.id)}${memberBadgePills(p)}</div></div>`;
       const botRow = b => `<div class="mm ${b.online ? '' : 'off'}" onclick="showBotProfileModal('${escapeHtml(String(b.id))}')"><div class="dot">${botAvatarCircleHtml(b.avatar, 32)}${b.online ? `<i class="online"></i>` : ''}</div><div class="mn"><span style="color:#a5b4fc;font-weight:600">${escapeHtml(b.name)}</span><span class="bdg" style="background:#5865f2;color:#fff;font-size:10px;padding:0 5px;font-weight:700">${b.verified ? '✓ BOT' : 'BOT'}</span></div></div>`;
       if (!cur) { box.innerHTML = ''; return; }
 
@@ -14861,7 +14949,9 @@ if __name__ == "__main__":
           ${cur && can('kick_members') && p.id !== cur.owner_id ? `<button class="ppop-cbtn" title="Kick Member" onclick="quickKickFromPop('${p.id}')">🚪</button>` : ''}`}
         <button class="ppop-cbtn" title="Close" onclick="closeM()">✕</button>
       </div>`;
-      const badges = badgePills(p, false);
+      const allVisBadges = visibleBadges(p, true);
+      const featBadgesHtml = allVisBadges.filter(isFeaturedBadge).map(k => renderOneBadge(k, true)).join('');
+      const normBadgesHtml = allVisBadges.filter(k => !isFeaturedBadge(k)).map(k => renderOneBadge(k, false)).join('');
       const csHtml = cs ? `<div class="ppop-card" style="padding:8px 12px;margin-bottom:8px;display:flex;align-items:center;gap:6px;font-size:13px"><span>${escapeHtml(cs.emoji || '💬')}</span><span style="flex:1">${escapeHtml(cs.text || '')}</span>${cs.link && /^https?:\/\//i.test(cs.link) ? `<a href="${escapeHtml(cs.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand);font-size:12px">🔗 Link</a>` : ''}</div>` : '';
       const conns = (p.id === me.id && (S.connections || []).length) ? `<div class="ppop-card"><div class="ppop-lbl">Connections</div><div class="conn-pills">${S.connections.map(c => `<span class="conn-pill"><b>${escapeHtml(c.type)}</b> ${escapeHtml(c.handle)}</span>`).join('')}</div></div>` : '';
       const rolesSec = (cur && !opts.preview) ? `<div class="ppop-card">
@@ -14884,8 +14974,10 @@ if __name__ == "__main__":
           <div class="ppop-sub">
             <span>@${escapeHtml(handle.toLowerCase().replace(/\s+/g, ''))}</span>
             ${fl.pronouns ? `<span>• ${escapeHtml(fl.pronouns)}</span>` : ''}
-            ${badges ? `<span class="ppop-badges">${badges}</span>` : ''}
+            ${!opts.preview ? srvTagPill(p.id) : ''}
+            ${normBadgesHtml ? `<span class="ppop-badges">${normBadgesHtml}</span>` : ''}
           </div>
+          ${featBadgesHtml ? `<div class="ppop-feat-badges">${featBadgesHtml}</div>` : ''}
           ${csHtml}
           ${!opts.preview ? `<div class="ppop-mutual" id="ppop-mut">🛡️ ${cur ? 'Member of ' + escapeHtml(cur.name) : `${servers.length} Mutual Server${servers.length === 1 ? '' : 's'}`}</div>` : ''}
           ${(p.bio || opts.preview) ? `<div class="ppop-card"><div class="ppop-lbl">About Me</div><div class="ppop-bio">${escapeHtml(p.bio || 'Tell everyone a bit about yourself…')}</div></div>` : ''}
@@ -17081,7 +17173,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
             const active = badgeMgrEditableList(target);
             const isSelf = target?.id === me.id;
             const quickEmojis = ['⚡', '🔥', '👑', '💎', '🛡️', '🎮', '✨', '🚀', '🏆', '❤️', '🌟', '🎵'];
-            const builtIns = ['site_owner', 'og', 'tester'];
+            const builtIns = ['site_owner', 'site_manager', 'og', 'tester'];
             const sharedCustom = [];
             const seenCustom = new Set();
             allPeople.forEach(u => rawOwnedBadges(u).forEach(raw => {
