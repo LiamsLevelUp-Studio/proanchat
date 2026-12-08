@@ -1,4 +1,4 @@
-const CACHE_NAME = 'proanchat-shell-v7';
+const CACHE_NAME = 'proanchat-shell-v8';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -56,20 +56,16 @@ self.addEventListener('fetch', (event) => {
     const fallbackKey = isDl ? '/download.html' : '/index.html';
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(fallbackKey);
-      const netPromise = fetch(req).then((res) => {
-        if (res && res.ok) {
-          cache.put(fallbackKey, res.clone()).catch(() => {});
+      try {
+        const fresh = await fetch(req, { cache: 'no-store' });
+        if (fresh && fresh.ok) {
+          cache.put(fallbackKey, fresh.clone()).catch(() => {});
         }
-        return res;
-      }).catch(() => null);
-      if (cached) {
-        // Serve cached HTML immediately (0ms) and refresh cache silently in background
-        event.waitUntil(netPromise);
-        return cached;
+        return fresh;
+      } catch (_) {
+        const cached = await cache.match(fallbackKey);
+        return cached || Response.error();
       }
-      const fresh = await netPromise;
-      return fresh || caches.match(fallbackKey);
     })());
     return;
   }

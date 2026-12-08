@@ -5922,18 +5922,45 @@
     window.addEventListener('offline', updateNetworkBanner);
     setTimeout(updateNetworkBanner, 0);
     const isDesktopShell = () => /ProanchatDesktop|Electron/i.test(navigator.userAgent) || !!window.proanchatDesktop;
-    if ('serviceWorker' in navigator && !document.getElementById('vite-plugin-pwa:register-sw')) {
+    if ('serviceWorker' in navigator) {
       if (isDesktopShell()) {
-        navigator.serviceWorker.getRegistrations().then(regs => {
-          for (const r of regs) r.unregister();
-        }).catch(() => {});
-        if (window.caches) {
-          caches.keys().then(keys => {
-            for (const k of keys) caches.delete(k);
-          }).catch(() => {});
-        }
+        Promise.all([
+          navigator.serviceWorker.getRegistrations().then(async regs => {
+            if (!regs.length) return false;
+            await Promise.all(regs.map(r => r.unregister().catch(() => false)));
+            return true;
+          }).catch(() => false),
+          window.caches ? caches.keys().then(async keys => {
+            if (!keys.length) return false;
+            await Promise.all(keys.map(k => caches.delete(k).catch(() => false)));
+            return true;
+          }).catch(() => false) : Promise.resolve(false)
+        ]).then(([hadSw, hadCache]) => {
+          if ((hadSw || hadCache) && !sessionStorage.getItem('pc_desk_sw_cleaned')) {
+            sessionStorage.setItem('pc_desk_sw_cleaned', '1');
+            location.reload();
+          }
+        });
       } else {
-        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+        const hadSwController = !!navigator.serviceWorker.controller;
+        let swReloading = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (hadSwController && !swReloading && !sessionStorage.getItem('pc_sw_reloaded')) {
+            swReloading = true;
+            sessionStorage.setItem('pc_sw_reloaded', '1');
+            location.reload();
+          }
+        });
+        window.addEventListener('load', () => {
+          setTimeout(() => { try { sessionStorage.removeItem('pc_sw_reloaded'); } catch {} }, 4000);
+          if (!document.getElementById('vite-plugin-pwa:register-sw')) {
+            navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(reg => {
+              reg.update().catch(() => {});
+            }).catch(() => {});
+          } else {
+            navigator.serviceWorker.getRegistration().then(reg => reg && reg.update().catch(() => {})).catch(() => {});
+          }
+        });
       }
     }
     const isDesktopViewport = () => !isIosDevice() && !isAndroidDevice() && window.innerWidth > 768;
