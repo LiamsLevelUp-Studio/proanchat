@@ -16512,7 +16512,17 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       return `<div class="pcmp-wrap"><div class="pcmp">${head}${body}</div></div>`;
     }
 
+    let activeTestTier = 'none';
+    function toggleTestTier(tier) {
+      activeTestTier = activeTestTier === tier ? 'none' : tier;
+      toast(`Test Subscription Tier set to: ${activeTestTier.toUpperCase()}`);
+      if (typeof subscriptionsPageHtml === 'function' && $('#sub-panel')) {
+        $('#sub-panel').outerHTML = subscriptionsPageHtml();
+      }
+    }
+
     function subscriptionsPageHtml() {
+      const isOwnerOrMgr = canAccessManagerTab();
       return `<div id="sub-panel">
         <p class="ts">Monetization &amp; Subscription management. Visible exclusively to <b>Proanfun</b> (Owner) and the assigned <b>Site Manager</b>.</p>
         
@@ -16521,24 +16531,43 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
             <div>
               <b style="color:var(--brand);display:flex;align-items:center;gap:6px">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-                Subscriptions Staging &amp; Setup (Not Activated Yet)
+                Owner &amp; Manager Free Testing Hub
               </b>
-              <small class="ts" style="display:block;margin-top:4px">Payment gateway is currently disconnected. Regular users cannot see this tab or be charged.</small>
+              <small class="ts" style="display:block;margin-top:4px">You and your Site Manager get all tiers completely free. Switch active testing tiers below instantly. DevKit stacks with Supporter &amp; Pro.</small>
             </div>
-            <span class="mgr-pill" style="background:#38bdf822;color:#38bdf8;border:1px solid #38bdf855">Draft Mode · Inactive</span>
+            <span class="mgr-pill" style="background:#38bdf822;color:#38bdf8;border:1px solid #38bdf855">Free Testing Active</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+            <button class="b ${activeTestTier === 'none' ? '' : 'g'}" style="padding:5px 12px;font-size:12px" onclick="toggleTestTier('none')">No Sub (Free)</button>
+            <button class="b ${activeTestTier === 'devkit' ? '' : 'g'}" style="padding:5px 12px;font-size:12px;background:${activeTestTier === 'devkit' ? 'var(--green)' : ''}" onclick="toggleTestTier('devkit')">DevKit (£1/mo)</button>
+            <button class="b ${activeTestTier === 'supporter' ? '' : 'g'}" style="padding:5px 12px;font-size:12px;background:${activeTestTier === 'supporter' ? '#5865f2' : ''}" onclick="toggleTestTier('supporter')">Supporter ($2.99)</button>
+            <button class="b ${activeTestTier === 'pro' ? '' : 'g'}" style="padding:5px 12px;font-size:12px;background:${activeTestTier === 'pro' ? '#ff5a3c' : ''}" onclick="toggleTestTier('pro')">Pro ($4.99)</button>
+            <button class="b ${activeTestTier === 'devkit+pro' ? '' : 'g'}" style="padding:5px 12px;font-size:12px;background:${activeTestTier === 'devkit+pro' ? '#9b5de5' : ''}" onclick="toggleTestTier('devkit+pro')">DevKit + Pro (Stacked)</button>
           </div>
         </div>
 
         <div class="card2" style="margin-bottom:14px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-            <b>Planned Membership Tiers</b>
+            <b>Planned Membership Tiers (Stackable)</b>
             <span class="ts">Perks ready for deployment</span>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:12px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:12px">
+            <div class="card2" style="border:1px solid var(--green);background:#23a5590d;padding:14px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <b style="color:var(--green)">DevKit Tier (Exclusive)</b>
+                <span class="mgr-pill" style="background:#23a55922;color:var(--green)">£1 / mo</span>
+              </div>
+              <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;color:var(--mute);line-height:1.6">
+                <li>24/7 Python Bot Cloud Hosting Sandbox</li>
+                <li>Live Bot Error Logs &amp; Auto Health Checks</li>
+                <li><b>Stackable:</b> Stays active even when combined with Supporter or Pro subscriptions</li>
+              </ul>
+              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'devkit' || activeTestTier === 'devkit+pro' ? '✓ Currently Active (Free Test)' : 'Tier Ready'}</button>
+            </div>
             <div class="card2" style="border:1px solid var(--border);padding:14px">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
                 <b>Proanchat Supporter</b>
-                <span class="mgr-pill" style="background:#5865f222;color:#5865f2">$2.99 / mo (Planned)</span>
+                <span class="mgr-pill" style="background:#5865f222;color:#5865f2">$2.99 / mo</span>
               </div>
               <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;color:var(--mute);line-height:1.6">
                 <li>50 MB File Uploads (up from 10 MB)</li>
@@ -16546,21 +16575,20 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
                 <li>100 Emoji &amp; Sticker slots, 24 Soundboard sounds</li>
                 <li>1080p 60 fps Streaming &amp; 1-minute Clips</li>
               </ul>
-              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>Tier Inactive (Preview Only)</button>
+              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'supporter' ? '✓ Currently Active (Free Test)' : 'Tier Ready'}</button>
             </div>
             <div class="card2" style="border:1px solid #ff5a3c66;background:#ff5a3c08;padding:14px">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                <b style="color:#ff6b78">Proanchat Plus</b>
-                <span class="mgr-pill owner">$4.99 / mo (Planned)</span>
+                <b style="color:#ff6b78">Proanchat Plus (Pro)</b>
+                <span class="mgr-pill owner">$4.99 / mo</span>
               </div>
               <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;color:var(--mute);line-height:1.6">
                 <li>Animated GIF Avatars &amp; Banners</li>
-                <li>1 GB Large File Uploads</li>
-                <li>50 GB Cloud Storage &amp; permanent file retention</li>
+                <li>1 GB Large File Uploads &amp; 50 GB Cloud Storage</li>
                 <li>250 Emoji &amp; Sticker slots, 48 Soundboard sounds</li>
                 <li>4K 60 fps Streaming &amp; 2-minute Clips</li>
               </ul>
-              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>Tier Inactive (Preview Only)</button>
+              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'pro' || activeTestTier === 'devkit+pro' ? '✓ Currently Active (Free Test)' : 'Tier Ready'}</button>
             </div>
           </div>
         </div>
@@ -16589,8 +16617,8 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         </div>
 
         <div class="card2">
-          <b>Active Subscribers (0)</b>
-          <p class="ts" style="margin:4px 0 0">No active billing subscriptions. This list will automatically populate when a payment gateway is connected.</p>
+          <b>Active Subscribers (Owner &amp; Manager Free Access Active)</b>
+          <p class="ts" style="margin:4px 0 0">Proanfun &amp; Site Manager have permanent free access to all tiers with active testing toggles.</p>
         </div>
       </div>`;
     }
