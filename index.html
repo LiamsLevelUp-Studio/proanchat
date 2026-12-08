@@ -827,24 +827,37 @@
 
     /* Perks comparison table */
     .pcmp-wrap { overflow-x: auto; margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; }
-    .pcmp { display: grid; grid-template-columns: minmax(180px, 1.6fr) repeat(3, minmax(110px, 1fr)); min-width: 560px; }
-    .pcmp > div { padding: 11px 12px; border-bottom: 1px solid #ffffff12; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; }
+    .pcmp { display: grid; grid-template-columns: minmax(165px, 1.5fr) repeat(4, minmax(105px, 1fr)); min-width: 620px; }
+    .pcmp > div { padding: 11px 10px; border-bottom: 1px solid #ffffff12; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; }
     .pcmp > div.pf { justify-content: flex-start; text-align: left; }
-    .pcmp > div.ph { flex-direction: column; gap: 2px; padding: 16px 12px; background: #ffffff06; }
+    .pcmp > div.ph { flex-direction: column; gap: 2px; padding: 15px 10px; background: #ffffff06; }
     .pcmp > div.ph b { font-size: 14px; }
-    .pcmp > div.ph small { color: var(--mute); font-size: 12px; }
+    .pcmp > div.ph small { color: var(--mute); font-size: 11.5px; }
+    .pcmp > div.devhl { background: #23a5590d; }
+    .pcmp > div.ph.devhl { background: #23a55918; }
     .pcmp > div.hl { background: #ff5a3c0d; }
     .pcmp > div.ph.hl { background: #ff5a3c18; }
     .pcmp > div.last { border-bottom: 0; }
     .pcmp .yes { color: var(--green); font-weight: 700; font-size: 16px; }
     .pcmp .no { color: var(--mute); opacity: .6; }
     .pcmp .val { color: var(--text); }
+    .perks-lvls { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .perk-lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+    .perk-lvl-card { border: 1px solid var(--border); background: #ffffff06; border-radius: 10px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; transition: border-color .14s, background .14s, transform .14s; }
+    .perk-lvl-card .bdg { margin: 0; }
+    .perk-lvl-card b { font-size: 13.5px; color: var(--txt); }
+    .perk-lvl-card small { font-size: 12px; color: var(--mute); line-height: 1.3; }
+    .perk-lvl-tag { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #ffffff14; color: var(--mute); margin-top: 2px; }
+    button.perk-lvl-card { cursor: pointer; width: 100%; font-family: inherit; }
+    button.perk-lvl-card:hover { background: #ffffff10; border-color: #ffffff38; transform: translateY(-1px); }
+    button.perk-lvl-card.on { border-color: var(--green); background: #23a5591a; box-shadow: 0 0 0 1px var(--green) inset; }
+    button.perk-lvl-card.on .perk-lvl-tag { background: #23a55933; color: #86efac; }
     @media (max-width: 640px) {
-      .pcmp { grid-template-columns: 1.5fr repeat(3, 1fr); min-width: 0; }
+      .pcmp { grid-template-columns: minmax(140px, 1.4fr) repeat(4, minmax(92px, 1fr)); min-width: 520px; }
       .pcmp > div { padding: 9px 6px; font-size: 12px; }
       .pcmp > div.ph { padding: 12px 6px; }
       .pcmp > div.ph b { font-size: 12px; }
-      .pcmp > div.ph small { font-size: 11px; }
+      .pcmp > div.ph small { font-size: 10.5px; }
     }
     .chw { position: relative; }
     .cog { position: absolute; right: 4px; top: 3px; display: none; font-size: 14px; }
@@ -3487,6 +3500,13 @@
     const DESKTOP_EXE_URL = "https://github.com/LiamsLevelUp-Studio/proanchat/releases/latest/download/Proanchat-Setup.exe";
     const DESKTOP_EXE_NAME = "Proanchat-Setup.exe";
     // ==================================================================
+    try {
+      const _pcUrl = new URL(location.href);
+      if (_pcUrl.searchParams.has('_pc_v')) {
+        _pcUrl.searchParams.delete('_pc_v');
+        history.replaceState(null, '', _pcUrl.pathname + (_pcUrl.search || '') + _pcUrl.hash);
+      }
+    } catch {}
 
     // ---------- Small helpers ----------
     const $ = s => document.querySelector(s);
@@ -3621,7 +3641,26 @@
       }
       return new Set(dbHidden);
     };
+    let testBadgeState = { active: false, devkit: false, plan: 'none', extras: [] };
+    const testBadgeOverrideList = () => {
+      if (!testBadgeState?.active || typeof canAccessManagerTab !== 'function' || !canAccessManagerTab()) return null;
+      const list = [
+        ...(Array.isArray(testBadgeState.extras) ? testBadgeState.extras : []),
+        ...(testBadgeState.devkit ? ['devkit'] : []),
+        ...(testBadgeState.plan && testBadgeState.plan !== 'none' ? [testBadgeState.plan] : [])
+      ].filter(k => typeof k === 'string' && (BADGES[k] || parseCustomBadge(k)));
+      const seen = new Set();
+      const deduped = list.filter(k => (seen.has(k) ? false : (seen.add(k), true)));
+      return deduped
+        .map((k, i) => ({ k, i, r: badgeRank(k) }))
+        .sort((a, b) => (a.r - b.r) || (a.i - b.i))
+        .map(x => x.k);
+    };
     const visibleBadges = (p, includeServerOwner = true) => {
+      if (p?.id && p.id === me?.id) {
+        const testList = testBadgeOverrideList();
+        if (testList) return testList;
+      }
       const hidden = hiddenBadgeSet(p);
       if (hidden.has('*')) return [];
       const isAssignedMgr = Boolean(p?.id && platformAccess?.manager_id && p.id === platformAccess.manager_id);
@@ -3658,7 +3697,13 @@
     // the highest role that actually has a colour or style (plain grey roles are ignored, like Discord)
     const roleAttr = uid => { const r = userRoles(uid).find(x => x.style === 'gradient' || x.style === 'holo' || safeColor(x.color).toLowerCase() !== '#99aab5'); return r ? roleStyleAttr(r) : ''; };
     const roleIcon = uid => { const r = userRoles(uid).find(x => x.icon); return r ? iconHtml(r) : ''; };
-    const isFounder = p => ownedBadges(p).includes('site_owner');
+    const isFounder = p => {
+      if (p?.id && p.id === me?.id) {
+        const testList = testBadgeOverrideList();
+        if (testList) return testList.includes('site_owner');
+      }
+      return ownedBadges(p).includes('site_owner');
+    };
     const nameHtml = p => `<b ${roleAttr(p?.id)} ${isFounder(p) ? 'data-f' : ''} onclick="showProfile('${p?.id}')">${escapeHtml(p?.username)}</b>${roleIcon(p?.id)}${srvTagPill(p?.id)}${badgePills(p)}`;
     const formatDateTime = d => new Date(d).toLocaleString([], { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: !S.h24 });
     const formatTime = d => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !S.h24 });
@@ -5987,69 +6032,123 @@
     window.addEventListener('offline', updateNetworkBanner);
     setTimeout(updateNetworkBanner, 0);
     const isDesktopShell = () => /ProanchatDesktop|Electron/i.test(navigator.userAgent) || !!window.proanchatDesktop;
+    const clearStaleServiceWorkersAndCaches = async () => {
+      let changed = false;
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
+          if (regs.length) {
+            await Promise.all(regs.map(r => r.unregister().catch(() => false)));
+            changed = true;
+          }
+        }
+      } catch {}
+      try {
+        if (window.caches) {
+          const keys = await caches.keys().catch(() => []);
+          if (keys.length) {
+            await Promise.all(keys.map(k => caches.delete(k).catch(() => false)));
+            changed = true;
+          }
+        }
+      } catch {}
+      return changed;
+    };
     if ('serviceWorker' in navigator) {
       if (isDesktopShell()) {
-        Promise.all([
-          navigator.serviceWorker.getRegistrations().then(async regs => {
-            if (!regs.length) return false;
-            await Promise.all(regs.map(r => r.unregister().catch(() => false)));
-            return true;
-          }).catch(() => false),
-          window.caches ? caches.keys().then(async keys => {
-            if (!keys.length) return false;
-            await Promise.all(keys.map(k => caches.delete(k).catch(() => false)));
-            return true;
-          }).catch(() => false) : Promise.resolve(false)
-        ]).then(([hadSw, hadCache]) => {
-          if ((hadSw || hadCache) && !sessionStorage.getItem('pc_desk_sw_cleaned')) {
+        clearStaleServiceWorkersAndCaches().then(changed => {
+          if (changed && !sessionStorage.getItem('pc_desk_sw_cleaned')) {
             sessionStorage.setItem('pc_desk_sw_cleaned', '1');
             location.reload();
           }
         });
       } else {
-        const hadSwController = !!navigator.serviceWorker.controller;
-        let swReloading = false;
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (hadSwController && !swReloading && !sessionStorage.getItem('pc_sw_reloaded')) {
-            swReloading = true;
-            sessionStorage.setItem('pc_sw_reloaded', '1');
-            location.reload();
-          }
-        });
-        window.addEventListener('load', () => {
-          setTimeout(() => { try { sessionStorage.removeItem('pc_sw_reloaded'); } catch {} }, 4000);
-          if (!document.getElementById('vite-plugin-pwa:register-sw')) {
-            navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(reg => {
-              reg.update().catch(() => {});
-            }).catch(() => {});
-          } else {
-            navigator.serviceWorker.getRegistration().then(reg => reg && reg.update().catch(() => {})).catch(() => {});
-          }
+        window.addEventListener('load', async () => {
+          try {
+            // Only keep/register /sw.js if the live file on the server uses Network-First (v8+).
+            // If GitHub still hosts an older cache-first sw.js, unregister it so index.html-only uploads always update.
+            let hasNetworkFirstSw = false;
+            try {
+              const swRes = await fetch('/sw.js?_pc_chk=' + Date.now(), { cache: 'no-store' });
+              if (swRes && swRes.ok) {
+                const swTxt = await swRes.text();
+                hasNetworkFirstSw = /proanchat-shell-v(?:[89]|\d{2,})/i.test(swTxt) && /cache:\s*['"]no-store['"]/.test(swTxt);
+              }
+            } catch {}
+            if (!hasNetworkFirstSw) {
+              await clearStaleServiceWorkersAndCaches();
+              return;
+            }
+            const hadSwController = !!navigator.serviceWorker.controller;
+            let swReloading = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+              if (hadSwController && !swReloading && !sessionStorage.getItem('pc_sw_reloaded')) {
+                swReloading = true;
+                sessionStorage.setItem('pc_sw_reloaded', '1');
+                location.reload();
+              }
+            });
+            setTimeout(() => { try { sessionStorage.removeItem('pc_sw_reloaded'); } catch {} }, 4000);
+            if (!document.getElementById('vite-plugin-pwa:register-sw')) {
+              navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(reg => {
+                reg.update().catch(() => {});
+              }).catch(() => {});
+            } else {
+              navigator.serviceWorker.getRegistration().then(reg => reg && reg.update().catch(() => {})).catch(() => {});
+            }
+          } catch {}
         });
       }
     }
-    const APP_BUILD_ID = '2026-12-08-1502';
+    const APP_BUILD_ID = '2026-12-08-1515';
     (function checkForLiveAppUpdate() {
-      if (!location.protocol.startsWith('http') || navigator.onLine === false) return;
-      const runCheck = async () => {
-        if (navigator.onLine === false) return;
+      if (!location.protocol.startsWith('http')) return;
+      const bootAt = Date.now();
+      let lastCheckAt = 0;
+      let checking = false;
+      const runCheck = async (force = false) => {
+        if (checking || navigator.onLine === false) return;
+        const now = Date.now();
+        if (!force && now - lastCheckAt < 8000) return;
+        checking = true;
+        lastCheckAt = now;
         try {
-          const targetUrl = location.href.split('#')[0];
-          const res = await fetch(targetUrl, { cache: 'reload' });
+          const chkUrl = new URL(location.href.split('#')[0]);
+          chkUrl.searchParams.delete('_pc_v');
+          chkUrl.searchParams.set('_pc_chk', String(now));
+          const res = await fetch(chkUrl.toString(), { cache: 'no-store' });
           if (!res || !res.ok) return;
           const html = await res.text();
           const m = html.match(/const APP_BUILD_ID\s*=\s*['"]([^'"]+)['"]/);
           if (!m || !m[1] || m[1] === APP_BUILD_ID) return;
           if (sessionStorage.getItem('pc_auto_updated_to') === m[1]) return;
+          const isInitialWindow = (Date.now() - bootAt) < 15000;
+          const isBusy = !isInitialWindow && (
+            (typeof inVoice !== 'undefined' && inVoice) ||
+            (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && String(document.activeElement.value || '').trim().length > 0)
+          );
+          if (isBusy) return;
           sessionStorage.setItem('pc_auto_updated_to', m[1]);
-          if (window.caches) {
-            const keys = await caches.keys().catch(() => []);
-            await Promise.all(keys.map(k => caches.delete(k).catch(() => false)));
-          }
-          location.reload();
-        } catch {}
+          await clearStaleServiceWorkersAndCaches();
+          const cleanUrl = new URL(location.href.split('#')[0]);
+          cleanUrl.searchParams.delete('_pc_v');
+          cleanUrl.searchParams.delete('_pc_chk');
+          await Promise.all([
+            fetch(cleanUrl.toString(), { cache: 'reload' }).catch(() => {}),
+            fetch(new URL('/index.html', location.origin).toString(), { cache: 'reload' }).catch(() => {})
+          ]);
+          cleanUrl.searchParams.set('_pc_v', `${m[1]}_${now}`);
+          location.replace(cleanUrl.toString() + (location.hash || ''));
+        } catch {} finally {
+          checking = false;
+        }
       };
-      setTimeout(runCheck, 900);
+      setTimeout(() => runCheck(true), 250);
+      window.addEventListener('focus', () => runCheck(false));
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') runCheck(false);
+      });
+      setInterval(() => runCheck(false), 45000);
     })();
     const isDesktopViewport = () => !isIosDevice() && !isAndroidDevice() && window.innerWidth > 768;
     const isDesktopWeb = () => isDesktopViewport() && !isDesktopShell() && !isPwaStandalone() && !pwaInstalled;
@@ -16625,92 +16724,267 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       toast('Signed out all other devices & sessions!');
     }
 
+    const SUB_SUPPORTER_LEVELS = [
+      { key: 'supporter_1', title: 'Bronze', streak: '1 month streak', pill: 'After 1 month' },
+      { key: 'supporter_3', title: 'Silver', streak: '3 months in a row', pill: 'After 3 months' },
+      { key: 'supporter_6', title: 'Gold', streak: '6 months in a row', pill: 'After 6 months' },
+      { key: 'supporter_12', title: 'Diamond', streak: '1 year in a row', pill: 'After 1 year' }
+    ];
+    const SUB_PLUS_LEVELS = [
+      { key: 'plus_1', title: 'Bronze', streak: '1 month streak', pill: 'After 1 month' },
+      { key: 'plus_3', title: 'Silver', streak: '3 months in a row', pill: 'After 3 months' },
+      { key: 'plus_6', title: 'Gold', streak: '6 months in a row', pill: 'After 6 months' },
+      { key: 'plus_12', title: 'Frost', streak: '1 year in a row', pill: 'After 1 year' },
+      { key: 'plus_24', title: 'Ruby', streak: '2 years in a row', pill: 'After 2 years' },
+      { key: 'plus_60', title: 'Amethyst', streak: '5 years in a row', pill: 'After 5 years' }
+    ];
+
     function perksCompareHtml() {
       const rows = [
-        ['Profile badge', 'No badge', 'Supporter badge', 'Plus badge'],
-        ['File upload size', '10 MB', '50 MB', '1 GB'],
-        ['Total cloud storage', '500 MB', '5 GB', '50 GB'],
-        ['Uploaded file retention', '30 days', '1 year', 'Forever'],
-        ['Custom emoji & sticker slots', '25', '100', '250'],
-        ['Soundboard sounds', '8', '24', '48'],
-        ['Animated GIF avatars & banners', false, false, true],
-        ['Stream & camera quality', '720p 30 fps', '1080p 60 fps', '4K 60 fps'],
-        ['Clip length', '30 sec', '1 min', '2 min'],
-        ['Custom profile themes & gradient banners', true, true, true],
-        ['Custom app colour themes', true, true, true],
-        ['Custom app icons', true, true, true],
-        ['Server-specific profiles', true, true, true],
-        ['Join any number of servers', true, true, true],
-        ['Reactions & Super Reactions', true, true, true],
-        ['4,000-character messages', true, true, true],
-        ['Early access to beta features', true, true, true]
+        ['Profile badge', 'No badge', renderOneBadge('devkit', true), renderOneBadge('supporter_1', true), renderOneBadge('plus_1', true)],
+        ['Badge streak level progression', false, false, '4 levels (1m–1y)', '6 levels (1m–5y)'],
+        ['24/7 Python bot hosting', false, 'Up to 5 bots', false, false],
+        ['Stackable with other tiers', false, true, 'With DevKit', 'With DevKit'],
+        ['File upload size', '10 MB', '10 MB', '50 MB', '1 GB'],
+        ['Total cloud storage', '500 MB', '1 GB (Bots)', '5 GB', '50 GB'],
+        ['Uploaded file retention', '30 days', '90 days', '1 year', 'Forever'],
+        ['Custom emoji & sticker slots', '25', '25', '100', '250'],
+        ['Soundboard sounds', '8', '8', '24', '48'],
+        ['Animated GIF avatars & banners', false, false, false, true],
+        ['Stream & camera quality', '720p 30 fps', '720p 30 fps', '1080p 60 fps', '4K 60 fps'],
+        ['Clip length', '30 sec', '30 sec', '1 min', '2 min'],
+        ['Custom profile themes & gradient banners', true, true, true, true],
+        ['Custom app colour themes', true, true, true, true],
+        ['Custom app icons', true, true, true, true],
+        ['Server-specific profiles', true, true, true, true],
+        ['Join any number of servers', true, true, true, true],
+        ['Reactions & Super Reactions', true, true, true, true],
+        ['4,000-character messages', true, true, true, true],
+        ['Early access to beta features', true, true, true, true]
       ];
-      const cell = (v, hl, last) => {
+      const cell = (v, cls, last) => {
         const inner = v === true ? '<span class="yes">✓</span>' : v === false ? '<span class="no">—</span>' : `<span class="val">${v}</span>`;
-        return `<div class="${hl ? 'hl' : ''} ${last ? 'last' : ''}">${inner}</div>`;
+        return `<div class="${cls} ${last ? 'last' : ''}">${inner}</div>`;
       };
       const head = `<div class="ph pf"><b>Perks</b></div>
         <div class="ph"><b>No subscription</b><small>Free</small></div>
-        <div class="ph"><b>Supporter</b><small>$2.99 / mo</small></div>
+        <div class="ph devhl"><b style="color:#4ade80">DevKit</b><small>£1 / mo · Stackable</small></div>
+        <div class="ph"><b style="color:#a5b4fc">Supporter</b><small>$2.99 / mo</small></div>
         <div class="ph hl"><b style="color:#ff6b78">Plus</b><small>$4.99 / mo</small></div>`;
       const body = rows.map((r, i) => {
         const last = i === rows.length - 1;
-        return `<div class="pf ${last ? 'last' : ''}">${r[0]}</div>${cell(r[1], false, last)}${cell(r[2], false, last)}${cell(r[3], true, last)}`;
+        return `<div class="pf ${last ? 'last' : ''}">${r[0]}</div>${cell(r[1], '', last)}${cell(r[2], 'devhl', last)}${cell(r[3], '', last)}${cell(r[4], 'hl', last)}`;
       }).join('');
-      return `<div class="pcmp-wrap"><div class="pcmp">${head}${body}</div></div>`;
+      const lvlCard = item => `<div class="perk-lvl-card">
+        ${renderOneBadge(item.key, true)}
+        <b>${item.title}</b>
+        <small>${item.streak}</small>
+        <span class="perk-lvl-tag">${item.pill}</span>
+      </div>`;
+      const levelsHtml = `<div class="perks-lvls">
+        <div class="card2">
+          <b style="display:block;color:#ff6b78">Proanchat Plus Level Badges ($4.99 / mo)</b>
+          <small class="ts" style="display:block;margin-top:3px">Your Plus badge automatically evolves as your subscription streak grows.</small>
+          <div class="perk-lvl-grid">${SUB_PLUS_LEVELS.map(lvlCard).join('')}</div>
+        </div>
+        <div class="card2">
+          <b style="display:block;color:#a5b4fc">Supporter Level Badges ($2.99 / mo)</b>
+          <small class="ts" style="display:block;margin-top:3px">Supporter badges level up from Bronze to Diamond over time.</small>
+          <div class="perk-lvl-grid">${SUB_SUPPORTER_LEVELS.map(lvlCard).join('')}</div>
+        </div>
+        <div class="card2" style="border:1px solid #23a55966;background:#23a5590a">
+          <b style="display:block;color:#4ade80">DevKit Add-On Badge (£1 / mo)</b>
+          <small class="ts" style="display:block;margin-top:3px">24/7 Python bot hosting badge — stacks cleanly alongside Supporter or Plus.</small>
+          <div class="perk-lvl-grid" style="grid-template-columns:minmax(200px, 280px)">
+            <div class="perk-lvl-card" style="border-color:#23a55966">
+              ${renderOneBadge('devkit', true)}
+              <b>DevKit Host</b>
+              <small>Up to 5 Python bots online 24/7</small>
+              <span class="perk-lvl-tag" style="background:#23a55926;color:#86efac">Stackable Add-on</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+      return `<div class="pcmp-wrap"><div class="pcmp">${head}${body}</div></div>${levelsHtml}`;
     }
 
-    let activeTestTier = 'none';
-    function toggleTestTier(tier) {
-      activeTestTier = activeTestTier === tier ? 'none' : tier;
-      toast(`Test Subscription Tier set to: ${activeTestTier.toUpperCase()}`);
+    function ensureTestModeSeeded() {
+      if (testBadgeState.active) return;
+      const real = rawOwnedBadges(me);
+      const subPrefixes = ['supporter_', 'plus_'];
+      const isSub = k => k === 'devkit' || subPrefixes.some(p => k.startsWith(p));
+      const extras = real.filter(k => !isSub(k));
+      if (cur && cur.owner_id === me?.id && !extras.includes('owner')) extras.push('owner');
+      if (platformAccess?.manager_id === me?.id && !extras.some(isManagerCustomBadge) && !extras.includes('site_manager')) extras.push('site_manager');
+      const curDev = real.includes('devkit');
+      const curPlan = real.find(k => subPrefixes.some(p => k.startsWith(p))) || 'none';
+      testBadgeState = { active: true, devkit: curDev, plan: curPlan, extras };
+    }
+
+    function syncTestBadgeUI(msg) {
+      if (msg) toast(msg);
       if (typeof subscriptionTestsPageHtml === 'function' && $('#sub-tests-panel')) {
         $('#sub-tests-panel').outerHTML = subscriptionTestsPageHtml();
       }
+      renderMe();
+      renderMembers();
+      renderChat(true);
+    }
+
+    function toggleTestTier(tier) {
+      if (!canAccessManagerTab()) return;
+      if (tier === 'reset') {
+        testBadgeState = { active: false, devkit: false, plan: 'none', extras: [] };
+        return syncTestBadgeUI('Restored your real saved badges.');
+      }
+      if (tier === 'clear') {
+        testBadgeState = { active: true, devkit: false, plan: 'none', extras: [] };
+        return syncTestBadgeUI('Test loadout cleared (0 badges).');
+      }
+      ensureTestModeSeeded();
+      if (tier === 'none') {
+        testBadgeState.devkit = false;
+        testBadgeState.plan = 'none';
+      } else if (tier === 'devkit') {
+        testBadgeState.devkit = !testBadgeState.devkit;
+      } else if (tier === 'devkit+pro') {
+        const isAlready = testBadgeState.devkit && testBadgeState.plan === 'plus_60';
+        testBadgeState.devkit = !isAlready;
+        testBadgeState.plan = isAlready ? 'none' : 'plus_60';
+      } else if (tier === 'supporter') {
+        testBadgeState.plan = testBadgeState.plan === 'supporter_12' ? 'none' : 'supporter_12';
+      } else if (tier === 'pro') {
+        testBadgeState.plan = testBadgeState.plan === 'plus_60' ? 'none' : 'plus_60';
+      } else if (tier.startsWith('supporter_') || tier.startsWith('plus_')) {
+        testBadgeState.plan = testBadgeState.plan === tier ? 'none' : tier;
+      }
+      syncTestBadgeUI('Updated test badge preview.');
+    }
+
+    function toggleTestBadgeKey(encKey) {
+      if (!canAccessManagerTab()) return;
+      const k = decodeURIComponent(encKey);
+      ensureTestModeSeeded();
+      if (k === 'devkit') {
+        testBadgeState.devkit = !testBadgeState.devkit;
+      } else if (k.startsWith('supporter_') || k.startsWith('plus_')) {
+        testBadgeState.plan = testBadgeState.plan === k ? 'none' : k;
+      } else {
+        const idx = testBadgeState.extras.indexOf(k);
+        if (idx >= 0) testBadgeState.extras.splice(idx, 1);
+        else testBadgeState.extras.push(k);
+      }
+      syncTestBadgeUI('Updated test badge preview.');
     }
 
     function subscriptionTestsPageHtml() {
+      const isTesting = Boolean(testBadgeState?.active);
+      const visNow = me ? visibleBadges(me, true) : [];
+      const devOn = isTesting ? testBadgeState.devkit : visNow.includes('devkit');
+      const activePlan = isTesting ? testBadgeState.plan : (visNow.find(k => k.startsWith('plus_') || k.startsWith('supporter_')) || 'none');
+      const extrasOn = new Set(isTesting ? testBadgeState.extras : visNow);
+
+      const allCustom = [];
+      const seenCustom = new Set();
+      const pushCustom = raw => {
+        const cb = parseCustomBadge(raw);
+        if (!cb) return;
+        const sig = `${cb.icon}|${cb.label.toLowerCase()}`;
+        if (!seenCustom.has(sig)) { seenCustom.add(sig); allCustom.push(raw); }
+      };
+      (me ? [me] : []).concat(typeof allKnownBadgeUsers === 'function' ? allKnownBadgeUsers() : members).forEach(u => rawOwnedBadges(u).forEach(pushCustom));
+      if (Array.isArray(BADGE_PRESETS)) BADGE_PRESETS.forEach(p => pushCustom(serializeCustomBadge(p)));
+      const normalBuiltIns = ['site_owner', 'site_manager', 'owner', 'og', 'tester'];
+
+      const levelBtn = (item, active) => `<button type="button" class="perk-lvl-card ${active ? 'on' : ''}" onclick="toggleTestTier('${item.key}')">
+        ${renderOneBadge(item.key, true)}
+        <b>${item.title}</b>
+        <small>${item.streak}</small>
+        <span class="perk-lvl-tag">${active ? '✓ Active in Test' : item.pill}</span>
+      </button>`;
+
+      const extraChip = k => {
+        const on = extrasOn.has(k);
+        const enc = encodeURIComponent(k).replace(/'/g, '%27');
+        const label = BADGES[k] ? BADGES[k][1] : (parseCustomBadge(k)?.title || parseCustomBadge(k)?.label || 'Custom');
+        return `<button type="button" class="bdg-chip ${on ? 'on' : ''}" onclick="toggleTestBadgeKey('${enc}')">
+          ${renderOneBadge(k, true)}
+          <span>${escapeHtml(label)}</span>
+        </button>`;
+      };
+
+      const st = S.status && S.status !== 'invisible' ? S.status : 'online';
+      const memRowPreview = me ? `<div class="mm" style="background:#ffffff08;border:1px solid var(--border);border-radius:8px;padding:6px 10px;max-width:300px">
+        <div class="dot">${avatarHtml(me, 32)}<i class="${st}"></i></div>
+        <div class="mn"><span ${roleAttr(me.id)} ${isFounder(me) ? 'data-f' : ''}>${escapeHtml(me.username)}</span>${roleIcon(me.id)}${srvTagPill(me.id)}${memberBadgePills(me)}</div>
+      </div>` : '';
+      const featNow = visNow.filter(isFeaturedBadge).map(k => renderOneBadge(k, true)).join('');
+      const normNow = visNow.filter(k => !isFeaturedBadge(k)).map(k => renderOneBadge(k, false)).join('');
+
       return `<div id="sub-tests-panel">
-        <p class="ts">Subscription Tests &amp; Preview Hub. Visible exclusively to <b>Proanfun</b> (Owner) and the assigned <b>Site Manager</b>.</p>
-        
-        <div class="card2" style="border:1px solid #38bdf844;background:#38bdf80d;margin-bottom:14px">
+        <p class="ts">Badge &amp; Subscription Level Sandbox. Visible exclusively to <b>Proanfun</b> (Owner) and the assigned <b>Site Manager</b>. Testing updates your preview live without changing saved database badges.</p>
+
+        <div class="card2" style="border:1px solid ${isTesting ? '#38bdf877' : 'var(--border)'};background:${isTesting ? '#38bdf80e' : '#ffffff05'};margin-bottom:14px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
             <div>
-              <b style="color:var(--brand);display:flex;align-items:center;gap:6px">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-                Staging &amp; Tier Testing Sandbox
-              </b>
-              <small class="ts" style="display:block;margin-top:4px">Switch active test tiers below instantly. DevKit stacks with Supporter &amp; Pro.</small>
+              <b style="color:${isTesting ? '#38bdf8' : 'var(--txt)'}">${isTesting ? '🧪 Live Badge Test Active (Local Preview Only)' : '👀 Live Preview (Currently Showing Your Real Badges)'}</b>
+              <small class="ts" style="display:block;margin-top:3px">Click any tier, progression level, or badge below to test how it looks in People, Chat &amp; Profile.</small>
             </div>
-            <span class="mgr-pill" style="background:#38bdf822;color:#38bdf8;border:1px solid #38bdf855">Test Sandbox Active</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${me ? `<button class="b g" style="padding:5px 10px;font-size:12px" onclick="showProfile('${me.id}')">Open My Profile Card</button>` : ''}
+              <button class="b g" style="padding:5px 10px;font-size:12px" onclick="toggleTestTier('clear')">Clear All</button>
+              <button class="b ${isTesting ? '' : 'g'}" style="padding:5px 10px;font-size:12px" ${isTesting ? '' : 'disabled'} onclick="toggleTestTier('reset')">Reset to Real Badges</button>
+            </div>
           </div>
-          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
-            <button class="b ${activeTestTier === 'none' ? '' : 'g'}" style="padding:5px 12px;font-size:12px" onclick="toggleTestTier('none')">No Sub (Free)</button>
-            <button class="b ${activeTestTier === 'devkit' ? '' : 'g'}" style="padding:5px 12px;font-size:12px;background:${activeTestTier === 'devkit' ? 'var(--green)' : ''}" onclick="toggleTestTier('devkit')">DevKit (£1/mo)</button>
-            <button class="b ${activeTestTier === 'supporter' ? '' : 'g'}" style="padding:5px 12px;font-size:12px;background:${activeTestTier === 'supporter' ? '#5865f2' : ''}" onclick="toggleTestTier('supporter')">Supporter ($2.99)</button>
-            <button class="b ${activeTestTier === 'pro' ? '' : 'g'}" style="padding:5px 12px;font-size:12px;background:${activeTestTier === 'pro' ? '#ff5a3c' : ''}" onclick="toggleTestTier('pro')">Pro ($4.99)</button>
-            <button class="b ${activeTestTier === 'devkit+pro' ? '' : 'g'}" style="padding:5px 12px;font-size:12px;background:${activeTestTier === 'devkit+pro' ? '#9b5de5' : ''}" onclick="toggleTestTier('devkit+pro')">DevKit + Pro (Stacked)</button>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px">
+            <div>
+              <small class="ts" style="display:block;margin-bottom:4px">People Tab Row</small>
+              ${memRowPreview}
+            </div>
+            <div style="flex:1;min-width:220px">
+              <small class="ts" style="display:block;margin-bottom:4px">Profile Card Badges (${visNow.length})</small>
+              <div class="bdg-prev-box" style="padding:8px 12px;min-height:38px;gap:6px">
+                ${featNow}${normNow ? `<span style="display:inline-flex;align-items:center;gap:4px">${normNow}</span>` : ''}${!visNow.length ? '<span class="ts" style="font-size:12px;margin:0">No active badges</span>' : ''}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+            <button class="b ${!devOn && activePlan === 'none' && isTesting ? '' : 'g'}" style="padding:5px 11px;font-size:12px" onclick="toggleTestTier('none')">No Sub (Free)</button>
+            <button class="b ${devOn && activePlan === 'none' ? '' : 'g'}" style="padding:5px 11px;font-size:12px;background:${devOn && activePlan === 'none' ? 'var(--green)' : ''}" onclick="toggleTestTier('devkit')">DevKit (£1/mo)</button>
+            <button class="b ${activePlan === 'supporter_12' && !devOn ? '' : 'g'}" style="padding:5px 11px;font-size:12px;background:${activePlan === 'supporter_12' && !devOn ? '#5865f2' : ''}" onclick="toggleTestTier('supporter')">Supporter Diamond</button>
+            <button class="b ${activePlan === 'plus_60' && !devOn ? '' : 'g'}" style="padding:5px 11px;font-size:12px;background:${activePlan === 'plus_60' && !devOn ? '#ff5a3c' : ''}" onclick="toggleTestTier('pro')">Plus Amethyst</button>
+            <button class="b ${devOn && activePlan === 'plus_60' ? '' : 'g'}" style="padding:5px 11px;font-size:12px;background:${devOn && activePlan === 'plus_60' ? '#9b5de5' : ''}" onclick="toggleTestTier('devkit+pro')">DevKit + Plus Amethyst</button>
           </div>
         </div>
 
+        <div class="card2" style="margin-bottom:14px">
+          <b>1. DevKit Add-on (£1 / mo · Stackable)</b>
+          <div class="perk-lvl-grid" style="grid-template-columns:minmax(180px, 240px)">
+            <button type="button" class="perk-lvl-card ${devOn ? 'on' : ''}" onclick="toggleTestTier('devkit')">
+              ${renderOneBadge('devkit', true)}
+              <b>DevKit</b>
+              <small>Python Bot Host Add-on</small>
+              <span class="perk-lvl-tag">${devOn ? '✓ Active in Test' : 'Click to Toggle'}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card2" style="margin-bottom:14px">
+          <b style="color:#a5b4fc">2. Supporter Badge Levels ($2.99 / mo)</b>
+          <div class="perk-lvl-grid">${SUB_SUPPORTER_LEVELS.map(it => levelBtn(it, activePlan === it.key)).join('')}</div>
+        </div>
+
+        <div class="card2" style="margin-bottom:14px">
+          <b style="color:#ff6b78">3. Pro / Plus Badge Levels ($4.99 / mo)</b>
+          <div class="perk-lvl-grid">${SUB_PLUS_LEVELS.map(it => levelBtn(it, activePlan === it.key)).join('')}</div>
+        </div>
+
         <div class="card2">
-          <b>Planned Membership Tiers (Stackable)</b>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:12px;margin-top:10px">
-            <div class="card2" style="border:1px solid var(--green);background:#23a5590d;padding:14px">
-              <b>DevKit Tier (£1/mo)</b>
-              <p class="ts" style="margin:4px 0 8px">24/7 Python Bot Hosting Sandbox</p>
-              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'devkit' || activeTestTier === 'devkit+pro' ? '✓ Active Test' : 'Ready'}</button>
-            </div>
-            <div class="card2" style="border:1px solid var(--border);padding:14px">
-              <b>Supporter ($2.99/mo)</b>
-              <p class="ts" style="margin:4px 0 8px">50MB uploads &amp; 5GB storage</p>
-              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'supporter' ? '✓ Active Test' : 'Ready'}</button>
-            </div>
-            <div class="card2" style="border:1px solid #ff5a3c66;background:#ff5a3c08;padding:14px">
-              <b style="color:#ff6b78">Pro / Plus ($4.99/mo)</b>
-              <p class="ts" style="margin:4px 0 8px">1GB uploads &amp; 4K streaming</p>
-              <button class="b g" style="width:100%;padding:6px;font-size:12px" disabled>${activeTestTier === 'pro' || activeTestTier === 'devkit+pro' ? '✓ Active Test' : 'Ready'}</button>
-            </div>
+          <b>4. Staff, Role &amp; Custom Badges (Toggle Any Badge)</b>
+          <p class="ts" style="margin:3px 0 8px">Test any individual staff badge, normal badge, or custom badge alongside or without subscription tiers.</p>
+          <div class="bdg-presets">
+            ${normalBuiltIns.map(extraChip).join('')}
+            ${allCustom.map(extraChip).join('')}
           </div>
         </div>
       </div>`;
