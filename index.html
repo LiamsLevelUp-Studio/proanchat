@@ -936,6 +936,7 @@
     .bdg-feat.bdg-plus.plus_60 { background: linear-gradient(180deg, #543d75, #2f1f48); color: #f3e8ff; border-color: #c084fc88; }
     .mm .bdg-feat, .msg .bdg-feat { padding: 1px 4.5px; font-size: 9px; line-height: 12px; border-radius: 4px; gap: 2.5px; letter-spacing: .25px; }
     .mm .bdg-feat-ico, .msg .bdg-feat-ico { font-size: 9.5px; }
+    .bdg-feat-sheen { background-size: 220% 100%; animation: sheen 3s linear infinite; }
     @keyframes sheen { to { background-position: -220% 0; } }
     [data-f] { display: inline-block; filter: drop-shadow(0 0 6px rgba(255, 150, 60, .7)); animation: fglow 3s ease-in-out infinite; }
     @keyframes fglow { 50% { filter: drop-shadow(0 0 11px rgba(255, 90, 60, .95)); } }
@@ -951,9 +952,73 @@
     .bdg-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: #ffffff08; color: var(--txt); font-size: 13px; cursor: pointer; transition: background .12s, border-color .12s; }
     .bdg-chip:hover { background: #ffffff14; border-color: #ffffff38; }
     .bdg-chip.on { border-color: var(--green); background: #23a55922; }
+    .chk { appearance: none; -webkit-appearance: none; width: 17px; height: 17px; flex: none; border-radius: 5px; border: 1.5px solid #ffffff3d; background: #111216; cursor: pointer; display: inline-grid; place-content: center; transition: background .14s, border-color .14s, box-shadow .14s, transform .1s; margin: 0; }
+    .chk:hover { border-color: #ffffff70; background: #1a1c23; }
+    .chk:active { transform: scale(.92); }
+    .chk:checked { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 2px #23a55930; }
+    .chk:checked::after { content: ""; width: 8px; height: 4.5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(.5px, -1px); }
+    .chk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .bdg-tog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+    .bdg-tog { display: inline-flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 8px; border: 1px solid var(--border); background: #ffffff06; color: var(--txt); font-size: 12.5px; font-weight: 500; cursor: pointer; user-select: none; transition: background .14s, border-color .14s, color .14s; }
+    .bdg-tog:hover { background: #ffffff0f; border-color: #ffffff33; }
+    .bdg-tog.on { border-color: #23a55988; background: #23a5591a; color: #f0fdf4; }
+    .bdg-color-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-top: 12px; }
+    .bdg-col-box { display: flex; flex-direction: column; gap: 5px; padding: 8px 9px; border-radius: 8px; border: 1px solid var(--border); background: #ffffff05; transition: opacity .14s; }
+    .bdg-col-box.dim { opacity: .42; }
+    .bdg-col-box > span { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .35px; color: var(--mute); }
+    .bdg-col-row { display: flex; align-items: center; gap: 6px; }
+    .bdg-col-pick { width: 28px; height: 24px; padding: 0; border: 1px solid #ffffff30; border-radius: 6px; background: none; cursor: pointer; flex: none; overflow: hidden; }
+    .bdg-col-pick::-webkit-color-swatch-wrapper { padding: 0; }
+    .bdg-col-pick::-webkit-color-swatch { border: 0; border-radius: 5px; }
+    .bdg-col-hex { width: 100%; min-width: 0; background: #0b0c0f; border: 1px solid var(--border); border-radius: 5px; color: var(--txt); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; padding: 3px 6px; outline: 0; text-transform: uppercase; }
+    .bdg-col-hex:focus { border-color: var(--accent); }
+    .bdg-theme-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .bdg-theme-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 6px; border: 1px solid #ffffff2b; font-size: 11px; font-weight: 700; cursor: pointer; transition: transform .1s, border-color .12s; }
+    .bdg-theme-btn:hover { transform: translateY(-1px); border-color: #ffffff77; }
+    .bdg-lib-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: #ffffff05; margin-top: 8px; }
+    .bdg-lib-row .bdg { margin-left: 0; }
+    .card2.bdg-studio-card { overflow: visible; }
+    .bdg-prev-split { position: sticky; top: 8px; z-index: 6; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #0d0e11f2; backdrop-filter: blur(10px); border: 1px solid #ffffff22; box-shadow: 0 8px 24px #00000070; margin-bottom: 14px; }
+    .bdg-prev-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .bdg-prev-title { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .55px; color: var(--mute); }
+    .bdg-prev-hint { font-size: 11px; color: var(--mute); opacity: .82; }
+    .bdg-prev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+    .bdg-prev-slot { display: flex; flex-direction: column; gap: 6px; padding: 9px 11px; border-radius: 9px; background: #16181f; border: 1px solid var(--border); min-width: 0; }
+    .bdg-prev-slot > small { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--mute); }
+    .bdg-prev-stage { display: flex; align-items: center; min-height: 30px; min-width: 0; overflow: hidden; }
+    .bdg-prev-slot .bdg { margin-left: 0; }
+    .bdg-prev-msg { display: flex; align-items: flex-start; gap: 8px; padding: 0; margin: 0; background: none; border: 0; min-width: 0; }
+    .bdg-prev-msg-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .bdg-prev-msg-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; line-height: 1.2; }
+    .bdg-prev-msg-txt { font-size: 11.5px; color: var(--mute); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bdg-prev-mm { display: flex; align-items: center; gap: 8px; padding: 3px 6px; margin: 0; width: 100%; border-radius: 7px; background: #ffffff08; pointer-events: auto; }
+    .bdg-prev-mm .mn { gap: 4px; }
+    .bdg-prev-name { font-size: 12.5px; font-weight: 700; color: var(--txt); }
     .bdg-emojis { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-    .bdg-em { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: #ffffff08; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
-    .bdg-em:hover { background: #ffffff1a; border-color: #ffffff40; }
+    .bdg-em { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: #ffffff08; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; color: var(--text, #efeded); }
+    .bdg-em img { width: 19px; height: 19px; object-fit: contain; border-radius: 3px; display: block; }
+    .bdg-em.more { width: auto; padding: 0 9px; font-size: 11.5px; font-weight: 600; color: var(--mute); }
+    .bdg-em:hover { background: #ffffff1a; border-color: #ffffff40; color: var(--text, #efeded); }
+    .bdg-step { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .55px; color: var(--mute); margin: 14px 0 6px; padding-top: 12px; border-top: 1px solid #ffffff12; }
+    .bdg-step.first { margin-top: 0; padding-top: 0; border-top: 0; }
+    .bdg-ico-row { display: flex; align-items: center; gap: 6px; }
+    .bdg-ico-thumb { width: 36px; height: 36px; flex: none; border-radius: 8px; border: 1px solid var(--border); background: #0c0d10; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; overflow: hidden; cursor: pointer; }
+    .bdg-ico-thumb img { width: 24px; height: 24px; object-fit: contain; display: block; }
+    .bdg-ico-thumb:hover { border-color: var(--accent); }
+    .bdg-imaker { margin-top: 10px; padding: 12px; border-radius: 11px; border: 1px solid #ffffff26; background: #101218; display: flex; flex-direction: column; gap: 10px; }
+    .bdg-im-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .bdg-im-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .bdg-im-body { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+    .bdg-im-canvas-sm { width: 88px; height: 88px; border-radius: 11px; border: 1px solid #ffffff2b; display: block; flex: none; }
+    .bdg-im-pad { width: 132px; height: 132px; border-radius: 11px; border: 1px solid #ffffff30; touch-action: none; cursor: crosshair; display: block; flex: none; }
+    .bdg-im-pad.over { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .bdg-im-ctrls { flex: 1; min-width: 210px; display: flex; flex-direction: column; gap: 8px; }
+    .bdg-im-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+    .bdg-im-row > small { min-width: 66px; font-size: 11px; font-weight: 700; color: var(--mute); }
+    .bdg-im-row.dim { opacity: .38; pointer-events: none; }
+    .bdg-im-epick { max-height: 186px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+    .bdg-im-egrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 4px; }
+    .bdg-im-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid #ffffff12; }
     .bdg-users { display: flex; flex-wrap: wrap; gap: 6px; max-height: 164px; overflow-y: auto; margin-top: 10px; padding: 2px; }
     .bdg-u { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px 5px 6px; border-radius: 999px; border: 1px solid var(--border); background: #ffffff08; color: var(--txt); font-size: 13px; cursor: pointer; transition: background .12s, border-color .12s; }
     .bdg-u:hover { background: #ffffff14; border-color: #ffffff38; }
@@ -2049,6 +2114,64 @@
     .libcard { background: var(--side); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
     .libcard img { width: 48px; height: 48px; object-fit: contain; }
     .libcard code { font-size: 12px; color: var(--mute); word-break: break-all; }
+    .libcard-acts { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; justify-content: center; }
+    .libcard-acts button { flex: 1 1 auto; min-width: 0; padding: 4px 6px; font-size: 11px; border-radius: 6px; }
+    .emo-sec-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 2px 6px; }
+    .emo-sec-row:first-child { margin-top: 2px; }
+    .emo-sec-row .emo-sec { margin: 0; }
+    .emo-add-btn { width: auto !important; height: auto !important; padding: 3px 8px !important; font-size: 11px !important; font-weight: 700 !important; border-radius: 6px !important; border: 1px solid #ffffff26 !important; background: #ffffff12 !important; color: var(--text, #efeded) !important; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .emo-add-btn:hover { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+
+    /* ---- Custom Emoji Studio ---- */
+    .ems-check { background-color: #1c1f27; background-image: linear-gradient(45deg, #272b36 25%, transparent 25%), linear-gradient(-45deg, #272b36 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #272b36 75%), linear-gradient(-45deg, transparent 75%, #272b36 75%); background-size: 12px 12px; background-position: 0 0, 0 6px, 6px -6px, -6px 0; }
+    .ems-prev-thumb { width: 52px; height: 52px; border-radius: 10px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }
+    .ems-prev-thumb img { width: 44px; height: 44px; object-fit: contain; display: block; }
+    .ems-prev-empty { font-size: 11px; color: var(--mute); text-align: center; padding: 0 4px; line-height: 1.2; }
+    .ems-prev-jumbo { width: 38px; height: 38px; object-fit: contain; flex: none; }
+    .ems-prev-inline { height: 20px; width: auto; max-width: 28px; object-fit: contain; vertical-align: -4px; margin: 0 2px; }
+    .ems-prev-rx { height: 18px; width: auto; max-width: 24px; object-fit: contain; display: block; }
+    .ems-drop { border: 1.5px dashed #ffffff36; border-radius: 12px; padding: 20px 14px; text-align: center; background: #ffffff05; cursor: pointer; transition: border-color .14s, background .14s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .ems-drop:hover, .ems-drop.over { border-color: var(--accent); background: #ffffff0e; }
+    .ems-drop b { font-size: 13.5px; color: var(--text, #efeded); }
+    .ems-drop span { font-size: 12px; color: var(--mute); }
+    .ems-url-row { display: flex; gap: 8px; margin-top: 10px; }
+    .ems-edit-split { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; margin-top: 10px; }
+    .ems-crop-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+    .ems-crop-stage { width: 156px; height: 156px; border-radius: 12px; border: 1px solid #ffffff2e; overflow: hidden; position: relative; touch-action: none; cursor: grab; display: flex; align-items: center; justify-content: center; user-select: none; }
+    .ems-crop-stage:active { cursor: grabbing; }
+    .ems-crop-stage.static-gif { cursor: default; }
+    .ems-crop-stage canvas, .ems-crop-stage img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .ems-ctrl-col { flex: 1; min-width: 210px; display: flex; flex-direction: column; gap: 10px; }
+    .ems-range-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--mute); }
+    .ems-range-row label { min-width: 72px; font-weight: 600; color: var(--text, #efeded); }
+    .ems-range-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .ems-range-row span { min-width: 36px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+    .ems-chip-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ems-batch-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 260px; overflow-y: auto; padding-right: 2px; }
+    .ems-batch-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border); background: #ffffff06; }
+    .ems-batch-row img { width: 34px; height: 34px; object-fit: contain; border-radius: 6px; flex: none; }
+    .ems-batch-row input.t { flex: 1; min-width: 0; padding: 5px 8px; font-size: 12.5px; font-family: 'JetBrains Mono', monospace; }
+    .ems-batch-st { font-size: 11px; color: var(--mute); white-space: nowrap; }
+    .ems-draw-wrap { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; margin-top: 8px; }
+    .ems-draw-pad { width: 196px; height: 196px; border-radius: 12px; border: 1px solid #ffffff30; touch-action: none; cursor: crosshair; display: block; flex: none; }
+    .ems-swatches { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .ems-swatch { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid #ffffff33; cursor: pointer; padding: 0; transition: transform .1s, border-color .1s; }
+    .ems-swatch:hover { transform: scale(1.1); }
+    .ems-swatch.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .ems-name-bar { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+    .ems-name-input-wrap { display: flex; align-items: center; background: #0c0d10; border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; }
+    .ems-name-input-wrap:focus-within { border-color: var(--accent); }
+    .ems-name-input-wrap span { color: var(--mute); font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; user-select: none; }
+    .ems-name-input-wrap input { flex: 1; min-width: 0; background: none; border: 0; color: var(--text, #efeded); font-family: 'JetBrains Mono', monospace; font-size: 13.5px; padding: 8px 4px; outline: 0; }
+    .ems-name-st { font-size: 11.5px; min-height: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--mute); }
+    .ems-name-st.ok { color: #4ade80; }
+    .ems-name-st.warn { color: #f0b132; }
+    .ems-inline-link { background: #ffffff14; border: 1px solid #ffffff28; color: var(--text, #efeded); border-radius: 5px; padding: 1px 7px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .ems-inline-link:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .ems-lib-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .ems-lib-head h3 { margin: 0; }
+    .ems-lib-search { max-width: 210px; padding: 5px 10px !important; font-size: 12.5px !important; }
+    .ems-note { font-size: 11.5px; color: var(--mute); background: #ffffff08; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; line-height: 1.35; }
 
     /* ---- Discord-Style Text Selection Formatting Toolbar ---- */
     .sel-toolbar {
@@ -3570,6 +3693,12 @@
       plus_60: ['🌙', 'Plus · Amethyst (5 yr)']
     };
     const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#99aab5';
+    const optHex = c => /^#[0-9a-f]{3,6}$/i.test(String(c || '').trim()) ? String(c).trim() : '';
+    const fullHex6 = hex => {
+      const h = safeColor(hex).slice(1);
+      if (h.length === 3) return '#' + h.split('').map(x => x + x).join('').toLowerCase();
+      return '#' + h.slice(0, 6).padEnd(6, '0').toLowerCase();
+    };
     const parseCustomBadge = k => {
       if (typeof k !== 'string' || !k.startsWith('cb:')) return null;
       try {
@@ -3579,34 +3708,84 @@
         const label = String(b.label || '').trim();
         const title = String(b.title || label || 'Custom Badge').trim();
         const color = safeColor(b.color || '#5865f2');
+        const bg2 = optHex(b.bg2);
+        const tc = optHex(b.tc);
+        const bc = optHex(b.bc);
+        const gc = optHex(b.gc);
+        const fancy = Boolean(b.fancy);
+        const grad = typeof b.grad === 'boolean' ? b.grad : undefined;
+        const glow = typeof b.glow === 'boolean' ? b.glow : undefined;
+        const sheen = Boolean(b.sheen);
+        const showTxt = typeof b.showTxt === 'boolean' ? b.showTxt : undefined;
+        const uc = typeof b.uc === 'boolean' ? b.uc : undefined;
+        const bold = typeof b.bold === 'boolean' ? b.bold : undefined;
+        const rad = ['sharp', 'rounded', 'pill'].includes(b.rad) ? b.rad : '';
         if (!icon && !label) return null;
-        return { raw: k, id: String(b.id || ''), icon, label, title, color };
+        return { raw: k, id: String(b.id || ''), icon, label, title, color, bg2, tc, bc, gc, fancy, grad, glow, sheen, showTxt, uc, bold, rad };
       } catch (e) { return null; }
     };
-    const serializeCustomBadge = ({ id, icon, label, title, color }) =>
+    const serializeCustomBadge = ({ id, icon, label, title, color, bg2, tc, bc, gc, fancy, grad, glow, sheen, showTxt, uc, bold, rad }) =>
       'cb:' + JSON.stringify({
         id: id || Math.random().toString(36).slice(2, 8),
-        icon: String(icon || '').trim().slice(0, 400),
+        icon: (() => { const v = String(icon || '').trim(); return /^data:image\//i.test(v) ? v.slice(0, 32000) : v.slice(0, 500); })(),
         label: String(label || '').trim().slice(0, 24),
         title: String(title || '').trim().slice(0, 80),
-        color: safeColor(color || '#5865f2')
+        color: safeColor(color || '#5865f2'),
+        ...(optHex(bg2) ? { bg2: optHex(bg2) } : {}),
+        ...(optHex(tc) ? { tc: optHex(tc) } : {}),
+        ...(optHex(bc) ? { bc: optHex(bc) } : {}),
+        ...(optHex(gc) ? { gc: optHex(gc) } : {}),
+        ...(fancy ? { fancy: true } : {}),
+        ...(typeof grad === 'boolean' ? { grad } : {}),
+        ...(typeof glow === 'boolean' ? { glow } : {}),
+        ...(sheen ? { sheen: true } : {}),
+        ...(typeof showTxt === 'boolean' ? { showTxt } : {}),
+        ...(typeof uc === 'boolean' ? { uc } : {}),
+        ...(typeof bold === 'boolean' ? { bold } : {}),
+        ...(['sharp', 'rounded', 'pill'].includes(rad) ? { rad } : {})
       });
+    const customBadgeSig = cb => !cb ? '' : [
+      cb.icon,
+      cb.label.toLowerCase(),
+      cb.color.toLowerCase(),
+      (cb.bg2 || '').toLowerCase(),
+      (cb.tc || '').toLowerCase(),
+      (cb.bc || '').toLowerCase(),
+      (cb.gc || '').toLowerCase(),
+      cb.fancy ? 1 : 0,
+      cb.grad === true ? 1 : cb.grad === false ? 0 : 'd',
+      cb.glow === true ? 1 : cb.glow === false ? 0 : 'd',
+      cb.sheen ? 1 : 0,
+      cb.showTxt === true ? 1 : cb.showTxt === false ? 0 : 'd',
+      cb.uc === true ? 1 : cb.uc === false ? 0 : 'd',
+      cb.bold === true ? 1 : cb.bold === false ? 0 : 'd',
+      cb.rad || ''
+    ].join('|');
     const badgeIconHtml = ico => !ico ? '' : (/^(https?:\/\/|\/|data:image\/)/i.test(ico)
       ? `<img class="bdg-ico" src="${escapeHtml(ico)}" alt="">`
       : escapeHtml([...ico].slice(0, 4).join('')));
-    const isDarkHex = hex => {
+    const hexRgb = hex => {
       const h = safeColor(hex).slice(1);
       const full = h.length === 3 ? h.split('').map(x => x + x).join('') : h.slice(0, 6);
       const n = parseInt(full, 16);
-      if (Number.isNaN(n)) return false;
-      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      if (Number.isNaN(n)) return [88, 101, 242];
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    };
+    const mixHex = (hexA, hexB, t) => {
+      const [r1, g1, b1] = hexRgb(hexA);
+      const [r2, g2, b2] = hexRgb(hexB);
+      const c = (a, b) => Math.round(a + (b - a) * t).toString(16).padStart(2, '0');
+      return `#${c(r1, r2)}${c(g1, g2)}${c(b1, b2)}`;
+    };
+    const isDarkHex = hex => {
+      const [r, g, b] = hexRgb(hex);
       return (0.299 * r + 0.587 * g + 0.114 * b) < 92;
     };
     const isManagerCustomBadge = k => {
       const cb = parseCustomBadge(k);
       return Boolean(cb && cb.label && cb.label.trim().toLowerCase() === 'manager');
     };
-    const isFeaturedBadge = k => k === 'site_owner' || k === 'site_manager' || k === 'devkit' || k === 'early_supporter' || isManagerCustomBadge(k) || (typeof k === 'string' && (k.startsWith('plus_') || k.startsWith('supporter_')));
+    const isFeaturedBadge = k => k === 'site_owner' || k === 'site_manager' || k === 'devkit' || k === 'early_supporter' || isManagerCustomBadge(k) || Boolean(parseCustomBadge(k)?.fancy) || (typeof k === 'string' && (k.startsWith('plus_') || k.startsWith('supporter_')));
     const badgeRank = k => {
       if (k === 'site_owner') return 0;
       if (k === 'site_manager' || isManagerCustomBadge(k)) return 5;
@@ -3620,6 +3799,7 @@
       }
       if (k === 'devkit') return 30;
       if (k === 'early_supporter') return 35;
+      if (parseCustomBadge(k)?.fancy) return 38;
       if (k === 'owner') return 40;
       if (k === 'og') return 50;
       if (k === 'tester') return 60;
@@ -3652,7 +3832,38 @@
       if (!cb) return '';
       const ico = badgeIconHtml(cb.icon);
       const isMgr = cb.label && cb.label.trim().toLowerCase() === 'manager';
-      const txt = (full || isMgr) && cb.label ? escapeHtml(cb.label) : '';
+      const isFancy = cb.fancy || isMgr;
+      const alwaysText = typeof cb.showTxt === 'boolean' ? cb.showTxt : isFancy;
+      const txt = (full || alwaysText || !cb.icon) && cb.label ? escapeHtml(cb.label) : '';
+      const hasCustom = Boolean(cb.tc || cb.bc || cb.bg2 || cb.gc || typeof cb.grad === 'boolean' || typeof cb.glow === 'boolean' || cb.sheen || cb.rad || typeof cb.uc === 'boolean' || typeof cb.bold === 'boolean');
+      if (cb.fancy || hasCustom) {
+        const c1 = cb.color;
+        const explicitPalette = Boolean(cb.bg2 || cb.tc || cb.bc || typeof cb.grad === 'boolean');
+        const useGrad = typeof cb.grad === 'boolean' ? cb.grad : Boolean(cb.fancy);
+        const top = explicitPalette ? c1 : (cb.fancy ? mixHex(c1, '#090a0d', 0.22) : c1);
+        const bot = cb.bg2 || (explicitPalette ? mixHex(c1, '#090a0d', 0.45) : (cb.fancy ? mixHex(c1, '#090a0d', 0.64) : mixHex(c1, '#090a0d', 0.4)));
+        const mid = mixHex(useGrad ? mixHex(top, bot, 0.35) : top, '#ffffff', 0.22);
+        let bg;
+        if (cb.sheen) {
+          const edge = useGrad ? bot : top;
+          bg = `linear-gradient(110deg, ${edge} 22%, ${mid} 50%, ${top} 78%)`;
+        } else if (useGrad) {
+          bg = `linear-gradient(180deg, ${top}, ${bot})`;
+        } else {
+          bg = top;
+        }
+        const textColor = cb.tc || (cb.fancy || isDarkHex(c1) ? '#ffffff' : c1);
+        const borderColor = cb.bc || (cb.fancy ? `${c1}aa` : `${c1}66`);
+        const useGlow = typeof cb.glow === 'boolean' ? cb.glow : Boolean(cb.fancy);
+        const glowColor = cb.gc || cb.bc || c1;
+        const radCss = cb.rad === 'sharp' ? 'border-radius:3px;' : cb.rad === 'pill' ? 'border-radius:999px;' : (cb.rad === 'rounded' ? 'border-radius:5px;' : '');
+        const ucCss = typeof cb.uc === 'boolean' ? `text-transform:${cb.uc ? 'uppercase' : 'none'};` : '';
+        const boldCss = typeof cb.bold === 'boolean' ? `font-weight:${cb.bold ? '800' : '600'};` : '';
+        const sheenCss = cb.sheen ? 'background-size:220% 100%;' : '';
+        const shadowCss = useGlow ? `box-shadow:0 0 8px ${glowColor}55;` : 'box-shadow:none;';
+        const style = `background:${bg};${sheenCss}color:${textColor};border-color:${borderColor};${shadowCss}${radCss}${ucCss}${boldCss}`;
+        return `<span class="bdg custom${isFancy ? ' bdg-feat' : ''}${cb.sheen ? ' bdg-feat-sheen' : ''}" style="${style}" title="${escapeHtml(cb.title)}">${ico ? `<span class="bdg-feat-ico">${ico}</span>` : ''}${txt ? `<span>${txt}</span>` : ''}</span>`;
+      }
       const style = isDarkHex(cb.color)
         ? `background:${cb.color};color:#ffffff;border-color:#ffffff33`
         : `background:${cb.color}2b;color:${cb.color};border-color:${cb.color}66`;
@@ -6138,7 +6349,7 @@
         });
       }
     }
-    const APP_BUILD_ID = '2026-12-11-1020';
+    const APP_BUILD_ID = '2026-12-11-1104';
     (function checkForLiveAppUpdate() {
       if (!location.protocol.startsWith('http')) return;
       const bootAt = Date.now();
@@ -9171,8 +9382,10 @@
     }
 
     function srvExprHtml(kind) {
+      if (kind === 'emojis') {
+        return `<h2>Emoji</h2><p class="srv-sub">Drop or paste images (including animated GIFs), build text stamps, or draw custom emojis. Type <b>:name:</b> in any server or DM.</p>${emojiStudioHtml()}${emojiLibrarySectionHtml()}`;
+      }
       const meta = {
-        emojis: ['Emoji', 'Upload custom server emojis (type :name: in chat).', 'image/*', LIB.emojis],
         stickers: ['Stickers', 'Upload custom stickers for your server picker.', 'image/*', LIB.stickers],
         sounds: ['Soundboard', 'Upload custom audio clips to play in voice channels.', 'audio/*', LIB.sounds]
       }[kind];
@@ -11791,7 +12004,8 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
 
     // Library management (Settings > Emojis & Stickers)
     async function libAdd(kind) {
-      const name = ($('#ln').value || '').trim().replace(/[^\w]/g, '').toLowerCase(), f = $('#lf').files[0];
+      const nEl = $('#ln-' + kind) || $('#ln'), fEl = $('#lf-' + kind) || $('#lf');
+      const name = (nEl?.value || '').trim().replace(/[^\w]/g, '').toLowerCase(), f = fEl?.files?.[0];
       if (!/^\w{2,32}$/.test(name)) return toast('Give it a name of 2 to 32 letters, numbers or _');
       if (!f) return toast('Choose a file first');
       if (f.size > (kind === 'sounds' ? 1 : 2) * 1024 * 1024) return toast('File too large (max ' + (kind === 'sounds' ? '1' : '2') + ' MB)');
@@ -11815,11 +12029,1078 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       else settings(kind === 'sounds' ? 'voice' : 'emojis');
     }
 
-    const libList = (kind, items) => items.map(i => kind === 'sounds'
+    let emLibQ = '';
+    function sanitizeEmojiName(val) {
+      return String(val || '').trim().toLowerCase().replace(/[\s-]+/g, '_').replace(/[^\w]/g, '').replace(/_+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32);
+    }
+    function emojiNameFromFile(filename) {
+      const base = String(filename || 'emoji').replace(/\.[^.]{1,6}$/, '');
+      const clean = sanitizeEmojiName(base);
+      return clean.length >= 2 ? clean : ('emoji_' + (Math.random() * 900 + 100 | 0));
+    }
+    function emojiNameTaken(name, ignoreId = null) {
+      const low = String(name || '').toLowerCase();
+      if (!low) return false;
+      return ALL_EMOJIS.some(e => e.id !== ignoreId && (e.name || '').toLowerCase() === low);
+    }
+    function uniqueEmojiName(base, extraTaken = new Set()) {
+      const root = (sanitizeEmojiName(base) || 'emoji').padEnd(2, 'x').slice(0, 28);
+      if (!emojiNameTaken(root) && !extraTaken.has(root)) return root;
+      for (let i = 2; i < 999; i++) {
+        const cand = `${root.slice(0, 31 - String(i).length)}_${i}`;
+        if (!emojiNameTaken(cand) && !extraTaken.has(cand)) return cand;
+      }
+      return `${root.slice(0, 25)}_${Date.now().toString().slice(-5)}`;
+    }
+    function useCustomEmoji(name) {
+      if (curCh || dmWith || curGdm) {
+        closeSet();
+        ins(':' + name + ':');
+      } else {
+        navigator.clipboard?.writeText(':' + name + ':');
+        toast('Copied :' + name + ':');
+      }
+    }
+    function openRenameEmojiModal(id, curName) {
+      const safeCur = sanitizeEmojiName(curName);
+      modal(`<h2>Rename Custom Emoji</h2>
+        <p class="ts" style="margin-top:0">Choose a new shortcode (2–32 letters, numbers, or underscores).</p>
+        <div class="ems-name-input-wrap"><span>:</span><input id="ems-ren-in" maxlength="32" value="${escapeHtml(safeCur)}" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmRenameEmoji(${id})}"><span>:</span></div>
+        <div class="row" style="margin-top:12px"><button class="b g" onclick="closeM()">Cancel</button><button class="b" onclick="confirmRenameEmoji(${id})">Save Name</button></div>`);
+      setTimeout(() => { const inp = $('#ems-ren-in'); if (inp) { inp.focus(); inp.select(); } }, 25);
+    }
+    async function confirmRenameEmoji(id) {
+      const next = sanitizeEmojiName($('#ems-ren-in')?.value || '');
+      if (!/^\w{2,32}$/.test(next)) return toast('Use 2 to 32 letters, numbers, or _');
+      if (emojiNameTaken(next, id)) return toast(':' + next + ': is already taken');
+      const { data, error } = await supabaseClient.from('custom_emojis').update({ name: next }).eq('id', id).select();
+      if (error) return toast(error.message.includes('duplicate') ? 'That name is already taken' : error.message);
+      if (!data || !data.length) return toast('Renaming is blocked by database permissions — delete and re-upload instead.');
+      closeM();
+      await loadLibrary();
+      if (typeof renderChat === 'function' && msgs?.length) renderChat(true);
+      if ($('#set')?.dataset.kind === 'server') serverSettings(sset.tab);
+      else settings('emojis');
+      toast('Renamed to :' + next + ':');
+    }
+    function emojiLibraryCardsHtml() {
+      const q = (emLibQ || '').trim().toLowerCase();
+      const list = LIB.emojis.filter(e => !q || (e.name || '').toLowerCase().includes(q));
+      const inChat = Boolean(curCh || dmWith || curGdm);
+      return list.map(i => {
+        const sn = escapeHtml(i.name);
+        const jsN = escapeHtml(i.name).replace(/'/g, '&#39;');
+        return `<div class="libcard">
+          <img src="${escapeHtml(i.url)}" alt=":${sn}:">
+          <code>:${sn}:</code>
+          <div class="libcard-acts">
+            ${inChat ? `<button type="button" class="b" onclick="useCustomEmoji('${jsN}')" title="Insert in chat">Use</button>` : ''}
+            <button type="button" class="b g" onclick="navigator.clipboard?.writeText(':${jsN}:');toast('Copied :${jsN}:')" title="Copy shortcode">Copy</button>
+            <button type="button" class="b g" onclick="openRenameEmojiModal(${i.id},'${jsN}')" title="Rename">Rename</button>
+            <button type="button" class="b r" onclick="libDel('emojis',${i.id})" title="Delete">✕</button>
+          </div>
+        </div>`;
+      }).join('') || `<p class="ts">${q ? `No custom emojis match "${escapeHtml(q)}".` : 'No custom emojis yet. Create one right above!'}</p>`;
+    }
+    function emojiLibrarySectionHtml() {
+      return `<div class="ems-lib-head">
+          <h3>Your emojis (${LIB.emojis.length})</h3>
+          ${LIB.emojis.length > 5 ? `<input class="t ems-lib-search" placeholder="Filter your emojis…" value="${escapeHtml(emLibQ)}" oninput="emLibQ=this.value;const g=$('#ems-lib-grid');if(g)g.innerHTML=emojiLibraryCardsHtml()">` : ''}
+        </div>
+        <div class="libgrid" id="ems-lib-grid">${emojiLibraryCardsHtml()}</div>`;
+    }
+
+    const libList = (kind, items) => kind === 'emojis' ? emojiLibraryCardsHtml() : items.map(i => kind === 'sounds'
       ? `<div class="libitem">🔊<span style="flex:1">${escapeHtml(i.name)}</span><button class="b r" onclick="libDel('${kind}',${i.id})">Delete</button></div>`
-      : `<div class="libcard"><img src="${escapeHtml(i.url)}" alt=""><code>${kind === 'emojis' ? ':' + escapeHtml(i.name) + ':' : escapeHtml(i.name)}</code><button class="b r" style="padding:5px 10px;font-size:12px;width:100%" onclick="libDel('${kind}',${i.id})">Remove</button></div>`
+      : `<div class="libcard"><img src="${escapeHtml(i.url)}" alt=""><code>${escapeHtml(i.name)}</code><button class="b r" style="padding:5px 10px;font-size:12px;width:100%" onclick="libDel('${kind}',${i.id})">Remove</button></div>`
     ).join('') || '<p class="ts">Nothing here yet.</p>';
-    const libForm = (kind, accept) => `<div class="card2"><label class="f" style="margin-top:0">Name</label><input class="t" id="ln" maxlength="32" placeholder="e.g. pepe_dance"><label class="f">File</label><input type="file" id="lf" accept="${accept}" class="t"><div class="row" style="margin-top:8px"><button class="b" onclick="libAdd('${kind}')">Add</button></div></div>`;
+    const libForm = (kind, accept) => `<div class="card2"><label class="f" style="margin-top:0">Name</label><input class="t" id="ln-${kind}" maxlength="32" placeholder="e.g. happy_cat"><label class="f">File</label><input type="file" id="lf-${kind}" accept="${accept}" class="t"><div class="row" style="margin-top:8px"><button class="b" onclick="libAdd('${kind}')">Add</button></div></div>`;
+
+    // ---------- Custom Emoji Studio (Upload/Crop/BG-Remove/Batch, Text Stamp, Draw/Remix) ----------
+    const EMS_SIZE = 256;
+    const EMS_TEXT_PRESETS = [
+      { name: 'Hype', text: 'HYPE', bg: '#5865f2', bg2: '#312e81', tc: '#ffffff', oc: '#0f172a', ow: 7, grad: true, transparent: false, shape: 'rounded', bold: true, italic: true, uc: true, tilt: -6, accent: '⚡' },
+      { name: 'Fire', text: 'FIRE', bg: '#ea580c', bg2: '#7c2d12', tc: '#fef08a', oc: '#431407', ow: 8, grad: true, transparent: false, shape: 'rounded', bold: true, italic: false, uc: true, tilt: 0, accent: '🔥' },
+      { name: 'Neon', text: 'GG', bg: '#0f172a', bg2: '#1e1b4b', tc: '#22d3ee', oc: '#083344', ow: 6, grad: true, transparent: false, shape: 'circle', bold: true, italic: false, uc: true, tilt: 0, accent: '' },
+      { name: 'Gold', text: 'VIP', bg: '#facc15', bg2: '#a16207', tc: '#1f1302', oc: '#fef9c3', ow: 4, grad: true, transparent: false, shape: 'pill', bold: true, italic: false, uc: true, tilt: 0, accent: '👑' },
+      { name: 'No Way', text: 'NO\nWAY', bg: '#dc2626', bg2: '#7f1d1d', tc: '#ffffff', oc: '#000000', ow: 12, grad: false, transparent: true, shape: 'square', bold: true, italic: false, uc: true, tilt: -4, accent: '' },
+      { name: 'Mint', text: 'NICE', bg: '#22c55e', bg2: '#15803d', tc: '#f0fdf4', oc: '#052e16', ow: 6, grad: true, transparent: false, shape: 'rounded', bold: true, italic: false, uc: true, tilt: 0, accent: '' },
+      { name: 'Pink', text: 'LOL', bg: '#ec4899', bg2: '#831843', tc: '#fdf2f8', oc: '#3b0764', ow: 7, grad: true, transparent: false, shape: 'circle', bold: true, italic: true, uc: true, tilt: 6, accent: '' },
+      { name: 'Clean', text: 'OK', bg: '#f8fafc', bg2: '#cbd5e1', tc: '#0f172a', oc: '#ffffff', ow: 0, grad: true, transparent: false, shape: 'rounded', bold: true, italic: false, uc: true, tilt: 0, accent: '' }
+    ];
+    const EMS_DRAW_SWATCHES = ['#ffca28', '#ffffff', '#111216', '#ef4444', '#f97316', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'];
+    const EMS_BASE_EMOJIS = ['😀', '😂', '😭', '😎', '🔥', '💀', '👀', '🐱', '❤️', '⭐', '🤔', '😱'];
+    const EMS_ACCENT_EMOJIS = ['', '🔥', '⚡', '✨', '👑', '💀', '❤️', '😂', '🎉', '⭐'];
+
+    const emStudioDefault = () => ({
+      mode: 'upload',
+      name: '',
+      saving: false,
+      file: null,
+      img: null,
+      imgUrl: '',
+      imgDirectUrl: '',
+      urlInput: '',
+      isAnimated: false,
+      zoom: 1,
+      offX: 0,
+      offY: 0,
+      shape: 'square',
+      rmBg: false,
+      rmTol: 36,
+      outline: 'none',
+      batch: [],
+      text: 'NICE',
+      accent: '',
+      bg: '#5865f2',
+      bg2: '#312e81',
+      transparent: false,
+      grad: true,
+      tc: '#ffffff',
+      oc: '#0f172a',
+      ow: 7,
+      tShape: 'rounded',
+      bold: true,
+      italic: false,
+      uc: true,
+      tilt: 0,
+      baseEmoji: '',
+      captionTop: '',
+      captionBot: '',
+      tool: 'brush',
+      drawColor: '#ffca28',
+      drawSize: 14,
+      lastDataUrl: ''
+    });
+    let emStudio = emStudioDefault();
+    let emDrawBuf = null;
+    let emDrawHist = [];
+    let emOutCanvas = null;
+    let emRenderRaf = 0;
+
+    function emEnsureBuffers() {
+      if (!emDrawBuf) {
+        emDrawBuf = document.createElement('canvas');
+        emDrawBuf.width = EMS_SIZE;
+        emDrawBuf.height = EMS_SIZE;
+      }
+      if (!emOutCanvas) {
+        emOutCanvas = document.createElement('canvas');
+        emOutCanvas.width = EMS_SIZE;
+        emOutCanvas.height = EMS_SIZE;
+      }
+    }
+    function emClearBatchUrls() {
+      (emStudio.batch || []).forEach(b => { if (b.previewUrl) try { URL.revokeObjectURL(b.previewUrl); } catch {} });
+      emStudio.batch = [];
+    }
+    function emClearSingleUrl() {
+      if (emStudio.imgUrl && emStudio.imgUrl.startsWith('blob:')) {
+        try { URL.revokeObjectURL(emStudio.imgUrl); } catch {}
+      }
+      emStudio.file = null;
+      emStudio.img = null;
+      emStudio.imgUrl = '';
+      emStudio.imgDirectUrl = '';
+      emStudio.isAnimated = false;
+    }
+    function openEmojiCreator() {
+      $('#emo')?.classList.remove('on');
+      if (typeof closeEtip === 'function') closeEtip();
+      settings('emojis');
+      setTimeout(() => {
+        $('#ems-studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
+    }
+    function emStudioShapePath(ctx, shape, pad, size) {
+      const s = size - pad * 2;
+      ctx.beginPath();
+      if (shape === 'circle') {
+        ctx.arc(size / 2, size / 2, s / 2, 0, Math.PI * 2);
+      } else if (shape === 'pill') {
+        const h = s * 0.66, y = (size - h) / 2, r = h / 2;
+        ctx.roundRect(pad, y, s, h, r);
+      } else if (shape === 'rounded') {
+        ctx.roundRect(pad, pad, s, s, s * 0.22);
+      } else {
+        ctx.rect(pad, pad, s, s);
+      }
+      ctx.closePath();
+    }
+    function emApplyBgRemove(ctx, size, tol) {
+      const imgData = ctx.getImageData(0, 0, size, size);
+      const d = imgData.data;
+      const visited = new Uint8Array(size * size);
+      const stack = new Int32Array(size * size);
+      const corners = [0, size - 1, (size - 1) * size, size * size - 1];
+      const maxD = tol * 2.15;
+      const maxD2 = maxD * maxD;
+      const softD2 = (maxD + 26) * (maxD + 26);
+      for (const cIdx of corners) {
+        if (visited[cIdx]) continue;
+        const cp = cIdx * 4;
+        if (d[cp + 3] < 40) continue;
+        const sr = d[cp], sg = d[cp + 1], sb = d[cp + 2];
+        let sp = 0;
+        stack[sp++] = cIdx;
+        visited[cIdx] = 1;
+        while (sp > 0) {
+          const idx = stack[--sp];
+          const p = idx * 4;
+          const dr = d[p] - sr, dg = d[p + 1] - sg, db = d[p + 2] - sb;
+          const dist2 = dr * dr + dg * dg + db * db;
+          if (dist2 <= maxD2) {
+            d[p + 3] = 0;
+            const x = idx % size, y = (idx - x) / size;
+            if (x > 0 && !visited[idx - 1]) { visited[idx - 1] = 1; stack[sp++] = idx - 1; }
+            if (x < size - 1 && !visited[idx + 1]) { visited[idx + 1] = 1; stack[sp++] = idx + 1; }
+            if (y > 0 && !visited[idx - size]) { visited[idx - size] = 1; stack[sp++] = idx - size; }
+            if (y < size - 1 && !visited[idx + size]) { visited[idx + size] = 1; stack[sp++] = idx + size; }
+          } else if (dist2 < softD2) {
+            const ratio = (Math.sqrt(dist2) - maxD) / 26;
+            d[p + 3] = Math.round(d[p + 3] * Math.max(0, Math.min(1, ratio)));
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+    function emApplyStickerOutline(srcCanvas, radius) {
+      const size = srcCanvas.width;
+      const halo = document.createElement('canvas');
+      halo.width = size; halo.height = size;
+      const hctx = halo.getContext('2d');
+      const steps = 16;
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        hctx.drawImage(srcCanvas, Math.cos(a) * radius, Math.sin(a) * radius);
+      }
+      hctx.globalCompositeOperation = 'source-in';
+      hctx.fillStyle = '#ffffff';
+      hctx.fillRect(0, 0, size, size);
+      const out = document.createElement('canvas');
+      out.width = size; out.height = size;
+      const octx = out.getContext('2d');
+      octx.drawImage(halo, 0, 0);
+      octx.drawImage(srcCanvas, 0, 0);
+      return out;
+    }
+    function emDrawCaption(ctx, text, y, maxW) {
+      const t = String(text || '').trim().toUpperCase();
+      if (!t) return;
+      let fs = 54;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      while (fs > 18) {
+        ctx.font = `900 ${fs}px "Plus Jakarta Sans", Impact, system-ui, sans-serif`;
+        if (ctx.measureText(t).width <= maxW) break;
+        fs -= 2;
+      }
+      ctx.lineWidth = Math.max(5, Math.round(fs * 0.22));
+      ctx.strokeStyle = '#09090b';
+      ctx.strokeText(t, EMS_SIZE / 2, y);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(t, EMS_SIZE / 2, y);
+    }
+    function emComposeCanvas() {
+      emEnsureBuffers();
+      const ctx = emOutCanvas.getContext('2d');
+      ctx.clearRect(0, 0, EMS_SIZE, EMS_SIZE);
+      const s = emStudio;
+
+      if (s.mode === 'upload') {
+        if (!s.img) return null;
+        if (s.isAnimated) return s.imgUrl;
+        if (s.imgDirectUrl) return s.imgDirectUrl;
+        const pad = s.outline === 'bold' ? 14 : s.outline === 'thin' ? 8 : 0;
+        const tmp = document.createElement('canvas');
+        tmp.width = EMS_SIZE; tmp.height = EMS_SIZE;
+        const tctx = tmp.getContext('2d');
+        const iw = s.img.naturalWidth || s.img.width || 1;
+        const ih = s.img.naturalHeight || s.img.height || 1;
+        const inner = EMS_SIZE - pad * 2;
+        const baseScale = Math.max(inner / iw, inner / ih);
+        const w = iw * baseScale * s.zoom;
+        const h = ih * baseScale * s.zoom;
+        const x = (EMS_SIZE - w) / 2 + s.offX;
+        const y = (EMS_SIZE - h) / 2 + s.offY;
+        tctx.drawImage(s.img, x, y, w, h);
+        if (s.rmBg) {
+          try { emApplyBgRemove(tctx, EMS_SIZE, s.rmTol); } catch {}
+        }
+        const clipped = document.createElement('canvas');
+        clipped.width = EMS_SIZE; clipped.height = EMS_SIZE;
+        const cctx = clipped.getContext('2d');
+        cctx.save();
+        emStudioShapePath(cctx, s.shape, pad, EMS_SIZE);
+        cctx.clip();
+        cctx.drawImage(tmp, 0, 0);
+        cctx.restore();
+        const finalC = s.outline !== 'none' ? emApplyStickerOutline(clipped, s.outline === 'bold' ? 10 : 5) : clipped;
+        ctx.drawImage(finalC, 0, 0);
+        try { return emOutCanvas.toDataURL('image/png'); } catch { return s.imgUrl || null; }
+      }
+
+      if (s.mode === 'text') {
+        ctx.save();
+        if (s.tilt) {
+          ctx.translate(EMS_SIZE / 2, EMS_SIZE / 2);
+          ctx.rotate((s.tilt * Math.PI) / 180);
+          ctx.translate(-EMS_SIZE / 2, -EMS_SIZE / 2);
+        }
+        if (!s.transparent) {
+          const pad = 10;
+          emStudioShapePath(ctx, s.tShape, pad, EMS_SIZE);
+          if (s.grad) {
+            const g = ctx.createLinearGradient(0, pad, 0, EMS_SIZE - pad);
+            g.addColorStop(0, s.bg);
+            g.addColorStop(1, s.bg2);
+            ctx.fillStyle = g;
+          } else {
+            ctx.fillStyle = s.bg;
+          }
+          ctx.fill();
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.stroke();
+          ctx.clip();
+        }
+        const rawText = (s.text || '').trim() || 'NICE';
+        const shown = s.uc ? rawText.toUpperCase() : rawText;
+        const lines = shown.split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, 3);
+        const accent = (s.accent || '').trim();
+        const hasAcc = Boolean(accent);
+        const padX = s.tShape === 'circle' && !s.transparent ? 38 : 22;
+        const maxW = EMS_SIZE - padX * 2;
+        const boxTop = hasAcc ? 96 : (s.tShape === 'pill' && !s.transparent ? 58 : 24);
+        const boxH = EMS_SIZE - boxTop - (s.tShape === 'pill' && !s.transparent ? 58 : 24);
+        if (hasAcc) {
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '68px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+          ctx.fillText([...accent].slice(0, 2).join(''), EMS_SIZE / 2, s.tShape === 'pill' && !s.transparent ? 78 : 58);
+        }
+        const wt = s.bold ? '900' : '600';
+        const st = s.italic ? 'italic ' : '';
+        let fs = 152;
+        while (fs > 18) {
+          ctx.font = `${st}${wt} ${fs}px "Plus Jakarta Sans", system-ui, sans-serif`;
+          const widest = Math.max(...lines.map(l => ctx.measureText(l).width));
+          const totalH = lines.length * fs * 1.06;
+          if (widest + s.ow * 1.2 <= maxW && totalH <= boxH) break;
+          fs -= 3;
+        }
+        ctx.font = `${st}${wt} ${fs}px "Plus Jakarta Sans", system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        const lh = fs * 1.06;
+        const startY = boxTop + boxH / 2 - ((lines.length - 1) * lh) / 2;
+        lines.forEach((line, idx) => {
+          const ly = startY + idx * lh;
+          if (s.ow > 0) {
+            ctx.lineWidth = s.ow;
+            ctx.strokeStyle = s.oc;
+            ctx.strokeText(line, EMS_SIZE / 2, ly);
+          }
+          ctx.fillStyle = s.tc;
+          ctx.fillText(line, EMS_SIZE / 2, ly);
+        });
+        ctx.restore();
+        return emOutCanvas.toDataURL('image/png');
+      }
+
+      if (s.mode === 'draw') {
+        if (s.baseEmoji) {
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '184px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+          ctx.fillText([...s.baseEmoji].slice(0, 2).join(''), EMS_SIZE / 2, EMS_SIZE / 2 + 8);
+        }
+        ctx.drawImage(emDrawBuf, 0, 0);
+        if (s.captionTop) emDrawCaption(ctx, s.captionTop, 36, EMS_SIZE - 20);
+        if (s.captionBot) emDrawCaption(ctx, s.captionBot, EMS_SIZE - 34, EMS_SIZE - 20);
+        return emOutCanvas.toDataURL('image/png');
+      }
+      return null;
+    }
+    function emStudioScheduleRender() {
+      if (emRenderRaf) return;
+      emRenderRaf = requestAnimationFrame(() => {
+        emRenderRaf = 0;
+        emStudioRenderNow();
+      });
+    }
+    function emStudioRenderNow() {
+      const url = emComposeCanvas();
+      emStudio.lastDataUrl = url || '';
+      const cropC = $('#ems-crop-canvas');
+      if (cropC && emOutCanvas && emStudio.mode === 'upload' && emStudio.img && !emStudio.isAnimated && !emStudio.imgDirectUrl) {
+        const cctx = cropC.getContext('2d');
+        cctx.clearRect(0, 0, EMS_SIZE, EMS_SIZE);
+        cctx.drawImage(emOutCanvas, 0, 0);
+      }
+      const drawC = $('#ems-draw-canvas');
+      if (drawC && emOutCanvas && emStudio.mode === 'draw') {
+        const dctx = drawC.getContext('2d');
+        dctx.clearRect(0, 0, EMS_SIZE, EMS_SIZE);
+        dctx.drawImage(emOutCanvas, 0, 0);
+      }
+      const prev = $('#ems-prev');
+      if (prev) prev.innerHTML = emStudioPreviewInnerHtml(url);
+    }
+    function emStudioPreviewInnerHtml(url) {
+      const clean = sanitizeEmojiName(emStudio.name);
+      const code = ':' + (clean || (emStudio.mode === 'text' ? sanitizeEmojiName(emStudio.text) || 'custom' : 'my_emoji')) + ':';
+      const sampleName = escapeHtml(me?.username || 'Username');
+      const isBatch = emStudio.mode === 'upload' && emStudio.batch.length > 0;
+      const safeUrl = url ? escapeHtml(url) : '';
+      return `<div class="bdg-prev-head">
+          <span class="bdg-prev-title">Live Preview</span>
+          <span class="bdg-prev-hint">${isBatch ? `${emStudio.batch.length} files queued for instant upload` : `Type <b>${escapeHtml(code)}</b> in any chat or DM`}</span>
+        </div>
+        ${isBatch ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          ${emStudio.batch.slice(0, 12).map(b => `<span class="ems-prev-thumb ems-check" style="width:40px;height:40px" title=":${escapeHtml(b.name)}:"><img src="${escapeHtml(b.previewUrl)}" style="width:32px;height:32px" alt=""></span>`).join('')}
+          ${emStudio.batch.length > 12 ? `<span class="ts" style="margin:0">+${emStudio.batch.length - 12} more</span>` : ''}
+        </div>` : `<div class="bdg-prev-grid">
+          <div class="bdg-prev-slot">
+            <small>Full Size</small>
+            <div class="bdg-prev-stage" style="gap:10px">
+              <div class="ems-prev-thumb ems-check">
+                ${safeUrl ? `<img src="${safeUrl}" alt="${escapeHtml(code)}">` : '<span class="ems-prev-empty">Pick or make one</span>'}
+              </div>
+              <div style="min-width:0">
+                <code style="font-size:12px;color:var(--text,#efeded);display:block;overflow:hidden;text-overflow:ellipsis">${escapeHtml(code)}</code>
+                <small class="ts" style="font-size:11px">${emStudio.isAnimated ? 'Animated' : (emStudio.mode === 'upload' && emStudio.img ? '256×256 PNG' : emStudio.mode === 'text' ? 'Text stamp' : emStudio.mode === 'draw' ? 'Drawn PNG' : 'Ready')}</small>
+              </div>
+            </div>
+          </div>
+          <div class="bdg-prev-slot">
+            <small>In Chat</small>
+            <div class="bdg-prev-stage">
+              <div class="msg bdg-prev-msg" style="align-items:center">
+                ${avatarHtml(me, 26)}
+                <div class="bdg-prev-msg-body">
+                  <span class="bdg-prev-name">${sampleName}</span>
+                  <span style="font-size:12.5px;color:var(--text,#efeded);line-height:1.3">yo ${safeUrl ? `<img class="ems-prev-inline" src="${safeUrl}" alt="">` : '🙂'} nice!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bdg-prev-slot">
+            <small>Jumbo &amp; Reaction</small>
+            <div class="bdg-prev-stage" style="gap:12px">
+              ${safeUrl ? `<img class="ems-prev-jumbo" src="${safeUrl}" alt="">` : '<span style="font-size:28px;opacity:.45">🙂</span>'}
+              <span class="rx mine" style="pointer-events:none;font-size:13px;padding:2px 8px">
+                ${safeUrl ? `<img class="ems-prev-rx" src="${safeUrl}" alt="">` : '🙂'} 3
+              </span>
+            </div>
+          </div>
+        </div>`}`;
+    }
+    function emStudioNameStatusHtml() {
+      const raw = emStudio.name || '';
+      const clean = sanitizeEmojiName(raw);
+      if (!raw.trim()) return { cls: '', html: 'Letters, numbers, and underscores (2–32 chars).' };
+      if (clean.length < 2) return { cls: 'warn', html: 'Name needs at least 2 characters.' };
+      if (emojiNameTaken(clean)) {
+        const sug = uniqueEmojiName(clean);
+        return { cls: 'warn', html: `<span>:${escapeHtml(clean)}: is already taken.</span><button type="button" class="ems-inline-link" onclick="emStudioSetName('${escapeHtml(sug)}',true)">Use :${escapeHtml(sug)}:</button>` };
+      }
+      return { cls: 'ok', html: `Ready as :${escapeHtml(clean)}:` };
+    }
+    function emStudioUpdateNameUi() {
+      const st = emStudioNameStatusHtml();
+      const el = $('#ems-name-st');
+      if (el) { el.className = 'ems-name-st ' + st.cls; el.innerHTML = st.html; }
+      const prev = $('#ems-prev');
+      if (prev) prev.innerHTML = emStudioPreviewInnerHtml(emStudio.lastDataUrl);
+    }
+    function emStudioSetName(val, syncInput = false) {
+      emStudio.name = sanitizeEmojiName(val);
+      if (syncInput) {
+        const inp = $('#ems-name-in');
+        if (inp) inp.value = emStudio.name;
+      }
+      emStudioUpdateNameUi();
+    }
+    function emStudioSetMode(mode) {
+      emStudio.mode = mode;
+      if (mode === 'text' && !emStudio.name && emStudio.text.trim()) {
+        emStudio.name = uniqueEmojiName(emStudio.text);
+      }
+      emStudioRerender();
+    }
+    function emStudioReset() {
+      const mode = emStudio.mode;
+      emClearSingleUrl();
+      emClearBatchUrls();
+      emStudio = { ...emStudioDefault(), mode };
+      if (emDrawBuf) {
+        emDrawBuf.getContext('2d').clearRect(0, 0, EMS_SIZE, EMS_SIZE);
+        emDrawHist = [];
+      }
+      emStudioRerender();
+    }
+    function emStudioHandleFiles(fileList) {
+      const files = [...(fileList || [])].filter(f => f && f.type && f.type.startsWith('image/'));
+      if (!files.length) return toast('Please choose an image or GIF file.');
+      emStudio.mode = 'upload';
+      if (files.length > 1) {
+        emClearSingleUrl();
+        emClearBatchUrls();
+        const used = new Set();
+        emStudio.batch = files.slice(0, 30).map(file => {
+          const name = uniqueEmojiName(emojiNameFromFile(file.name), used);
+          used.add(name);
+          return { file, name, previewUrl: URL.createObjectURL(file), status: file.size > 2 * 1024 * 1024 ? 'Over 2 MB' : '' };
+        });
+        if (files.length > 30) toast('Loaded the first 30 images.');
+        emStudioRerender();
+        return;
+      }
+      const file = files[0];
+      const isAnim = file.type === 'image/gif';
+      if (isAnim && file.size > 2 * 1024 * 1024) return toast('Animated GIFs must be under 2 MB.');
+      emClearBatchUrls();
+      emClearSingleUrl();
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        emStudio.file = file;
+        emStudio.img = img;
+        emStudio.imgUrl = objUrl;
+        emStudio.imgDirectUrl = '';
+        emStudio.isAnimated = isAnim;
+        emStudio.zoom = 1;
+        emStudio.offX = 0;
+        emStudio.offY = 0;
+        emStudio.rmBg = false;
+        emStudio.outline = 'none';
+        emStudio.shape = 'square';
+        emStudio.name = uniqueEmojiName(emojiNameFromFile(file.name));
+        emStudioRerender();
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        toast('Could not read that image file.');
+      };
+      img.src = objUrl;
+    }
+    function emStudioLoadUrl() {
+      const raw = ($('#ems-url-in')?.value || emStudio.urlInput || '').trim();
+      if (!/^https?:\/\/.+|^data:image\/(png|jpe?g|gif|webp);base64,/i.test(raw)) {
+        return toast('Paste a valid https:// image or GIF URL.');
+      }
+      emStudio.urlInput = raw;
+      const isGif = /\.gif(\?|#|$)/i.test(raw) || /^data:image\/gif/i.test(raw);
+      const guess = (() => {
+        try { const u = new URL(raw); return emojiNameFromFile(u.pathname.split('/').pop() || 'emoji'); } catch { return 'custom_emoji'; }
+      })();
+      const applyLoaded = (img, direct) => {
+        emClearBatchUrls();
+        emClearSingleUrl();
+        emStudio.img = img;
+        emStudio.imgUrl = raw;
+        emStudio.imgDirectUrl = direct ? raw : '';
+        emStudio.isAnimated = isGif;
+        emStudio.zoom = 1; emStudio.offX = 0; emStudio.offY = 0;
+        emStudio.name = emStudio.name || uniqueEmojiName(guess);
+        emStudioRerender();
+      };
+      const img = new Image();
+      if (!raw.startsWith('data:')) img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        let tainted = false;
+        try {
+          const c = document.createElement('canvas'); c.width = 2; c.height = 2;
+          c.getContext('2d').drawImage(img, 0, 0, 2, 2);
+          c.toDataURL();
+        } catch { tainted = true; }
+        applyLoaded(img, tainted);
+      };
+      img.onerror = () => {
+        if (!raw.startsWith('data:')) {
+          const fallback = new Image();
+          fallback.onload = () => applyLoaded(fallback, true);
+          fallback.onerror = () => toast('Could not load image from that URL.');
+          fallback.src = raw;
+        } else {
+          toast('Could not load image data.');
+        }
+      };
+      img.src = raw;
+    }
+    function emStudioApplyPreset(idx) {
+      const p = EMS_TEXT_PRESETS[idx];
+      if (!p) return;
+      emStudio.text = p.text;
+      emStudio.bg = p.bg;
+      emStudio.bg2 = p.bg2;
+      emStudio.tc = p.tc;
+      emStudio.oc = p.oc;
+      emStudio.ow = p.ow;
+      emStudio.grad = p.grad;
+      emStudio.transparent = p.transparent;
+      emStudio.tShape = p.shape;
+      emStudio.bold = p.bold;
+      emStudio.italic = p.italic;
+      emStudio.uc = p.uc;
+      emStudio.tilt = p.tilt;
+      emStudio.accent = p.accent;
+      emStudio.name = uniqueEmojiName(p.text);
+      emStudioRerender();
+    }
+    function emStudioSetColor(field, val) {
+      const norm = String(val || '').trim();
+      const withHash = norm.startsWith('#') ? norm : ('#' + norm);
+      if (!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(withHash)) return;
+      emStudio[field] = fullHex6(withHash);
+      emStudioScheduleRender();
+    }
+    function emDrawPushHist() {
+      emEnsureBuffers();
+      const snap = emDrawBuf.getContext('2d').getImageData(0, 0, EMS_SIZE, EMS_SIZE);
+      emDrawHist.push(snap);
+      if (emDrawHist.length > 25) emDrawHist.shift();
+    }
+    function emDrawUndo() {
+      if (!emDrawHist.length) return;
+      emEnsureBuffers();
+      const prev = emDrawHist.pop();
+      emDrawBuf.getContext('2d').putImageData(prev, 0, 0);
+      emStudioScheduleRender();
+    }
+    function emDrawClear() {
+      emEnsureBuffers();
+      emDrawPushHist();
+      emDrawBuf.getContext('2d').clearRect(0, 0, EMS_SIZE, EMS_SIZE);
+      emStudio.baseEmoji = '';
+      emStudio.captionTop = '';
+      emStudio.captionBot = '';
+      emStudioRerender();
+    }
+    function emDrawFloodFill(startX, startY, hexColor) {
+      emEnsureBuffers();
+      const ctx = emDrawBuf.getContext('2d');
+      const imgData = ctx.getImageData(0, 0, EMS_SIZE, EMS_SIZE);
+      const d = imgData.data;
+      const sx = Math.max(0, Math.min(EMS_SIZE - 1, Math.floor(startX)));
+      const sy = Math.max(0, Math.min(EMS_SIZE - 1, Math.floor(startY)));
+      const [fr, fg, fb] = hexRgb(hexColor);
+      const sIdx = sy * EMS_SIZE + sx, sp0 = sIdx * 4;
+      const sr = d[sp0], sg = d[sp0 + 1], sb = d[sp0 + 2], sa = d[sp0 + 3];
+      if (sr === fr && sg === fg && sb === fb && sa === 255) return;
+      const visited = new Uint8Array(EMS_SIZE * EMS_SIZE);
+      const stack = new Int32Array(EMS_SIZE * EMS_SIZE);
+      let sp = 0;
+      stack[sp++] = sIdx;
+      visited[sIdx] = 1;
+      const match = p => Math.abs(d[p] - sr) <= 32 && Math.abs(d[p + 1] - sg) <= 32 && Math.abs(d[p + 2] - sb) <= 32 && Math.abs(d[p + 3] - sa) <= 48;
+      while (sp > 0) {
+        const idx = stack[--sp];
+        const p = idx * 4;
+        if (!match(p)) continue;
+        d[p] = fr; d[p + 1] = fg; d[p + 2] = fb; d[p + 3] = 255;
+        const x = idx % EMS_SIZE, y = (idx - x) / EMS_SIZE;
+        if (x > 0 && !visited[idx - 1]) { visited[idx - 1] = 1; stack[sp++] = idx - 1; }
+        if (x < EMS_SIZE - 1 && !visited[idx + 1]) { visited[idx + 1] = 1; stack[sp++] = idx + 1; }
+        if (y > 0 && !visited[idx - EMS_SIZE]) { visited[idx - EMS_SIZE] = 1; stack[sp++] = idx - EMS_SIZE; }
+        if (y < EMS_SIZE - 1 && !visited[idx + EMS_SIZE]) { visited[idx + EMS_SIZE] = 1; stack[sp++] = idx + EMS_SIZE; }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+    function emStudioMount() {
+      if (!$('#ems-studio')) return;
+      emStudioRenderNow();
+      const cropStage = $('#ems-crop-stage');
+      if (cropStage && !cropStage.dataset.bound && !cropStage.classList.contains('static-gif')) {
+        cropStage.dataset.bound = '1';
+        let drag = null;
+        cropStage.addEventListener('pointerdown', e => {
+          drag = { x: e.clientX, y: e.clientY, ox: emStudio.offX, oy: emStudio.offY };
+          cropStage.setPointerCapture(e.pointerId);
+        });
+        cropStage.addEventListener('pointermove', e => {
+          if (!drag) return;
+          const scale = EMS_SIZE / cropStage.clientWidth;
+          emStudio.offX = Math.max(-180, Math.min(180, Math.round(drag.ox + (e.clientX - drag.x) * scale)));
+          emStudio.offY = Math.max(-180, Math.min(180, Math.round(drag.oy + (e.clientY - drag.y) * scale)));
+          emStudioScheduleRender();
+        });
+        const stop = () => { drag = null; };
+        cropStage.addEventListener('pointerup', stop);
+        cropStage.addEventListener('pointercancel', stop);
+        cropStage.addEventListener('wheel', e => {
+          e.preventDefault();
+          emStudio.zoom = Math.max(0.6, Math.min(3, +(emStudio.zoom + (e.deltaY < 0 ? 0.1 : -0.1)).toFixed(2)));
+          const r = $('#ems-zoom-r'), rv = $('#ems-zoom-v');
+          if (r) r.value = emStudio.zoom;
+          if (rv) rv.textContent = Math.round(emStudio.zoom * 100) + '%';
+          emStudioScheduleRender();
+        }, { passive: false });
+      }
+      const drawC = $('#ems-draw-canvas');
+      if (drawC && !drawC.dataset.bound) {
+        drawC.dataset.bound = '1';
+        emEnsureBuffers();
+        let drawing = false, last = null;
+        const pt = e => {
+          const r = drawC.getBoundingClientRect();
+          return { x: ((e.clientX - r.left) / r.width) * EMS_SIZE, y: ((e.clientY - r.top) / r.height) * EMS_SIZE };
+        };
+        const stroke = (a, b) => {
+          const bctx = emDrawBuf.getContext('2d');
+          bctx.save();
+          bctx.lineCap = 'round';
+          bctx.lineJoin = 'round';
+          bctx.lineWidth = emStudio.drawSize;
+          if (emStudio.tool === 'eraser') {
+            bctx.globalCompositeOperation = 'destination-out';
+            bctx.strokeStyle = 'rgba(0,0,0,1)';
+          } else {
+            bctx.strokeStyle = emStudio.drawColor;
+          }
+          bctx.beginPath();
+          bctx.moveTo(a.x, a.y);
+          bctx.lineTo(b.x, b.y);
+          bctx.stroke();
+          bctx.restore();
+          emStudioScheduleRender();
+        };
+        drawC.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          const p = pt(e);
+          emDrawPushHist();
+          if (emStudio.tool === 'fill') {
+            emDrawFloodFill(p.x, p.y, emStudio.drawColor);
+            emStudioScheduleRender();
+            return;
+          }
+          drawing = true;
+          last = p;
+          drawC.setPointerCapture(e.pointerId);
+          stroke(p, { x: p.x + 0.1, y: p.y + 0.1 });
+        });
+        drawC.addEventListener('pointermove', e => {
+          if (!drawing || !last) return;
+          const p = pt(e);
+          stroke(last, p);
+          last = p;
+        });
+        const end = () => { drawing = false; last = null; };
+        drawC.addEventListener('pointerup', end);
+        drawC.addEventListener('pointercancel', end);
+      }
+    }
+    function emStudioCanvasToFile(name) {
+      return new Promise(resolve => {
+        emOutCanvas.toBlob(blob => {
+          if (blob && blob.size <= 2 * 1024 * 1024) {
+            return resolve(new File([blob], `${name}.png`, { type: 'image/png' }));
+          }
+          emOutCanvas.toBlob(wb => {
+            resolve(wb ? new File([wb], `${name}.webp`, { type: 'image/webp' }) : null);
+          }, 'image/webp', 0.9);
+        }, 'image/png');
+      });
+    }
+    async function emStudioSave(insertAfter = false) {
+      if (emStudio.saving) return;
+      const errEl = $('#ems-err');
+      const setErr = msg => { if (errEl) errEl.textContent = msg || ''; };
+      setErr('');
+      if (emStudio.mode === 'upload' && emStudio.batch.length > 0) {
+        return emStudioSaveBatch();
+      }
+      const fallbackText = emStudio.mode === 'text' ? sanitizeEmojiName(emStudio.text) : '';
+      const name = sanitizeEmojiName(emStudio.name || fallbackText);
+      if (!/^\w{2,32}$/.test(name)) return setErr('Give your emoji a shortcode of 2 to 32 letters, numbers, or _.');
+      if (emojiNameTaken(name)) return setErr(`:${name}: is already taken — pick another name or click the suggested one above.`);
+      if (emStudio.mode === 'upload' && !emStudio.img) return setErr('Drop, paste, upload, or load an image first.');
+      if (emStudio.mode === 'draw' && !emStudio.baseEmoji && !emStudio.captionTop.trim() && !emStudio.captionBot.trim() && emDrawHist.length === 0) {
+        return setErr('Draw something, pick a starter emoji, or add caption text first.');
+      }
+      emStudio.saving = true;
+      const btn = $('#ems-save-btn'), btn2 = $('#ems-save-ins-btn');
+      if (btn) btn.disabled = true;
+      if (btn2) btn2.disabled = true;
+      try {
+        toast('Saving :' + name + ':…');
+        let url = null;
+        if (emStudio.mode === 'upload' && emStudio.imgDirectUrl) {
+          url = emStudio.imgDirectUrl;
+        } else if (emStudio.mode === 'upload' && emStudio.isAnimated && emStudio.file) {
+          url = await uploadFile(emStudio.file);
+        } else {
+          emComposeCanvas();
+          const file = await emStudioCanvasToFile(name);
+          if (!file) throw new Error('Could not export emoji image.');
+          url = await uploadFile(file);
+        }
+        if (!url) throw new Error('Upload failed. Try a smaller image.');
+        const { error } = await supabaseClient.from('custom_emojis').insert({ name, url });
+        if (error) throw new Error(error.message.includes('duplicate') ? `:${name}: is already taken.` : error.message);
+        await loadLibrary();
+        if (typeof renderChat === 'function' && msgs?.length) renderChat(true);
+        const keepMode = emStudio.mode;
+        emStudio.saving = false;
+        emClearSingleUrl();
+        if (keepMode === 'upload') emStudio = { ...emStudioDefault(), mode: 'upload' };
+        else emStudio.name = '';
+        if (insertAfter && (curCh || dmWith || curGdm)) {
+          closeSet();
+          ins(':' + name + ':');
+        } else if ($('#set')?.dataset.kind === 'server') {
+          serverSettings(sset.tab);
+        } else {
+          settings('emojis');
+        }
+        toast('Saved :' + name + ':!');
+      } catch (e) {
+        emStudio.saving = false;
+        if (btn) btn.disabled = false;
+        if (btn2) btn2.disabled = false;
+        setErr(e?.message || 'Could not save emoji.');
+      }
+    }
+    async function emStudioSaveBatch() {
+      if (emStudio.saving || !emStudio.batch.length) return;
+      emStudio.saving = true;
+      const btn = $('#ems-save-btn');
+      if (btn) btn.disabled = true;
+      let okCount = 0;
+      const failed = [];
+      for (const item of emStudio.batch) {
+        const name = sanitizeEmojiName(item.name);
+        if (!/^\w{2,32}$/.test(name)) { item.status = 'Invalid name'; failed.push(item); continue; }
+        if (emojiNameTaken(name)) { item.status = 'Taken'; failed.push(item); continue; }
+        if (item.file.size > 2 * 1024 * 1024) { item.status = 'Over 2 MB'; failed.push(item); continue; }
+        item.status = 'Uploading…';
+        emStudioRerender();
+        const url = await uploadFile(item.file);
+        if (!url) { item.status = 'Upload failed'; failed.push(item); continue; }
+        const { error } = await supabaseClient.from('custom_emojis').insert({ name, url });
+        if (error) { item.status = error.message.includes('duplicate') ? 'Taken' : 'Error'; failed.push(item); continue; }
+        ALL_EMOJIS.push({ name, url, owner_id: me.id });
+        okCount++;
+        try { URL.revokeObjectURL(item.previewUrl); } catch {}
+      }
+      emStudio.batch = failed;
+      emStudio.saving = false;
+      await loadLibrary();
+      if (typeof renderChat === 'function' && msgs?.length) renderChat(true);
+      if ($('#set')?.dataset.kind === 'server') serverSettings(sset.tab);
+      else settings('emojis');
+      toast(failed.length ? `Uploaded ${okCount}, ${failed.length} need attention.` : `Uploaded ${okCount} custom emoji${okCount === 1 ? '' : 's'}!`);
+    }
+    function emStudioBodyHtml() {
+      const s = emStudio;
+      const inChat = Boolean(curCh || dmWith || curGdm);
+      const st = emStudioNameStatusHtml();
+      const isBatch = s.mode === 'upload' && s.batch.length > 0;
+      let modeHtml = '';
+      if (s.mode === 'upload') {
+        if (isBatch) {
+          modeHtml = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <b style="font-size:13px">Batch Queue (${s.batch.length} images)</b>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="b g" style="padding:4px 9px;font-size:12px" onclick="$('#ems-file-in')?.click()">+ Replace Files</button>
+                <button type="button" class="b g" style="padding:4px 9px;font-size:12px" onclick="emClearBatchUrls();emStudioRerender()">Clear</button>
+              </div>
+            </div>
+            <div class="ems-batch-list">
+              ${s.batch.map((b, i) => `<div class="ems-batch-row">
+                <img class="ems-check" src="${escapeHtml(b.previewUrl)}" alt="">
+                <span style="color:var(--mute);font-family:'JetBrains Mono',monospace">:</span>
+                <input class="t" maxlength="32" value="${escapeHtml(b.name)}" oninput="emStudio.batch[${i}].name=sanitizeEmojiName(this.value)">
+                <span style="color:var(--mute);font-family:'JetBrains Mono',monospace">:</span>
+                ${b.status ? `<span class="ems-batch-st" style="color:${b.status === 'Uploading…' ? 'var(--mute)' : '#f0b132'}">${escapeHtml(b.status)}</span>` : ''}
+                <button type="button" class="b g" style="padding:3px 7px;font-size:11px" onclick="if(emStudio.batch[${i}]?.previewUrl)URL.revokeObjectURL(emStudio.batch[${i}].previewUrl);emStudio.batch.splice(${i},1);emStudioRerender()">✕</button>
+              </div>`).join('')}
+            </div>`;
+        } else if (s.img) {
+          const canEditCanvas = !s.isAnimated && !s.imgDirectUrl;
+          modeHtml = `<div class="ems-edit-split">
+              <div class="ems-crop-col">
+                <div class="ems-crop-stage ems-check ${canEditCanvas ? '' : 'static-gif'}" id="ems-crop-stage" title="${canEditCanvas ? 'Drag to pan, scroll to zoom' : ''}">
+                  ${canEditCanvas ? `<canvas id="ems-crop-canvas" width="${EMS_SIZE}" height="${EMS_SIZE}"></canvas>` : `<img src="${escapeHtml(s.imgUrl)}" alt="">`}
+                </div>
+                <div style="display:flex;gap:6px;width:100%">
+                  <button type="button" class="b g" style="flex:1;padding:4px 8px;font-size:11.5px" onclick="$('#ems-file-in')?.click()">Change</button>
+                  ${canEditCanvas ? `<button type="button" class="b g" style="padding:4px 8px;font-size:11.5px" onclick="emStudio.zoom=1;emStudio.offX=0;emStudio.offY=0;emStudioRerender()">Center</button>` : ''}
+                </div>
+              </div>
+              <div class="ems-ctrl-col">
+                ${canEditCanvas ? `
+                  <div class="ems-range-row">
+                    <label>Zoom</label>
+                    <input type="range" id="ems-zoom-r" min="0.6" max="3" step="0.05" value="${s.zoom}" oninput="emStudio.zoom=parseFloat(this.value);$('#ems-zoom-v').textContent=Math.round(emStudio.zoom*100)+'%';emStudioScheduleRender()">
+                    <span id="ems-zoom-v">${Math.round(s.zoom * 100)}%</span>
+                  </div>
+                  <div class="ems-chip-row">
+                    <span class="ts" style="margin:0;font-size:12px;font-weight:600;min-width:72px">Shape</span>
+                    ${[['square', 'Square'], ['rounded', 'Rounded'], ['circle', 'Circle']].map(([k, lbl]) => `<button type="button" class="bdg-chip ${s.shape === k ? 'on' : ''}" style="padding:4px 9px;font-size:12px" onclick="emStudio.shape='${k}';emStudioRerender()">${lbl}</button>`).join('')}
+                  </div>
+                  <div class="ems-chip-row">
+                    <span class="ts" style="margin:0;font-size:12px;font-weight:600;min-width:72px">Outline</span>
+                    ${[['none', 'None'], ['thin', 'Thin'], ['bold', 'Sticker']].map(([k, lbl]) => `<button type="button" class="bdg-chip ${s.outline === k ? 'on' : ''}" style="padding:4px 9px;font-size:12px" onclick="emStudio.outline='${k}';emStudioRerender()">${lbl}</button>`).join('')}
+                  </div>
+                  <label class="bdg-tog ${s.rmBg ? 'on' : ''}" style="width:fit-content">
+                    <input type="checkbox" class="chk" ${s.rmBg ? 'checked' : ''} onchange="emStudio.rmBg=this.checked;emStudioRerender()">
+                    <span>Remove solid background</span>
+                  </label>
+                  ${s.rmBg ? `<div class="ems-range-row">
+                    <label>Strength</label>
+                    <input type="range" min="10" max="110" step="2" value="${s.rmTol}" oninput="emStudio.rmTol=parseInt(this.value,10);$('#ems-tol-v').textContent=this.value;emStudioScheduleRender()">
+                    <span id="ems-tol-v">${s.rmTol}</span>
+                  </div>` : ''}
+                  <span class="ts" style="margin:0;font-size:11.5px">Tip: drag the square image to center it, or scroll to zoom.</span>
+                ` : `<div class="ems-note">${s.isAnimated ? '<b>Animated GIF ready!</b> The original file will upload directly so your animation stays smooth.' : '<b>Linked image ready!</b> This website blocks canvas editing, so it will be saved using the original image URL.'}</div>`}
+              </div>
+            </div>`;
+        } else {
+          modeHtml = `<div class="ems-drop" onclick="$('#ems-file-in')?.click()" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');emStudioHandleFiles(event.dataTransfer.files)">
+              <div style="font-size:26px;line-height:1">🖼️</div>
+              <b>Drop images here, click to browse, or press Ctrl+V to paste</b>
+              <span>PNG, JPG, WebP, or animated GIF · Drop multiple files at once for batch upload</span>
+            </div>
+            <div class="ems-url-row">
+              <input class="t" id="ems-url-in" placeholder="Or paste an image / GIF link (https://…)" value="${escapeHtml(s.urlInput)}" oninput="emStudio.urlInput=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();emStudioLoadUrl()}">
+              <button type="button" class="b g" onclick="emStudioLoadUrl()">Load</button>
+            </div>`;
+        }
+        modeHtml += `<input type="file" id="ems-file-in" accept="image/*" multiple style="display:none" onchange="emStudioHandleFiles(this.files);this.value=''">`;
+      } else if (s.mode === 'text') {
+        const colBox = (field, label, dim = false) => `<div class="bdg-col-box ${dim ? 'dim' : ''}">
+          <span>${label}</span>
+          <div class="bdg-col-row">
+            <input type="color" class="bdg-col-pick" value="${escapeHtml(fullHex6(s[field]))}" oninput="emStudioSetColor('${field}',this.value);this.nextElementSibling.value=this.value.toUpperCase()">
+            <input type="text" class="bdg-col-hex" maxlength="7" value="${escapeHtml(fullHex6(s[field]).toUpperCase())}" oninput="emStudioSetColor('${field}',this.value);if(/^#?[0-9a-f]{6}$/i.test(this.value))this.previousElementSibling.value=fullHex6(this.value)">
+          </div>
+        </div>`;
+        modeHtml = `<label class="f" style="margin-top:0">Quick Presets</label>
+          <div class="bdg-theme-row">
+            ${EMS_TEXT_PRESETS.map((p, i) => `<button type="button" class="bdg-theme-btn" style="background:${p.transparent ? '#18181b' : (p.grad ? `linear-gradient(180deg,${p.bg},${p.bg2})` : p.bg)};color:${p.tc};border-color:#ffffff33" onclick="emStudioApplyPreset(${i})">${p.accent ? p.accent + ' ' : ''}${p.name}</button>`).join('')}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 140px;gap:10px;margin-top:12px">
+            <div>
+              <label class="f" style="margin-top:0">Text (press Enter for up to 3 lines)</label>
+              <textarea class="t" rows="2" maxlength="30" style="resize:none;font-family:inherit" placeholder="NICE" oninput="emStudio.text=this.value;emStudioScheduleRender()">${escapeHtml(s.text)}</textarea>
+            </div>
+            <div>
+              <label class="f" style="margin-top:0">Top Emoji</label>
+              <input class="t" id="ems-acc-in" maxlength="4" value="${escapeHtml(s.accent)}" placeholder="None" oninput="emStudio.accent=this.value;emStudioScheduleRender()">
+            </div>
+          </div>
+          <div class="bdg-emojis" style="margin-top:6px">
+            ${EMS_ACCENT_EMOJIS.map(em => `<button type="button" class="bdg-em" title="${em || 'No emoji'}" onclick="emStudio.accent='${em}';const el=$('#ems-acc-in');if(el)el.value='${em}';emStudioScheduleRender()">${em || '∅'}</button>`).join('')}
+          </div>
+          <div class="bdg-color-grid">
+            ${colBox('tc', 'Text Color')}
+            ${colBox('oc', 'Outline Color', s.ow === 0)}
+            ${colBox('bg', s.grad ? 'Bg Top' : 'Background', s.transparent)}
+            ${colBox('bg2', 'Bg Bottom', s.transparent || !s.grad)}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+            <div class="ems-range-row">
+              <label>Outline</label>
+              <input type="range" min="0" max="16" step="1" value="${s.ow}" oninput="emStudio.ow=parseInt(this.value,10);$('#ems-ow-v').textContent=this.value+'px';emStudioScheduleRender()">
+              <span id="ems-ow-v">${s.ow}px</span>
+            </div>
+            <div class="ems-range-row">
+              <label>Tilt</label>
+              <input type="range" min="-18" max="18" step="1" value="${s.tilt}" oninput="emStudio.tilt=parseInt(this.value,10);$('#ems-tilt-v').textContent=this.value+'°';emStudioScheduleRender()">
+              <span id="ems-tilt-v">${s.tilt}°</span>
+            </div>
+            <div class="ems-chip-row">
+              <span class="ts" style="margin:0;font-size:12px;font-weight:600;min-width:72px">Shape</span>
+              ${[['rounded', 'Rounded'], ['square', 'Square'], ['circle', 'Circle'], ['pill', 'Pill']].map(([k, lbl]) => `<button type="button" class="bdg-chip ${s.tShape === k ? 'on' : ''}" style="padding:4px 9px;font-size:12px" onclick="emStudio.tShape='${k}';emStudio.transparent=false;emStudioRerender()">${lbl}</button>`).join('')}
+            </div>
+          </div>
+          <div class="bdg-tog-grid">
+            <label class="bdg-tog ${s.transparent ? 'on' : ''}"><input type="checkbox" class="chk" ${s.transparent ? 'checked' : ''} onchange="emStudio.transparent=this.checked;emStudioRerender()"><span>No Background</span></label>
+            <label class="bdg-tog ${s.grad && !s.transparent ? 'on' : ''}"><input type="checkbox" class="chk" ${s.grad ? 'checked' : ''} onchange="emStudio.grad=this.checked;emStudioRerender()"><span>Gradient Bg</span></label>
+            <label class="bdg-tog ${s.uc ? 'on' : ''}"><input type="checkbox" class="chk" ${s.uc ? 'checked' : ''} onchange="emStudio.uc=this.checked;this.parentElement.classList.toggle('on',this.checked);emStudioScheduleRender()"><span>Uppercase</span></label>
+            <label class="bdg-tog ${s.bold ? 'on' : ''}"><input type="checkbox" class="chk" ${s.bold ? 'checked' : ''} onchange="emStudio.bold=this.checked;this.parentElement.classList.toggle('on',this.checked);emStudioScheduleRender()"><span>Bold</span></label>
+            <label class="bdg-tog ${s.italic ? 'on' : ''}"><input type="checkbox" class="chk" ${s.italic ? 'checked' : ''} onchange="emStudio.italic=this.checked;this.parentElement.classList.toggle('on',this.checked);emStudioScheduleRender()"><span>Italic</span></label>
+          </div>`;
+      } else {
+        modeHtml = `<div class="ems-draw-wrap">
+            <div class="ems-crop-col">
+              <canvas id="ems-draw-canvas" class="ems-draw-pad ems-check" width="${EMS_SIZE}" height="${EMS_SIZE}"></canvas>
+              <div style="display:flex;gap:6px;width:100%">
+                <button type="button" class="b g" style="flex:1;padding:4px 8px;font-size:12px" onclick="emDrawUndo()">↩ Undo</button>
+                <button type="button" class="b g" style="flex:1;padding:4px 8px;font-size:12px" onclick="emDrawClear()">Clear</button>
+              </div>
+            </div>
+            <div class="ems-ctrl-col">
+              <div class="ems-chip-row">
+                ${[['brush', '✏️ Brush'], ['fill', '🪣 Fill'], ['eraser', '🧽 Eraser']].map(([k, lbl]) => `<button type="button" class="bdg-chip ${s.tool === k ? 'on' : ''}" style="padding:5px 10px;font-size:12px" onclick="emStudio.tool='${k}';emStudioRerender()">${lbl}</button>`).join('')}
+              </div>
+              <div class="ems-swatches">
+                ${EMS_DRAW_SWATCHES.map(c => `<button type="button" class="ems-swatch ${s.drawColor.toLowerCase() === c ? 'on' : ''}" style="background:${c}" onclick="emStudio.drawColor='${c}';if(emStudio.tool==='eraser')emStudio.tool='brush';emStudioRerender()"></button>`).join('')}
+                <input type="color" class="bdg-col-pick" value="${escapeHtml(fullHex6(s.drawColor))}" title="Custom color" oninput="emStudio.drawColor=fullHex6(this.value);if(emStudio.tool==='eraser')emStudio.tool='brush'">
+              </div>
+              <div class="ems-range-row">
+                <label>Brush Size</label>
+                <input type="range" min="3" max="38" step="1" value="${s.drawSize}" oninput="emStudio.drawSize=parseInt(this.value,10);$('#ems-bs-v').textContent=this.value+'px'">
+                <span id="ems-bs-v">${s.drawSize}px</span>
+              </div>
+              <div>
+                <label class="f" style="margin-top:0">Remix a Base Emoji (optional)</label>
+                <div class="bdg-emojis" style="margin-top:4px">
+                  <button type="button" class="bdg-em" title="Blank canvas" onclick="emStudio.baseEmoji='';emStudioScheduleRender()">∅</button>
+                  ${EMS_BASE_EMOJIS.map(em => `<button type="button" class="bdg-em" onclick="emStudio.baseEmoji='${em}';emStudioScheduleRender()">${em}</button>`).join('')}
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <input class="t" maxlength="14" placeholder="Top caption" value="${escapeHtml(s.captionTop)}" oninput="emStudio.captionTop=this.value;emStudioScheduleRender()">
+                <input class="t" maxlength="14" placeholder="Bottom caption" value="${escapeHtml(s.captionBot)}" oninput="emStudio.captionBot=this.value;emStudioScheduleRender()">
+              </div>
+            </div>
+          </div>`;
+      }
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <h3 style="margin:0">Emoji Studio</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="bdg-chip ${s.mode === 'upload' ? 'on' : ''}" style="padding:5px 10px;font-size:12px" onclick="emStudioSetMode('upload')">📁 Upload / Crop</button>
+            <button type="button" class="bdg-chip ${s.mode === 'text' ? 'on' : ''}" style="padding:5px 10px;font-size:12px" onclick="emStudioSetMode('text')">🔤 Text Maker</button>
+            <button type="button" class="bdg-chip ${s.mode === 'draw' ? 'on' : ''}" style="padding:5px 10px;font-size:12px" onclick="emStudioSetMode('draw')">🎨 Draw / Remix</button>
+          </div>
+        </div>
+        <div class="bdg-prev-split" id="ems-prev">${emStudioPreviewInnerHtml(s.lastDataUrl)}</div>
+        ${modeHtml}
+        ${isBatch ? '' : `<div class="ems-name-bar">
+          <label class="f" style="margin-top:0">Shortcode Name</label>
+          <div class="ems-name-input-wrap">
+            <span>:</span>
+            <input id="ems-name-in" maxlength="32" value="${escapeHtml(s.name)}" placeholder="e.g. cool_cat" oninput="emStudioSetName(this.value,false)" onkeydown="if(event.key==='Enter'){event.preventDefault();emStudioSave(false)}">
+            <span>:</span>
+          </div>
+          <div class="ems-name-st ${st.cls}" id="ems-name-st">${st.html}</div>
+        </div>`}
+        <div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button type="button" class="b g" onclick="emStudioReset()">Reset</button>
+          <span style="flex:1"></span>
+          ${!isBatch && inChat ? `<button type="button" id="ems-save-ins-btn" class="b g" onclick="emStudioSave(true)">Save &amp; Insert</button>` : ''}
+          <button type="button" id="ems-save-btn" class="b" style="background:var(--green)" onclick="emStudioSave(false)">${isBatch ? `Upload All (${s.batch.length})` : 'Save Emoji'}</button>
+        </div>
+        <div class="err" id="ems-err"></div>`;
+    }
+    function emStudioHtmlSchedule() {
+      requestAnimationFrame(() => emStudioMount());
+    }
+    function emojiStudioHtml() {
+      emStudioHtmlSchedule();
+      return `<div class="card2 bdg-studio-card" id="ems-studio">${emStudioBodyHtml()}</div>`;
+    }
+    function emStudioRerender() {
+      const box = $('#ems-studio');
+      if (!box) return;
+      box.innerHTML = emStudioBodyHtml();
+      emStudioMount();
+    }
 
     // Soundboard: plays for everyone in your voice call
     const TONES = { '📯 Horn': [[440, .15], [554, .15], [659, .4]], '🥁 Drum': [[120, .1], [90, .1], [60, .3]], '😂 Laugh': [[600, .08], [500, .08], [600, .08], [500, .08], [400, .2]], '🔔 Bell': [[1320, .5]] };
@@ -12106,9 +13387,9 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         return !q || k.includes(q);
       });
       if (customUnique.length) {
-        out += `<div class="emo-sec">Custom Emojis (${customUnique.length})</div><div class="emo-grid">${customUnique.map(e => `<button onclick="ins(':${escapeHtml(e.name)}:')" onmouseenter="previewEmo(':${escapeHtml(e.name)}:')" title=":${escapeHtml(e.name)}:"><img src="${escapeHtml(e.url)}" alt=""></button>`).join('')}</div>`;
+        out += `<div class="emo-sec-row"><div class="emo-sec">Custom Emojis (${customUnique.length})</div><button type="button" class="emo-add-btn" onclick="openEmojiCreator()">+ Create</button></div><div class="emo-grid">${customUnique.map(e => `<button onclick="ins(':${escapeHtml(e.name)}:')" onmouseenter="previewEmo(':${escapeHtml(e.name)}:')" title=":${escapeHtml(e.name)}:"><img src="${escapeHtml(e.url)}" alt=""></button>`).join('')}</div>`;
       } else if (!q) {
-        out += `<div class="emo-sec">Custom Emojis</div><p class="ts" style="margin:4px 2px">Add custom or animated GIF emojis in Settings &gt; Emojis &amp; Stickers.</p>`;
+        out += `<div class="emo-sec-row"><div class="emo-sec">Custom Emojis</div><button type="button" class="emo-add-btn" onclick="openEmojiCreator()">+ Create</button></div><p class="ts" style="margin:4px 2px">Upload images/GIFs, make text stamps, or draw your own emojis.</p>`;
       }
       EMO_CATS.forEach(([cat, items]) => {
         const list = items.filter(([e, n]) => !q || n.includes(q) || e.includes(q));
@@ -15913,7 +17194,7 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
             <button type="button" class="b g" onclick="pickImage('bug-shot')">📎 Upload Screenshot</button>
           </div>
           <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mute);cursor:pointer">
-            <input type="checkbox" id="bug-env" checked>
+            <input type="checkbox" class="chk" id="bug-env" checked>
             <span>Include app build &amp; device info (<code class="mono">${escapeHtml(bugEnvSummary())}</code>)</span>
           </label>
           <div class="err" id="bug-err"></div>
@@ -16217,7 +17498,24 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
 
     document.addEventListener('paste', e => {
       const cd = e.clipboardData;
-      if (!cd || !me || (!curCh && !dmWith && !curGdm)) return;
+      if (!cd || !me) return;
+      if ($('#ems-studio') && !$('#modal')?.classList.contains('on')) {
+        const emImgs = [...(cd.files || [])].filter(f => f.type && f.type.startsWith('image/'));
+        if (emImgs.length) {
+          e.preventDefault();
+          emStudioHandleFiles(emImgs);
+          return;
+        }
+      }
+      if ($('#bdg-ico') && !$('#modal')?.classList.contains('on')) {
+        const bImg = [...(cd.files || [])].find(f => f.type && f.type.startsWith('image/'));
+        if (bImg) {
+          e.preventDefault();
+          bdgImHandlePhoto(bImg, !bdgIm.open);
+          return;
+        }
+      }
+      if (!curCh && !dmWith && !curGdm) return;
       const a = document.activeElement;
       const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable);
       if (typing && a.id !== 'inp') return;
@@ -17802,55 +19100,783 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       return task;
     }
 
-    function updateNewBadgePreview() {
-      const prev = $('#bdg-new-prev');
-      if (!prev) return;
-      const icon = ($('#bdg-ico')?.value || '').trim();
-      const label = ($('#bdg-lbl')?.value || '').trim();
-      const title = ($('#bdg-desc')?.value || '').trim();
-      const color = $('#bdg-col')?.value || '#ff5a3c';
-      if (!icon && !label) {
-        prev.innerHTML = '<span class="ts" style="font-size:12px">Type an emoji/icon or badge label to preview</span>';
-        return;
+    let badgeMgrTab = 'give';
+    const BADGE_STYLE_THEMES = [
+      { name: 'Founder Fire', color: '#4a1811', bg2: '#1d0a0c', tc: '#ffca63', bc: '#ff5a3c', gc: '#ff5a3c', fancy: true, grad: true, glow: true, sheen: true },
+      { name: 'Emerald Dev', color: '#1d5e37', bg2: '#113a21', tc: '#86efac', bc: '#4ade80', gc: '#22c55e', fancy: true, grad: true, glow: true, sheen: false },
+      { name: 'Amethyst', color: '#5b3f82', bg2: '#2f1f48', tc: '#f3e8ff', bc: '#c084fc', gc: '#a855f7', fancy: true, grad: true, glow: true, sheen: false },
+      { name: 'Rose Berry', color: '#9d174d', bg2: '#500724', tc: '#fce7f3', bc: '#f472b6', gc: '#ec4899', fancy: true, grad: true, glow: true, sheen: false },
+      { name: 'Royal Blue', color: '#3b82f6', bg2: '#1d4ed8', tc: '#eff6ff', bc: '#93c5fd', gc: '#3b82f6', fancy: true, grad: true, glow: true, sheen: false },
+      { name: 'Gold Crown', color: '#f3d078', bg2: '#b58428', tc: '#1e1302', bc: '#fde68a', gc: '#f59e0b', fancy: true, grad: true, glow: true, sheen: true },
+      { name: 'Frost Ice', color: '#bae6fd', bg2: '#5b8bb5', tc: '#082f49', bc: '#e0f2fe', gc: '#38bdf8', fancy: true, grad: true, glow: false, sheen: false },
+      { name: 'Midnight', color: '#1f222a', bg2: '#111216', tc: '#f4f4f5', bc: '#52525b', gc: '#71717a', fancy: false, grad: false, glow: false, sheen: false }
+    ];
+    const defaultBadgeDraft = () => ({
+      editingId: null,
+      icon: '',
+      label: '',
+      title: '',
+      fancy: true,
+      color: '#5b3f82',
+      bg2: '#2f1f48',
+      tc: '#f3e8ff',
+      bc: '#c084fc',
+      gc: '#a855f7',
+      grad: true,
+      glow: true,
+      sheen: false,
+      showTxt: true,
+      uc: true,
+      bold: true,
+      rad: 'rounded'
+    });
+    let badgeDraft = defaultBadgeDraft();
+
+    function getSavedBadgeLibrary() {
+      let arr = Array.isArray(S.customBadgeLibrary) ? S.customBadgeLibrary : null;
+      if (!arr) {
+        try {
+          const fallback = JSON.parse(localStorage.getItem('pc_badge_library') || '[]');
+          if (Array.isArray(fallback)) arr = fallback;
+        } catch {}
       }
-      prev.innerHTML = renderOneBadge(serializeCustomBadge({ id: 'prev', icon, label, title, color }), false);
+      const out = [];
+      const seen = new Set();
+      for (const raw of (arr || [])) {
+        const cb = parseCustomBadge(raw);
+        if (!cb) continue;
+        const key = cb.id ? ('id:' + cb.id) : ('sig:' + customBadgeSig(cb));
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(raw);
+      }
+      return out;
     }
 
-    function setBadgeEmoji(em) {
-      const el = $('#bdg-ico');
-      if (!el) return;
-      el.value = em;
+    function setSavedBadgeLibrary(list) {
+      const clean = [];
+      const seen = new Set();
+      for (const raw of (list || [])) {
+        const cb = parseCustomBadge(raw);
+        if (!cb) continue;
+        const key = cb.id ? ('id:' + cb.id) : ('sig:' + customBadgeSig(cb));
+        if (seen.has(key)) continue;
+        seen.add(key);
+        clean.push(raw);
+      }
+      S.customBadgeLibrary = clean;
+      try { localStorage.setItem('pc_badge_library', JSON.stringify(clean)); } catch {}
+      saveS();
+    }
+
+    function setBadgeMgrTab(tab) {
+      badgeMgrTab = tab === 'create' ? 'create' : 'give';
+      settings('badges');
+    }
+
+    function draftToRawBadge(idOverride) {
+      const d = badgeDraft;
+      return serializeCustomBadge({
+        id: idOverride || d.editingId || undefined,
+        icon: d.icon,
+        label: d.label,
+        title: (d.title || d.label || 'Custom Badge').trim(),
+        color: d.color,
+        bg2: d.bg2,
+        tc: d.tc,
+        bc: d.bc,
+        gc: d.gc,
+        fancy: d.fancy,
+        grad: d.grad,
+        glow: d.glow,
+        sheen: d.sheen,
+        showTxt: d.showTxt,
+        uc: d.uc,
+        bold: d.bold,
+        rad: d.rad
+      });
+    }
+
+    function badgePreviewInnerHtml() {
+      const d = badgeDraft;
+      const liveIcon = (bdgIm.open && bdgImHasDraft() && bdgIm.liveUrl) ? bdgIm.liveUrl : d.icon;
+      const isSample = !liveIcon.trim() && !d.label.trim();
+      const raw = serializeCustomBadge({
+        id: 'prev',
+        icon: isSample ? '✨' : liveIcon,
+        label: isSample ? 'PREVIEW' : d.label,
+        title: (d.title || d.label || 'Badge preview').trim(),
+        color: d.color,
+        bg2: d.bg2,
+        tc: d.tc,
+        bc: d.bc,
+        gc: d.gc,
+        fancy: d.fancy,
+        grad: d.grad,
+        glow: d.glow,
+        sheen: d.sheen,
+        showTxt: d.showTxt,
+        uc: d.uc,
+        bold: d.bold,
+        rad: d.rad
+      });
+      const sampleName = escapeHtml(me?.username || 'Username');
+      return `<div class="bdg-prev-head">
+          <span class="bdg-prev-title">Live Preview</span>
+          <span class="bdg-prev-hint">${isSample ? 'Sample preview — type an icon or label below' : 'Hover a badge to test its tooltip'}</span>
+        </div>
+        <div class="bdg-prev-grid">
+          <div class="bdg-prev-slot">
+            <small>Profile</small>
+            <div class="bdg-prev-stage">${renderOneBadge(raw, true)}</div>
+          </div>
+          <div class="bdg-prev-slot">
+            <small>Chat Message</small>
+            <div class="bdg-prev-stage">
+              <div class="msg bdg-prev-msg">
+                ${avatarHtml(me, 26)}
+                <div class="bdg-prev-msg-body">
+                  <div class="bdg-prev-msg-top">
+                    <span class="bdg-prev-name">${sampleName}</span>
+                    ${renderOneBadge(raw, false)}
+                  </div>
+                  <span class="bdg-prev-msg-txt">Hey everyone!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bdg-prev-slot">
+            <small>Member List</small>
+            <div class="bdg-prev-stage">
+              <div class="mm bdg-prev-mm">
+                ${avatarHtml(me, 26)}
+                <div class="mn">
+                  <span class="bdg-prev-name">${sampleName}</span>
+                  ${renderOneBadge(raw, false)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function updateNewBadgePreview() {
+      const prev = $('#bdg-new-prev');
+      if (prev) prev.innerHTML = badgePreviewInnerHtml();
+    }
+
+    function syncBadgeIconThumb() {
+      const th = $('#bdg-ico-thumb');
+      const v = (badgeDraft.icon || '').trim();
+      if (th) th.innerHTML = v ? badgeIconHtml(v) : '<span style="opacity:.45">✨</span>';
+      const clr = $('#bdg-ico-clr');
+      if (clr) clr.style.display = v ? '' : 'none';
+    }
+
+    function setBadgeDraftField(field, val) {
+      badgeDraft[field] = String(val ?? '');
+      if (field === 'icon') syncBadgeIconThumb();
       updateNewBadgePreview();
     }
 
-    async function addCustomBadge() {
+    function setBadgeDraftColor(field, val, fromHex = false) {
+      const raw = String(val || '').trim();
+      const norm = raw.startsWith('#') ? raw : ('#' + raw);
+      if (fromHex) {
+        if (!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(norm)) return;
+        const hex6 = fullHex6(norm);
+        badgeDraft[field] = hex6;
+        const pick = $('#bdg-pick-' + field);
+        if (pick) pick.value = hex6;
+      } else {
+        const hex6 = fullHex6(norm);
+        badgeDraft[field] = hex6;
+        const hexIn = $('#bdg-hex-' + field);
+        if (hexIn) hexIn.value = hex6.toUpperCase();
+      }
+      updateNewBadgePreview();
+    }
+
+    function setBadgeDraftBool(field, checked) {
+      badgeDraft[field] = Boolean(checked);
+      const wrap = $('#bdg-tog-' + field);
+      if (wrap) wrap.classList.toggle('on', badgeDraft[field]);
+      if (field === 'grad') {
+        $('#bdg-cbox-bg2')?.classList.toggle('dim', !badgeDraft.grad);
+        const lbl = $('#bdg-cbox-color > span');
+        if (lbl) lbl.textContent = badgeDraft.grad ? 'Gradient Top' : 'Background';
+      }
+      if (field === 'glow') $('#bdg-cbox-gc')?.classList.toggle('dim', !badgeDraft.glow);
+      updateNewBadgePreview();
+    }
+
+    function setBadgeDraftShape(rad) {
+      badgeDraft.rad = ['sharp', 'rounded', 'pill'].includes(rad) ? rad : 'rounded';
+      ['sharp', 'rounded', 'pill'].forEach(r => $('#bdg-rad-' + r)?.classList.toggle('on', badgeDraft.rad === r));
+      updateNewBadgePreview();
+    }
+
+    function setCustomBadgeType(isFancy) {
+      badgeDraft.fancy = Boolean(isFancy);
+      if (badgeDraft.fancy) {
+        badgeDraft.grad = true;
+        badgeDraft.glow = true;
+        badgeDraft.showTxt = true;
+        badgeDraft.uc = true;
+        badgeDraft.bold = true;
+      } else {
+        badgeDraft.grad = false;
+        badgeDraft.glow = false;
+        badgeDraft.sheen = false;
+        badgeDraft.showTxt = false;
+        badgeDraft.uc = false;
+        badgeDraft.bold = false;
+      }
+      settings('badges');
+    }
+
+    function applyBadgeStyleTheme(idx) {
+      const t = BADGE_STYLE_THEMES[idx];
+      if (!t) return;
+      badgeDraft = {
+        ...badgeDraft,
+        color: t.color,
+        bg2: t.bg2,
+        tc: t.tc,
+        bc: t.bc,
+        gc: t.gc,
+        fancy: t.fancy,
+        grad: t.grad,
+        glow: t.glow,
+        sheen: t.sheen,
+        showTxt: t.fancy,
+        uc: t.fancy,
+        bold: t.fancy
+      };
+      settings('badges');
+    }
+
+    function resetBadgeDraft() {
+      bdgImClose(false);
+      badgeDraft = defaultBadgeDraft();
+      settings('badges');
+    }
+
+    function setBadgeEmoji(em) {
+      badgeDraft.icon = em;
+      const el = $('#bdg-ico');
+      if (el) el.value = em;
+      if (bdgIm.open) { bdgIm.open = false; bdgIm.liveUrl = ''; bdgImRenderBox(); }
+      syncBadgeIconThumb();
+      updateNewBadgePreview();
+    }
+
+    // ---------- Inline Easy Badge Icon Maker ----------
+    const BDG_IM_SZ = 128;
+    const BDG_IM_SYMS = ['⚡', '🔥', '👑', '💎', '⭐', '★', '🛡️', '🚀', '🎮', '❤️', '💀', '🌙', '🎯', '🏆', '✨', '🐱'];
+    const BDG_IM_BGS = ['#5865f2', '#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#a855f7', '#ec4899'];
+    const BDG_IM_FGS = ['#ffffff', '#fef08a', '#0f172a', '#22d3ee', '#fda4af', '#86efac'];
+    let bdgIm = {
+      open: false,
+      tab: 'make',
+      sym: '⚡',
+      shape: 'circle',
+      bg: '#5865f2',
+      fg: '#ffffff',
+      gloss: true,
+      q: '',
+      tool: 'draw',
+      color: '#facc15',
+      size: 11,
+      photo: null,
+      photoUrl: '',
+      rmBg: false,
+      roundPhoto: true,
+      liveUrl: '',
+      applying: false
+    };
+    let bdgImBuf = null, bdgImOut = null, bdgImHist = [], bdgImRaf = 0;
+
+    function bdgImEnsure() {
+      if (!bdgImBuf) { bdgImBuf = document.createElement('canvas'); bdgImBuf.width = BDG_IM_SZ; bdgImBuf.height = BDG_IM_SZ; }
+      if (!bdgImOut) { bdgImOut = document.createElement('canvas'); bdgImOut.width = BDG_IM_SZ; bdgImOut.height = BDG_IM_SZ; }
+    }
+    function bdgImHasDraft() {
+      if (bdgIm.tab === 'make') return true;
+      if (bdgIm.tab === 'draw') return Boolean(bdgIm.photo || bdgImHist.length > 0);
+      return false;
+    }
+    function bdgImClearPhoto() {
+      if (bdgIm.photoUrl && bdgIm.photoUrl.startsWith('blob:')) {
+        try { URL.revokeObjectURL(bdgIm.photoUrl); } catch {}
+      }
+      bdgIm.photo = null;
+      bdgIm.photoUrl = '';
+    }
+    function bdgImToggle(tab = null) {
+      if (tab && bdgIm.open && bdgIm.tab === tab) {
+        bdgImClose(true);
+        return;
+      }
+      bdgIm.open = tab ? true : !bdgIm.open;
+      if (tab) bdgIm.tab = tab;
+      if (!bdgIm.open) bdgIm.liveUrl = '';
+      bdgImRenderBox();
+      updateNewBadgePreview();
+    }
+    function bdgImClose(refresh = true) {
+      bdgIm.open = false;
+      bdgIm.liveUrl = '';
+      if (refresh) {
+        bdgImRenderBox();
+        updateNewBadgePreview();
+      }
+    }
+    function bdgImShapePath(ctx, shape, s) {
+      const m = 6, w = s - m * 2, cx = s / 2, cy = s / 2;
+      ctx.beginPath();
+      if (shape === 'circle') {
+        ctx.arc(cx, cy, w / 2, 0, Math.PI * 2);
+      } else if (shape === 'rounded') {
+        ctx.roundRect(m, m, w, w, w * 0.26);
+      } else if (shape === 'diamond') {
+        ctx.moveTo(cx, m); ctx.lineTo(s - m, cy); ctx.lineTo(cx, s - m); ctx.lineTo(m, cy);
+      } else if (shape === 'shield') {
+        ctx.moveTo(cx, m);
+        ctx.lineTo(s - m * 1.6, m + w * 0.16);
+        ctx.lineTo(s - m * 1.6, cy + w * 0.05);
+        ctx.quadraticCurveTo(s - m * 1.6, s - m * 2.1, cx, s - m);
+        ctx.quadraticCurveTo(m * 1.6, s - m * 2.1, m * 1.6, cy + w * 0.05);
+        ctx.lineTo(m * 1.6, m + w * 0.16);
+      } else if (shape === 'star') {
+        const spikes = 5, outer = w / 2, inner = w * 0.24;
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outer : inner;
+          const a = (i * Math.PI) / spikes - Math.PI / 2;
+          const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+      }
+      ctx.closePath();
+    }
+    function bdgImCompose() {
+      bdgImEnsure();
+      const s = BDG_IM_SZ, ctx = bdgImOut.getContext('2d');
+      ctx.clearRect(0, 0, s, s);
+      if (bdgIm.tab === 'make') {
+        if (bdgIm.shape !== 'none') {
+          ctx.save();
+          bdgImShapePath(ctx, bdgIm.shape, s);
+          const g = ctx.createLinearGradient(0, 6, 0, s - 6);
+          g.addColorStop(0, mixHex(bdgIm.bg, '#ffffff', bdgIm.gloss ? 0.18 : 0.06));
+          g.addColorStop(1, mixHex(bdgIm.bg, '#000000', 0.24));
+          ctx.fillStyle = g;
+          ctx.fill();
+          if (bdgIm.gloss) {
+            ctx.save();
+            ctx.clip();
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            ctx.beginPath();
+            ctx.ellipse(s / 2, s * 0.22, s * 0.48, s * 0.28, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+          ctx.stroke();
+          ctx.restore();
+        }
+        const rawSym = (bdgIm.sym || '').trim() || '⚡';
+        const chars = [...rawSym].slice(0, 3).join('');
+        const len = [...chars].length;
+        const hasBg = bdgIm.shape !== 'none';
+        const isSmallShape = bdgIm.shape === 'star' || bdgIm.shape === 'diamond';
+        const fs = hasBg
+          ? (len === 1 ? (isSmallShape ? 50 : 64) : len === 2 ? (isSmallShape ? 38 : 48) : 34)
+          : (len === 1 ? 94 : len === 2 ? 68 : 48);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = bdgIm.fg;
+        ctx.font = `900 ${fs}px "Plus Jakarta Sans", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        ctx.shadowColor = 'rgba(0,0,0,0.28)';
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 2;
+        ctx.fillText(chars, s / 2, s / 2 + (bdgIm.shape === 'star' ? 5 : 2));
+        return bdgImOut.toDataURL('image/png');
+      }
+      if (bdgIm.tab === 'draw') {
+        if (bdgIm.photo) {
+          const tmp = document.createElement('canvas');
+          tmp.width = s; tmp.height = s;
+          const tctx = tmp.getContext('2d');
+          const iw = bdgIm.photo.naturalWidth || 1, ih = bdgIm.photo.naturalHeight || 1;
+          const sc = Math.max(s / iw, s / ih);
+          const w = iw * sc, h = ih * sc;
+          tctx.drawImage(bdgIm.photo, (s - w) / 2, (s - h) / 2, w, h);
+          if (bdgIm.rmBg) { try { emApplyBgRemove(tctx, s, 40); } catch {} }
+          ctx.save();
+          if (bdgIm.roundPhoto) { ctx.beginPath(); ctx.arc(s / 2, s / 2, s / 2 - 2, 0, Math.PI * 2); ctx.clip(); }
+          ctx.drawImage(tmp, 0, 0);
+          ctx.restore();
+        }
+        ctx.drawImage(bdgImBuf, 0, 0);
+        return bdgImOut.toDataURL('image/png');
+      }
+      return '';
+    }
+    function bdgImSchedule() {
+      if (bdgImRaf) return;
+      bdgImRaf = requestAnimationFrame(() => {
+        bdgImRaf = 0;
+        bdgImDrawViews();
+      });
+    }
+    function bdgImDrawViews() {
+      if (!bdgIm.open || bdgIm.tab === 'pick') return;
+      const url = bdgImCompose();
+      bdgIm.liveUrl = bdgImHasDraft() ? url : '';
+      const target = bdgIm.tab === 'make' ? $('#bdg-im-prev') : $('#bdg-im-draw');
+      if (target && bdgImOut) {
+        const ctx = target.getContext('2d');
+        ctx.clearRect(0, 0, BDG_IM_SZ, BDG_IM_SZ);
+        ctx.drawImage(bdgImOut, 0, 0);
+      }
+      updateNewBadgePreview();
+    }
+    function bdgImUndo() {
+      if (!bdgImHist.length) return;
+      bdgImEnsure();
+      bdgImBuf.getContext('2d').putImageData(bdgImHist.pop(), 0, 0);
+      bdgImSchedule();
+    }
+    function bdgImClearCanvas() {
+      bdgImEnsure();
+      bdgImBuf.getContext('2d').clearRect(0, 0, BDG_IM_SZ, BDG_IM_SZ);
+      bdgImHist = [];
+      bdgImClearPhoto();
+      bdgIm.liveUrl = '';
+      bdgImRenderBox();
+      updateNewBadgePreview();
+    }
+    async function bdgImHandlePhoto(file, directApply = false) {
+      if (!file || !file.type?.startsWith('image/')) return toast('Choose an image file.');
+      if (directApply) {
+        toast('Adding icon…');
+        const url = await uploadFile(file);
+        if (!url) return toast('Could not add that image.');
+        setBadgeEmoji(url);
+        toast('Icon added to badge!');
+        return;
+      }
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        bdgImClearPhoto();
+        bdgIm.photo = img;
+        bdgIm.photoUrl = objUrl;
+        bdgIm.open = true;
+        bdgIm.tab = 'draw';
+        bdgImRenderBox();
+      };
+      img.onerror = () => { URL.revokeObjectURL(objUrl); toast('Could not read that image.'); };
+      img.src = objUrl;
+    }
+    async function bdgImApply(keepSilent = false) {
+      if (bdgIm.applying || !bdgImHasDraft()) return false;
+      bdgIm.applying = true;
+      const btn = $('#bdg-im-use');
+      if (btn) btn.disabled = true;
+      try {
+        const dataUrl = bdgImCompose();
+        const blob = await new Promise(r => bdgImOut.toBlob(r, 'image/png'));
+        let url = dataUrl;
+        if (blob) {
+          const uploaded = await uploadFile(new File([blob], `badge-icon-${Date.now()}.png`, { type: 'image/png' }));
+          if (uploaded) url = uploaded;
+        }
+        badgeDraft.icon = url;
+        bdgIm.open = false;
+        bdgIm.liveUrl = '';
+        const inp = $('#bdg-ico');
+        if (inp) inp.value = url;
+        syncBadgeIconThumb();
+        bdgImRenderBox();
+        updateNewBadgePreview();
+        if (!keepSilent) toast('Icon added to badge!');
+        return true;
+      } finally {
+        bdgIm.applying = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+    function bdgImEmojiGridHtml() {
+      const q = (bdgIm.q || '').trim().toLowerCase();
+      const seen = new Set();
+      const customs = [...LIB.emojis, ...ALL_EMOJIS].filter(e => {
+        const k = (e.name || '').toLowerCase();
+        if (!k || seen.has(k)) return false;
+        seen.add(k);
+        return !q || k.includes(q);
+      });
+      let out = '';
+      if (customs.length) {
+        out += `<div><small class="ts" style="font-size:10.5px;font-weight:700;text-transform:uppercase;display:block;margin-bottom:4px">Your Custom Emojis (${customs.length})</small><div class="bdg-im-egrid">${customs.map(e => {
+          const u = escapeHtml(e.url).replace(/'/g, '&#39;');
+          return `<button type="button" class="bdg-em" title=":${escapeHtml(e.name)}:" onclick="setBadgeEmoji('${u}')"><img src="${escapeHtml(e.url)}" alt=""></button>`;
+        }).join('')}</div></div>`;
+      }
+      const hits = [];
+      (typeof EMO_CATS !== 'undefined' ? EMO_CATS : []).forEach(([, items]) => {
+        items.forEach(([em, n]) => {
+          if (!q || n.includes(q) || em.includes(q)) hits.push([em, n]);
+        });
+      });
+      if (hits.length) {
+        out += `<div><small class="ts" style="font-size:10.5px;font-weight:700;text-transform:uppercase;display:block;margin-bottom:4px">Emojis</small><div class="bdg-im-egrid">${hits.slice(0, 120).map(([em, n]) => `<button type="button" class="bdg-em" title=":${escapeHtml(n)}:" onclick="setBadgeEmoji('${em}')">${em}</button>`).join('')}</div></div>`;
+      }
+      return out || `<p class="ts" style="margin:6px 0">No emojis match "${escapeHtml(q)}".</p>`;
+    }
+    function bdgImMount() {
+      if (!bdgIm.open) return;
+      bdgImDrawViews();
+      const pad = $('#bdg-im-draw');
+      if (pad && !pad.dataset.bound) {
+        pad.dataset.bound = '1';
+        bdgImEnsure();
+        let down = false, last = null;
+        const pt = e => {
+          const r = pad.getBoundingClientRect();
+          return { x: ((e.clientX - r.left) / r.width) * BDG_IM_SZ, y: ((e.clientY - r.top) / r.height) * BDG_IM_SZ };
+        };
+        const seg = (a, b) => {
+          const ctx = bdgImBuf.getContext('2d');
+          ctx.save();
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.lineWidth = bdgIm.size;
+          if (bdgIm.tool === 'erase') {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.strokeStyle = 'rgba(0,0,0,1)';
+          } else {
+            ctx.strokeStyle = bdgIm.color;
+          }
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          ctx.restore();
+          bdgImSchedule();
+        };
+        pad.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          bdgImHist.push(bdgImBuf.getContext('2d').getImageData(0, 0, BDG_IM_SZ, BDG_IM_SZ));
+          if (bdgImHist.length > 20) bdgImHist.shift();
+          down = true;
+          last = pt(e);
+          pad.setPointerCapture(e.pointerId);
+          seg(last, { x: last.x + 0.1, y: last.y + 0.1 });
+        });
+        pad.addEventListener('pointermove', e => {
+          if (!down || !last) return;
+          const p = pt(e); seg(last, p); last = p;
+        });
+        const up = () => { down = false; last = null; };
+        pad.addEventListener('pointerup', up);
+        pad.addEventListener('pointercancel', up);
+      }
+    }
+    function bdgImBoxHtml() {
+      if (!bdgIm.open) return '';
+      requestAnimationFrame(() => bdgImMount());
+      const m = bdgIm;
+      let inner = '';
+      if (m.tab === 'make') {
+        inner = `<div class="bdg-im-body">
+            <canvas id="bdg-im-prev" class="bdg-im-canvas-sm ems-check" width="${BDG_IM_SZ}" height="${BDG_IM_SZ}"></canvas>
+            <div class="bdg-im-ctrls">
+              <div class="bdg-im-row">
+                <small>Symbol</small>
+                <input class="t" id="bdg-im-sym" maxlength="6" style="width:74px;padding:4px 8px;text-align:center;font-weight:700" value="${escapeHtml(m.sym)}" placeholder="⚡" oninput="bdgIm.sym=this.value;bdgImSchedule()">
+                <span class="ts" style="margin:0;font-size:11px">Type 1–2 letters or pick below</span>
+              </div>
+              <div class="bdg-emojis" style="margin-top:0">
+                ${BDG_IM_SYMS.map(sy => `<button type="button" class="bdg-em" onclick="bdgIm.sym='${sy}';const i=$('#bdg-im-sym');if(i)i.value='${sy}';bdgImSchedule()">${sy}</button>`).join('')}
+              </div>
+              <div class="bdg-im-row">
+                <small>Shape</small>
+                ${[['none', 'None'], ['circle', 'Circle'], ['rounded', 'Box'], ['shield', 'Shield'], ['diamond', 'Gem'], ['star', 'Star']].map(([k, l]) => `<button type="button" class="bdg-chip ${m.shape === k ? 'on' : ''}" style="padding:3px 8px;font-size:11.5px" onclick="bdgIm.shape='${k}';bdgImRenderBox()">${l}</button>`).join('')}
+              </div>
+              <div class="bdg-im-row ${m.shape === 'none' ? 'dim' : ''}">
+                <small>Bg Color</small>
+                ${BDG_IM_BGS.map(c => `<button type="button" class="ems-swatch ${m.bg.toLowerCase() === c ? 'on' : ''}" style="background:${c}" onclick="bdgIm.bg='${c}';bdgImRenderBox()"></button>`).join('')}
+                <input type="color" class="bdg-col-pick" value="${escapeHtml(fullHex6(m.bg))}" oninput="bdgIm.bg=fullHex6(this.value);bdgImSchedule()">
+              </div>
+              <div class="bdg-im-row">
+                <small>Text Color</small>
+                ${BDG_IM_FGS.map(c => `<button type="button" class="ems-swatch ${m.fg.toLowerCase() === c ? 'on' : ''}" style="background:${c}" onclick="bdgIm.fg='${c}';bdgImRenderBox()"></button>`).join('')}
+                <input type="color" class="bdg-col-pick" value="${escapeHtml(fullHex6(m.fg))}" oninput="bdgIm.fg=fullHex6(this.value);bdgImSchedule()">
+              </div>
+              ${m.shape !== 'none' ? `<label class="bdg-tog ${m.gloss ? 'on' : ''}" style="width:fit-content;padding:5px 9px;font-size:12px"><input type="checkbox" class="chk" ${m.gloss ? 'checked' : ''} onchange="bdgIm.gloss=this.checked;this.parentElement.classList.toggle('on',this.checked);bdgImSchedule()"><span>Glossy shine</span></label>` : ''}
+            </div>
+          </div>
+          <div class="bdg-im-foot">
+            <button type="button" class="b g" style="padding:5px 10px;font-size:12px" onclick="bdgImClose(true)">Cancel</button>
+            <button type="button" id="bdg-im-use" class="b" style="padding:5px 12px;font-size:12px;background:var(--green)" onclick="bdgImApply()">✓ Use on Badge</button>
+          </div>`;
+      } else if (m.tab === 'pick') {
+        inner = `<input class="t" style="padding:6px 10px;font-size:12.5px" placeholder="Search emojis or your custom :names:…" value="${escapeHtml(m.q)}" oninput="bdgIm.q=this.value;const g=$('#bdg-im-epick');if(g)g.innerHTML=bdgImEmojiGridHtml()">
+          <div class="bdg-im-epick" id="bdg-im-epick">${bdgImEmojiGridHtml()}</div>`;
+      } else {
+        inner = `<div class="bdg-im-body">
+            <div style="display:flex;flex-direction:column;gap:5px;align-items:center">
+              <canvas id="bdg-im-draw" class="bdg-im-pad ems-check" width="${BDG_IM_SZ}" height="${BDG_IM_SZ}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');bdgImHandlePhoto(event.dataTransfer.files[0])"></canvas>
+              <div style="display:flex;gap:5px;width:100%">
+                <button type="button" class="b g" style="flex:1;padding:3px 6px;font-size:11px" onclick="bdgImUndo()">Undo</button>
+                <button type="button" class="b g" style="flex:1;padding:3px 6px;font-size:11px" onclick="bdgImClearCanvas()">Clear</button>
+              </div>
+            </div>
+            <div class="bdg-im-ctrls">
+              <div class="bdg-im-row">
+                <button type="button" class="bdg-chip ${m.tool === 'draw' ? 'on' : ''}" style="padding:3px 9px;font-size:11.5px" onclick="bdgIm.tool='draw';bdgImRenderBox()">Draw</button>
+                <button type="button" class="bdg-chip ${m.tool === 'erase' ? 'on' : ''}" style="padding:3px 9px;font-size:11.5px" onclick="bdgIm.tool='erase';bdgImRenderBox()">Eraser</button>
+                ${[['S', 5], ['M', 11], ['L', 19]].map(([lbl, sz]) => `<button type="button" class="bdg-chip ${m.size === sz ? 'on' : ''}" style="padding:3px 8px;font-size:11.5px" onclick="bdgIm.size=${sz};bdgImRenderBox()">${lbl}</button>`).join('')}
+              </div>
+              <div class="ems-swatches">
+                ${BDG_IM_BGS.map(c => `<button type="button" class="ems-swatch ${m.color.toLowerCase() === c ? 'on' : ''}" style="background:${c}" onclick="bdgIm.color='${c}';bdgIm.tool='draw';bdgImRenderBox()"></button>`).join('')}
+                <button type="button" class="ems-swatch ${m.color.toLowerCase() === '#ffffff' ? 'on' : ''}" style="background:#ffffff" onclick="bdgIm.color='#ffffff';bdgIm.tool='draw';bdgImRenderBox()"></button>
+                <input type="color" class="bdg-col-pick" value="${escapeHtml(fullHex6(m.color))}" oninput="bdgIm.color=fullHex6(this.value);bdgIm.tool='draw'">
+              </div>
+              <div class="bdg-im-row">
+                <button type="button" class="b g" style="padding:4px 9px;font-size:11.5px" onclick="$('#bdg-im-file')?.click()">📁 Drop / Pick Photo</button>
+                <span class="ts" style="margin:0;font-size:11px">or Ctrl+V paste</span>
+                <input type="file" id="bdg-im-file" accept="image/*" style="display:none" onchange="bdgImHandlePhoto(this.files[0]);this.value=''">
+              </div>
+              ${m.photo ? `<div class="bdg-im-row">
+                <label class="bdg-tog ${m.rmBg ? 'on' : ''}" style="padding:4px 8px;font-size:11.5px"><input type="checkbox" class="chk" ${m.rmBg ? 'checked' : ''} onchange="bdgIm.rmBg=this.checked;this.parentElement.classList.toggle('on',this.checked);bdgImSchedule()"><span>Remove bg</span></label>
+                <label class="bdg-tog ${m.roundPhoto ? 'on' : ''}" style="padding:4px 8px;font-size:11.5px"><input type="checkbox" class="chk" ${m.roundPhoto ? 'checked' : ''} onchange="bdgIm.roundPhoto=this.checked;this.parentElement.classList.toggle('on',this.checked);bdgImSchedule()"><span>Circle</span></label>
+              </div>` : ''}
+            </div>
+          </div>
+          <div class="bdg-im-foot">
+            <button type="button" class="b g" style="padding:5px 10px;font-size:12px" onclick="bdgImClose(true)">Cancel</button>
+            <button type="button" id="bdg-im-use" class="b" style="padding:5px 12px;font-size:12px;background:var(--green)" onclick="bdgImApply()">✓ Use on Badge</button>
+          </div>`;
+      }
+      return `<div class="bdg-imaker">
+        <div class="bdg-im-top">
+          <div class="bdg-im-tabs">
+            <button type="button" class="bdg-chip ${m.tab === 'make' ? 'on' : ''}" style="padding:4px 10px;font-size:12px" onclick="bdgIm.tab='make';bdgImRenderBox()">🎨 Make Icon</button>
+            <button type="button" class="bdg-chip ${m.tab === 'pick' ? 'on' : ''}" style="padding:4px 10px;font-size:12px" onclick="bdgIm.tab='pick';bdgIm.liveUrl='';bdgImRenderBox();updateNewBadgePreview()">😀 All Emojis</button>
+            <button type="button" class="bdg-chip ${m.tab === 'draw' ? 'on' : ''}" style="padding:4px 10px;font-size:12px" onclick="bdgIm.tab='draw';bdgImRenderBox()">✏️ Draw / Photo</button>
+          </div>
+          <button type="button" class="b g" style="padding:2px 7px;font-size:11.5px" onclick="bdgImClose(true)" title="Close">✕</button>
+        </div>
+        ${inner}
+      </div>`;
+    }
+    function bdgImRenderBox() {
+      const host = $('#bdg-im-host');
+      if (host) host.innerHTML = bdgImBoxHtml();
+      const btn = $('#bdg-im-btn');
+      if (btn) btn.classList.toggle('on', bdgIm.open);
+    }
+
+    async function saveBadgeToLibrary(goToGive = false) {
       if (!canManageBadges()) return toast('Only Proanfun or the assigned Site Manager can manage badges.');
-      const target = getBadgeTarget();
-      if (!target) return;
       const err = $('#bdg-err');
       if (err) err.textContent = '';
-      const icon = ($('#bdg-ico')?.value || '').trim();
-      const label = ($('#bdg-lbl')?.value || '').trim();
-      const title = ($('#bdg-desc')?.value || '').trim() || label || 'Custom Badge';
-      const color = safeColor($('#bdg-col')?.value || '#ff5a3c');
-      if (!icon && !label) {
+      if (bdgIm.open && bdgImHasDraft()) {
+        await bdgImApply(true);
+      }
+      if (!badgeDraft.icon.trim() && !badgeDraft.label.trim()) {
         if (err) err.textContent = 'Enter an emoji / image URL or a badge label.';
         return;
       }
-      const existing = badgeMgrEditableList(target);
-      const dup = existing.some(k => {
-        const cb = parseCustomBadge(k);
-        return cb && cb.icon === icon && cb.label.toLowerCase() === label.toLowerCase();
+      const lib = getSavedBadgeLibrary();
+      const entry = draftToRawBadge();
+      const entryCb = parseCustomBadge(entry);
+      if (badgeDraft.editingId) {
+        const idx = lib.findIndex(r => parseCustomBadge(r)?.id === badgeDraft.editingId);
+        if (idx >= 0) lib[idx] = entry;
+        else lib.unshift(entry);
+        setSavedBadgeLibrary(lib);
+        toast(`Updated "${entryCb.label || entryCb.title}" in your badge library!`);
+      } else {
+        const sig = customBadgeSig(entryCb);
+        const dup = lib.some(r => customBadgeSig(parseCustomBadge(r)) === sig);
+        if (dup) {
+          if (err) err.textContent = 'That exact badge is already saved in your library.';
+          return;
+        }
+        lib.unshift(entry);
+        setSavedBadgeLibrary(lib);
+        toast(`Saved "${entryCb.label || entryCb.title}" to your badge library!`);
+      }
+      badgeDraft = defaultBadgeDraft();
+      bdgImClose(false);
+      if (goToGive) badgeMgrTab = 'give';
+      settings('badges');
+    }
+
+    function editSavedBadge(encodedRaw, asCopy = false) {
+      let raw = '';
+      try { raw = decodeURIComponent(encodedRaw); } catch { return; }
+      const cb = parseCustomBadge(raw);
+      if (!cb) return;
+      const c1 = fullHex6(cb.color);
+      badgeDraft = {
+        editingId: asCopy ? null : (cb.id || Math.random().toString(36).slice(2, 8)),
+        icon: cb.icon,
+        label: cb.label,
+        title: cb.title,
+        fancy: Boolean(cb.fancy),
+        color: c1,
+        bg2: cb.bg2 ? fullHex6(cb.bg2) : mixHex(c1, '#090a0d', 0.56),
+        tc: cb.tc ? fullHex6(cb.tc) : (cb.fancy || isDarkHex(c1) ? '#ffffff' : c1),
+        bc: cb.bc ? fullHex6(cb.bc) : c1,
+        gc: cb.gc ? fullHex6(cb.gc) : (cb.bc ? fullHex6(cb.bc) : c1),
+        grad: typeof cb.grad === 'boolean' ? cb.grad : Boolean(cb.fancy),
+        glow: typeof cb.glow === 'boolean' ? cb.glow : Boolean(cb.fancy),
+        sheen: Boolean(cb.sheen),
+        showTxt: typeof cb.showTxt === 'boolean' ? cb.showTxt : Boolean(cb.fancy),
+        uc: typeof cb.uc === 'boolean' ? cb.uc : Boolean(cb.fancy),
+        bold: typeof cb.bold === 'boolean' ? cb.bold : Boolean(cb.fancy),
+        rad: cb.rad || 'rounded'
+      };
+      badgeMgrTab = 'create';
+      settings('badges');
+    }
+
+    function importCustomBadgeToLibrary(encodedRaw) {
+      let raw = '';
+      try { raw = decodeURIComponent(encodedRaw); } catch { return; }
+      const cb = parseCustomBadge(raw);
+      if (!cb) return;
+      const lib = getSavedBadgeLibrary();
+      const sig = customBadgeSig(cb);
+      if (lib.some(r => customBadgeSig(parseCustomBadge(r)) === sig)) {
+        return toast('Already in your saved badge library.');
+      }
+      lib.unshift(raw);
+      setSavedBadgeLibrary(lib);
+      toast(`Saved "${cb.label || cb.title}" to library!`);
+      settings('badges');
+    }
+
+    function deleteSavedBadge(encodedRaw) {
+      let raw = '';
+      try { raw = decodeURIComponent(encodedRaw); } catch { return; }
+      const want = parseCustomBadge(raw);
+      if (!want) return;
+      const wantSig = customBadgeSig(want);
+      const next = getSavedBadgeLibrary().filter(r => {
+        const cb = parseCustomBadge(r);
+        if (!cb) return false;
+        if (want.id && cb.id && cb.id === want.id) return false;
+        return customBadgeSig(cb) !== wantSig;
       });
-      if (dup) {
-        if (err) err.textContent = `${target.username} already has a badge with that icon and label.`;
-        return;
+      setSavedBadgeLibrary(next);
+      if (badgeDraft.editingId && want.id === badgeDraft.editingId) {
+        badgeDraft = defaultBadgeDraft();
       }
-      const entry = serializeCustomBadge({ icon, label, title, color });
-      if (await saveTargetBadges(target.id, [...existing, entry])) {
-        toast(`Badge given to ${target.username}!`);
-        refreshManageBadgesViews();
-      }
+      toast('Removed badge from library.');
+      settings('badges');
     }
 
     async function toggleBuiltinBadge(key) {
@@ -17874,7 +19900,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       const curList = [...badgeMgrEditableList(target)];
       const matchIdx = curList.findIndex(k => {
         const cb = parseCustomBadge(k);
-        return cb && cb.icon === p.icon && cb.label === p.label;
+        return cb && cb.icon === p.icon && cb.label === p.label && !cb.fancy && !cb.tc && !cb.bc;
       });
       if (matchIdx >= 0) {
         curList.splice(matchIdx, 1);
@@ -17893,10 +19919,12 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       try { raw = decodeURIComponent(encodedRaw); } catch (e) { return; }
       const want = parseCustomBadge(raw);
       if (!want) return;
+      const wantSig = customBadgeSig(want);
       const curList = [...badgeMgrEditableList(target)];
       const matchIdx = curList.findIndex(k => {
         const cb = parseCustomBadge(k);
-        return cb && cb.icon === want.icon && cb.label.toLowerCase() === want.label.toLowerCase();
+        if (!cb) return false;
+        return (want.id && cb.id && cb.id === want.id) || customBadgeSig(cb) === wantSig;
       });
       if (matchIdx >= 0) {
         curList.splice(matchIdx, 1);
@@ -18228,9 +20256,10 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       const pushCustom = raw => {
         const cb = parseCustomBadge(raw);
         if (!cb) return;
-        const sig = `${cb.icon}|${cb.label.toLowerCase()}`;
+        const sig = customBadgeSig(cb);
         if (!seenCustom.has(sig)) { seenCustom.add(sig); allCustom.push(raw); }
       };
+      if (typeof getSavedBadgeLibrary === 'function') getSavedBadgeLibrary().forEach(pushCustom);
       (me ? [me] : []).concat(typeof allKnownBadgeUsers === 'function' ? allKnownBadgeUsers() : members).forEach(u => rawOwnedBadges(u).forEach(pushCustom));
       if (Array.isArray(BADGE_PRESETS)) BADGE_PRESETS.forEach(p => pushCustom(serializeCustomBadge(p)));
       const normalBuiltIns = ['site_owner', 'site_manager', 'early_supporter', 'owner', 'og', 'tester'];
@@ -18725,9 +20754,9 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
           <input class="t" value="${escapeHtml(S.timezone || 'UTC')}" onchange="S.timezone=this.value.trim()||'UTC';saveS()">
           <div style="margin-top:10px">${chk('h24', 'Use 24-hour clock format')}</div>
         </div>`],
-        emojis: ['Emojis &amp; Stickers', `<p>Custom emojis work across every server and DM. Type <b>:name:</b> in chat for autocomplete, or click any custom emoji in chat to save or copy it. Animated GIF &amp; WebP files supported (max 2 MB).</p>
-          <h3>Add a custom emoji</h3>${libForm('emojis', 'image/*')}
-          <h3>Your emojis (${LIB.emojis.length})</h3><div class="libgrid">${libList('emojis', LIB.emojis)}</div>
+        emojis: ['Emojis &amp; Stickers', `<p class="ts" style="margin-top:0">Custom emojis work across every server and DM—type <b>:name:</b> for autocomplete, use them as reactions, or click any custom emoji in chat to save it.</p>
+          ${emojiStudioHtml()}
+          ${emojiLibrarySectionHtml()}
           <h3 style="margin-top:28px">Add a sticker</h3>${libForm('stickers', 'image/*')}
           <h3>Your stickers (${LIB.stickers.length})</h3><div class="libgrid">${libList('stickers', LIB.stickers)}</div>`],
         perks: ['Perks &amp; Proanchat Plus', `<p class="ts">Perks that cost real money to run (storage, bandwidth and streaming) are limited by plan; everything else is included on every plan. Payments aren't active yet, so everything is currently unlocked for everyone, free.</p>
@@ -18790,24 +20819,154 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
             const target = getBadgeTarget();
             const active = badgeMgrEditableList(target);
             const isSelf = target?.id === me.id;
-            const quickEmojis = ['⚡', '🔥', '👑', '💎', '🛡️', '🎮', '✨', '🚀', '🏆', '❤️', '🌟', '🎵'];
+            const quickEmojis = ['⚡', '🔥', '👑', '💎', '🛡️', '🎮', '✨', '🚀', '🏆', '❤️', '🌟', '🎵', '🎨', '🧪', '🌙', '❄️'];
             const builtIns = ['site_owner', 'site_manager', 'early_supporter', 'og', 'tester'];
-            const sharedCustom = [];
-            const seenCustom = new Set();
+            const savedLib = getSavedBadgeLibrary();
+            const savedSigs = new Set(savedLib.map(r => customBadgeSig(parseCustomBadge(r))));
+            const userOnlyCustom = [];
+            const seenUser = new Set(savedSigs);
             allPeople.forEach(u => rawOwnedBadges(u).forEach(raw => {
               const cb = parseCustomBadge(raw);
               if (!cb) return;
-              const isPreset = BADGE_PRESETS.some(p => p.icon === cb.icon && p.label === cb.label);
+              const isPreset = !cb.fancy && !cb.tc && !cb.bc && BADGE_PRESETS.some(p => p.icon === cb.icon && p.label === cb.label);
               if (isPreset) return;
-              const sig = `${cb.icon}|${cb.label.toLowerCase()}`;
-              if (!seenCustom.has(sig)) { seenCustom.add(sig); sharedCustom.push({ raw, cb }); }
+              const sig = customBadgeSig(cb);
+              if (!seenUser.has(sig)) { seenUser.add(sig); userOnlyCustom.push({ raw, cb }); }
             }));
-            return `<p class="ts">Create, give, reorder, or take away badges for yourself or any Proanchat user. Changes save to their account immediately.</p>
+            const d = badgeDraft;
+            const colField = (key, label, dim = false) => `<div class="bdg-col-box ${dim ? 'dim' : ''}" id="bdg-cbox-${key}">
+              <span>${label}</span>
+              <div class="bdg-col-row">
+                <input type="color" class="bdg-col-pick" id="bdg-pick-${key}" value="${fullHex6(d[key])}" oninput="setBadgeDraftColor('${key}',this.value,false)">
+                <input type="text" class="bdg-col-hex" id="bdg-hex-${key}" maxlength="7" value="${fullHex6(d[key]).toUpperCase()}" oninput="setBadgeDraftColor('${key}',this.value,true)">
+              </div>
+            </div>`;
+            const togField = (key, label) => `<label class="bdg-tog ${d[key] ? 'on' : ''}" id="bdg-tog-${key}">
+              <input type="checkbox" class="chk" ${d[key] ? 'checked' : ''} onchange="setBadgeDraftBool('${key}',this.checked)">
+              <span>${label}</span>
+            </label>`;
+            const allGiveCustom = [...savedLib.map(raw => ({ raw, cb: parseCustomBadge(raw) })), ...userOnlyCustom].filter(x => x.cb);
+            return `<p class="ts">Design reusable Normal or Fancy badges in your library, and give, reorder, or take away badges on any account.</p>
+              <div class="tabs" style="margin-bottom:14px">
+                <button class="tab ${badgeMgrTab === 'give' ? 'on' : ''}" onclick="setBadgeMgrTab('give')">👤 Give Badges</button>
+                <button class="tab ${badgeMgrTab === 'create' ? 'on' : ''}" onclick="setBadgeMgrTab('create')">🎨 Create Badges (${savedLib.length})</button>
+              </div>
               ${badgeNeedsSql ? `<div class="card2 bdg-sql-warn">
                 <b style="color:#f0b132;display:block;margin-bottom:4px">One-time Supabase Setup Required for Editing Other Users</b>
                 <p class="ts" style="margin:0 0 10px">Supabase Row Level Security blocks updating other people's profiles until you run <b>badges-admin.sql</b> (or <b>manager-admin.sql</b>) once in your Supabase SQL Editor.</p>
                 <button class="b" onclick="copyBadgesAdminSql()">Copy SQL for Supabase</button>
               </div>` : ''}
+              ${badgeMgrTab === 'create' ? `
+              <div class="card2 bdg-studio-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                  <h3 style="margin:0">${d.editingId ? 'Edit Saved Badge' : 'Create New Badge'}</h3>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button type="button" id="bdg-type-norm" class="bdg-chip ${!d.fancy ? 'on' : ''}" style="padding:5px 10px;font-size:12px" onclick="setCustomBadgeType(false)">Normal</button>
+                    <button type="button" id="bdg-type-fancy" class="bdg-chip ${d.fancy ? 'on' : ''}" style="padding:5px 10px;font-size:12px" onclick="setCustomBadgeType(true)">✨ Fancy (Full Pill)</button>
+                  </div>
+                </div>
+                <div class="bdg-prev-split" id="bdg-new-prev">${badgePreviewInnerHtml()}</div>
+                <div class="bdg-step first">1. Pick a Style Theme</div>
+                <div class="bdg-theme-row" style="margin-top:0">
+                  ${BADGE_STYLE_THEMES.map((t, i) => `<button type="button" class="bdg-theme-btn" style="background:${t.grad ? `linear-gradient(180deg,${t.color},${t.bg2})` : t.color};color:${t.tc};border-color:${t.bc}99" onclick="applyBadgeStyleTheme(${i})">${t.name}</button>`).join('')}
+                </div>
+                <div class="bdg-step">2. Icon &amp; Text</div>
+                <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:12px">
+                  <div>
+                    <label class="f" style="margin-top:0">Icon / Emoji</label>
+                    <div class="bdg-ico-row">
+                      <button type="button" class="bdg-ico-thumb" id="bdg-ico-thumb" title="Make or pick an icon" onclick="bdgImToggle('make')">${d.icon.trim() ? badgeIconHtml(d.icon) : '<span style="opacity:.45">✨</span>'}</button>
+                      <input class="t" id="bdg-ico" style="min-width:0;flex:1" value="${escapeHtml(d.icon)}" placeholder="⚡ or paste image" oninput="setBadgeDraftField('icon',this.value)">
+                      <button type="button" id="bdg-im-btn" class="bdg-chip ${bdgIm.open ? 'on' : ''}" style="padding:6px 9px;font-size:12px;white-space:nowrap" onclick="bdgImToggle('make')">✨ Make</button>
+                      <button type="button" class="b g" style="padding:6px 9px;font-size:12px;white-space:nowrap" onclick="pickImage('bdg-ico')">Upload</button>
+                      <button type="button" id="bdg-ico-clr" class="b g" style="padding:6px 8px;font-size:12px;${d.icon.trim() ? '' : 'display:none'}" title="Remove icon" onclick="setBadgeEmoji('')">✕</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="f" style="margin-top:0">Badge Text</label>
+                    <input class="t" id="bdg-lbl" maxlength="24" value="${escapeHtml(d.label)}" placeholder="e.g. CREATOR, VIP" oninput="setBadgeDraftField('label',this.value)">
+                  </div>
+                </div>
+                <div class="bdg-emojis">
+                  ${quickEmojis.map(em => `<button class="bdg-em" type="button" onclick="setBadgeEmoji('${em}')">${em}</button>`).join('')}
+                  ${(() => {
+                    const seen = new Set();
+                    return [...LIB.emojis, ...ALL_EMOJIS].filter(e => {
+                      const k = (e.name || '').toLowerCase();
+                      if (!k || seen.has(k)) return false;
+                      seen.add(k); return true;
+                    }).slice(0, 8).map(e => `<button class="bdg-em" type="button" title=":${escapeHtml(e.name)}:" onclick="setBadgeEmoji('${escapeHtml(e.url).replace(/'/g, '&#39;')}')"><img src="${escapeHtml(e.url)}" alt=""></button>`).join('');
+                  })()}
+                  <button class="bdg-em more" type="button" onclick="bdgImToggle('pick')">All…</button>
+                </div>
+                <div id="bdg-im-host">${bdgImBoxHtml()}</div>
+                <div style="margin-top:10px">
+                  <label class="f" style="margin-top:0">Hover Text (optional)</label>
+                  <input class="t" id="bdg-desc" maxlength="80" value="${escapeHtml(d.title)}" placeholder="Shown when someone hovers over the badge" oninput="setBadgeDraftField('title',this.value)">
+                </div>
+                <div class="bdg-step">3. Colors &amp; Effects</div>
+                <div class="bdg-color-grid" style="margin-top:0">
+                  ${colField('color', d.grad ? 'Gradient Top' : 'Background')}
+                  ${colField('bg2', 'Gradient Bottom', !d.grad)}
+                  ${colField('tc', 'Text Color')}
+                  ${colField('bc', 'Border Color')}
+                  ${colField('gc', 'Glow Color', !d.glow)}
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
+                  <span class="ts" style="margin:0;font-size:12px;font-weight:600">Corners:</span>
+                  ${[['sharp', 'Sharp'], ['rounded', 'Rounded'], ['pill', 'Pill']].map(([rk, rl]) => `<button type="button" id="bdg-rad-${rk}" class="bdg-chip ${d.rad === rk ? 'on' : ''}" style="padding:4px 10px;font-size:12px" onclick="setBadgeDraftShape('${rk}')">${rl}</button>`).join('')}
+                </div>
+                <div class="bdg-tog-grid">
+                  ${togField('grad', 'Gradient')}
+                  ${togField('glow', 'Outer Glow')}
+                  ${togField('sheen', 'Animated Sheen')}
+                  ${togField('showTxt', 'Always Show Text')}
+                  ${togField('uc', 'Uppercase')}
+                  ${togField('bold', 'Bold Text')}
+                </div>
+                <div style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="b g" onclick="resetBadgeDraft()">${d.editingId ? 'Cancel Edit' : 'Reset'}</button>
+                  <span style="flex:1"></span>
+                  <button type="button" class="b g" onclick="saveBadgeToLibrary(true)">Save &amp; Give →</button>
+                  <button type="button" class="b" style="background:var(--green)" onclick="saveBadgeToLibrary(false)">${d.editingId ? '💾 Update Badge' : '💾 Save to Library'}</button>
+                </div>
+                <div class="err" id="bdg-err"></div>
+              </div>
+              <div class="card2">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                  <b>Your Saved Badge Library (${savedLib.length})</b>
+                  ${savedLib.length ? `<button type="button" class="b g" style="padding:4px 10px;font-size:12px" onclick="setBadgeMgrTab('give')">Give to Someone →</button>` : ''}
+                </div>
+                <p class="ts" style="margin:0 0 6px">Badges saved here stay ready anytime in the <b>Give Badges</b> tab—no need to assign them while designing.</p>
+                ${savedLib.length ? savedLib.map(raw => {
+                  const cb = parseCustomBadge(raw);
+                  const enc = encodeURIComponent(raw).replace(/'/g, '%27');
+                  return `<div class="bdg-lib-row">
+                    ${renderOneBadge(raw, true)}
+                    <div style="flex:1;min-width:140px">
+                      <div style="font-size:13px;font-weight:600">${escapeHtml(cb.title || cb.label || 'Custom Badge')}</div>
+                      <small class="ts">${cb.fancy ? 'Fancy Pill' : 'Normal'}${cb.sheen ? ' · Sheen' : ''}${cb.grad ? ' · Gradient' : ''}${cb.glow ? ' · Glow' : ''}</small>
+                    </div>
+                    <button type="button" class="b g" style="padding:4px 9px;font-size:12px" onclick="editSavedBadge('${enc}',false)">Edit</button>
+                    <button type="button" class="b g" style="padding:4px 9px;font-size:12px" onclick="editSavedBadge('${enc}',true)">Duplicate</button>
+                    <button type="button" class="b r" style="padding:4px 9px;font-size:12px" onclick="deleteSavedBadge('${enc}')">Delete</button>
+                  </div>`;
+                }).join('') : `<p class="ts" style="margin:8px 0 0">No saved badges yet. Design one above and click <b>Save to Library</b>.</p>`}
+              </div>
+              ${userOnlyCustom.length ? `<div class="card2">
+                <b style="display:block;margin-bottom:4px">Custom Badges Currently on Users (${userOnlyCustom.length})</b>
+                <p class="ts" style="margin:0 0 6px">Save any previously assigned badge into your reusable library or load it into the editor.</p>
+                ${userOnlyCustom.map(({ raw, cb }) => {
+                  const enc = encodeURIComponent(raw).replace(/'/g, '%27');
+                  return `<div class="bdg-lib-row">
+                    ${renderOneBadge(raw, true)}
+                    <span class="ts" style="flex:1;margin:0">${escapeHtml(cb.title || cb.label || 'Custom Badge')}</span>
+                    <button type="button" class="b g" style="padding:4px 9px;font-size:12px" onclick="importCustomBadgeToLibrary('${enc}')">+ Save to Library</button>
+                    <button type="button" class="b g" style="padding:4px 9px;font-size:12px" onclick="editSavedBadge('${enc}',true)">Edit Copy</button>
+                  </div>`;
+                }).join('')}
+              </div>` : ''}
+              ` : `
               <div class="card2">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
                   <b>Select Person (${allPeople.length})</b>
@@ -18830,63 +20989,36 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
                 <div class="bdg-prev-box" id="bdg-live-preview">${avatarHtml(target, 28)} ${nameHtml(target)}</div>
               </div>
               <div class="card2">
-                <h3 style="margin-top:0">Create &amp; Give New Badge to ${escapeHtml(target.username)}</h3>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-                  <div>
-                    <label class="f" style="margin-top:0">Icon / Emoji or Image URL</label>
-                    <div style="display:flex;gap:8px">
-                      <input class="t" id="bdg-ico" placeholder="⚡ or https://..." oninput="updateNewBadgePreview()">
-                      <button class="b g" onclick="pickImage('bdg-ico')">Upload</button>
-                    </div>
-                  </div>
-                  <div>
-                    <label class="f" style="margin-top:0">Badge Label (optional short text)</label>
-                    <input class="t" id="bdg-lbl" maxlength="24" placeholder="e.g. CREATOR, VIP, DEV" oninput="updateNewBadgePreview()">
-                  </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                  <b>Built-in &amp; Preset Badges for ${escapeHtml(target.username)}</b>
+                  <button type="button" class="b g" style="padding:4px 10px;font-size:12px" onclick="setBadgeMgrTab('create')">+ Create New Badge</button>
                 </div>
-                <div class="bdg-emojis">${quickEmojis.map(em => `<button class="bdg-em" type="button" onclick="setBadgeEmoji('${em}')">${em}</button>`).join('')}</div>
-                <div style="display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:10px;align-items:end">
-                  <div>
-                    <label class="f" style="margin-top:0">Tooltip Description</label>
-                    <input class="t" id="bdg-desc" maxlength="80" placeholder="Shown when hovering over the badge" oninput="updateNewBadgePreview()">
-                  </div>
-                  <div>
-                    <label class="f" style="margin-top:0">Accent Color</label>
-                    <div style="display:flex;align-items:center;gap:6px">
-                      ${['#ff5a3c', '#f0b132', '#23a559', '#5865f2', '#38bdf8', '#ec4899'].map(c => `<span class="sw" style="width:22px;height:22px;margin:0;background:${c}" onclick="$('#bdg-col').value='${c}';updateNewBadgePreview()"></span>`).join('')}
-                      <input type="color" id="bdg-col" value="#ff5a3c" style="width:36px;height:30px;padding:0;border:0;background:none;cursor:pointer" oninput="updateNewBadgePreview()">
-                    </div>
-                  </div>
-                </div>
-                <div style="margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-                  <span class="ts" style="margin:0">Preview:</span>
-                  <span id="bdg-new-prev"><span class="ts" style="font-size:12px">Type an emoji/icon or badge label to preview</span></span>
-                  <span style="flex:1"></span>
-                  <button class="b" onclick="addCustomBadge()">Give Badge to ${escapeHtml(target.username)}</button>
-                </div>
-                <div class="err" id="bdg-err"></div>
-              </div>
-              <div class="card2">
-                <b style="display:block;margin-bottom:4px">Quick Give / Take Away Badges for ${escapeHtml(target.username)}</b>
                 <div class="bdg-presets">
                   ${builtIns.map(k => {
                     const on = active.includes(k);
-                    return `<button class="bdg-chip ${on ? 'on' : ''}" onclick="toggleBuiltinBadge('${k}')">${renderOneBadge(k, false)}<span>${on ? '✓ Give/Take' : '+ Give'}</span></button>`;
+                    return `<button class="bdg-chip ${on ? 'on' : ''}" onclick="toggleBuiltinBadge('${k}')">${renderOneBadge(k, false)}<span>${on ? '✓' : '+'}</span></button>`;
                   }).join('')}
                   ${BADGE_PRESETS.map((p, i) => {
-                    const on = active.some(k => { const cb = parseCustomBadge(k); return cb && cb.icon === p.icon && cb.label === p.label; });
-                    return `<button class="bdg-chip ${on ? 'on' : ''}" onclick="quickAddPresetBadge(${i})">${renderOneBadge(serializeCustomBadge(p), false)}<span>${on ? '✓' : '+'}</span></button>`;
+                    const on = active.some(k => { const cb = parseCustomBadge(k); return cb && cb.icon === p.icon && cb.label === p.label && !cb.fancy && !cb.tc && !cb.bc; });
+                    return `<button class="bdg-chip ${on ? 'on' : ''}" onclick="quickAddPresetBadge(${i})">${renderOneBadge(serializeCustomBadge(p), true)}<span>${on ? '✓' : '+'}</span></button>`;
                   }).join('')}
-                  ${sharedCustom.map(({ raw, cb }) => {
-                    const on = active.some(k => { const x = parseCustomBadge(k); return x && x.icon === cb.icon && x.label.toLowerCase() === cb.label.toLowerCase(); });
-                    const enc = encodeURIComponent(raw).replace(/'/g, '%27');
-                    return `<button class="bdg-chip ${on ? 'on' : ''}" onclick="quickToggleSharedBadge('${enc}')">${renderOneBadge(raw, false)}<span>${on ? '✓' : '+'}</span></button>`;
-                  }).join('')}
+                </div>
+                <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+                  <b style="display:block;font-size:13px;margin-bottom:4px">Your Created Badges (${allGiveCustom.length})</b>
+                  ${allGiveCustom.length ? `<div class="bdg-presets">
+                    ${allGiveCustom.map(({ raw, cb }) => {
+                      const sig = customBadgeSig(cb);
+                      const on = active.some(k => { const x = parseCustomBadge(k); return x && ((cb.id && x.id && x.id === cb.id) || customBadgeSig(x) === sig); });
+                      const enc = encodeURIComponent(raw).replace(/'/g, '%27');
+                      return `<button class="bdg-chip ${on ? 'on' : ''}" onclick="quickToggleSharedBadge('${enc}')">${renderOneBadge(raw, true)}<span>${on ? '✓' : '+'}</span></button>`;
+                    }).join('')}
+                  </div>` : `<p class="ts" style="margin:4px 0 0">No custom badges created yet. Switch to <b>Create Badges</b> to design your first one.</p>`}
                 </div>
               </div>
               <div class="card2" id="bdg-active-card">
                 ${badgeMgrActiveCardHtml(target)}
-              </div>`;
+              </div>`}
+            `;
           })()]
         } : {}),
         ...(canAccessManagerTab() ? {
