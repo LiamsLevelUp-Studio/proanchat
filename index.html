@@ -799,6 +799,94 @@
       font-weight: 600;
     }
 
+    /* Cookie consent bar & customize modal */
+    #cookie-bar {
+      position: fixed;
+      right: 20px;
+      bottom: 82px;
+      width: min(460px, calc(100vw - 32px));
+      z-index: 9;
+      display: none;
+    }
+
+    #cookie-bar.on {
+      display: block;
+      animation: pop .18s;
+    }
+
+    .cookie-card {
+      background: #14151a;
+      border: 1px solid #ffffff1c;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 18px 48px #000000b3;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .cookie-copy {
+      flex: 1;
+    }
+
+    .cookie-copy b {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+      color: var(--text);
+    }
+
+    .cookie-copy small {
+      display: block;
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: var(--mute);
+    }
+
+    .cookie-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cookie-cat {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff06;
+      margin: 10px 0;
+    }
+
+    .cookie-cat b {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .cookie-cat small {
+      display: block;
+      color: var(--mute);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 768px) {
+      #cookie-bar {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        width: calc(100vw - 20px);
+      }
+    }
+
     /* Profile card */
     .ban {
       height: 60px;
@@ -3725,6 +3813,7 @@
 
   <div id="root"><div id="boot-splash"><svg width="56" height="56"><use href="#logo"/></svg><span>Loading Proanchat…</span></div></div>
   <div id="modal"></div>
+  <div id="cookie-bar" role="region" aria-label="Cookie consent"></div>
 
   <script>
     // ====== 1. PASTE YOUR SUPABASE KEYS (Project Settings > API) ======
@@ -4225,14 +4314,228 @@
       localPins: {},
       localPollVotes: []
     };
+    const COOKIE_CONSENT_KEY = 'proanchat_cookie_consent_v1';
+    const COOKIE_CONSENT_NAME = 'pc_cookie_consent';
+    function readCookieVal(name) {
+      try {
+        const prefix = name + '=';
+        for (const part of String(document.cookie || '').split(';')) {
+          const item = part.trim();
+          if (item.startsWith(prefix)) return decodeURIComponent(item.slice(prefix.length));
+        }
+      } catch {}
+      return null;
+    }
+    function writeCookieVal(name, value, maxAgeSec = 31536000) {
+      try {
+        const sec = location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAgeSec}; SameSite=Lax${sec}`;
+      } catch {}
+    }
+    function normalizeCookieConsent(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const status = ['accepted', 'declined', 'custom'].includes(raw.status) ? raw.status : 'custom';
+      return {
+        v: 1,
+        status,
+        essential: true,
+        preferences: Boolean(raw.preferences),
+        caching: Boolean(raw.caching),
+        updatedAt: Number(raw.updatedAt) || Date.now()
+      };
+    }
+    function getCookieConsent() {
+      try {
+        const lsRaw = localStorage.getItem(COOKIE_CONSENT_KEY);
+        if (lsRaw) {
+          const parsed = normalizeCookieConsent(JSON.parse(lsRaw));
+          if (parsed) return parsed;
+        }
+      } catch {}
+      try {
+        const ckRaw = readCookieVal(COOKIE_CONSENT_NAME);
+        if (ckRaw) {
+          const parsed = normalizeCookieConsent(JSON.parse(ckRaw));
+          if (parsed) return parsed;
+        }
+      } catch {}
+      return null;
+    }
+    function canUseCookieCategory(cat) {
+      if (cat === 'essential') return true;
+      const c = getCookieConsent();
+      if (!c) return false;
+      return Boolean(c[cat]);
+    }
+    function pruneDisallowedStorage(consent) {
+      const c = consent || getCookieConsent() || { essential: true, preferences: false, caching: false };
+      try {
+        if (!c.preferences) {
+          ['procord-settings', 'proanchat_pwa_dismissed', 'proanchat_dl_dismissed', 'proanchat_dl_dismissed_ver', 'pc_pollvotes'].forEach(k => {
+            try { localStorage.removeItem(k); } catch {}
+          });
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && (k.startsWith('pc_last_nav_v1_') || k.startsWith('pc_pins_'))) {
+              try { localStorage.removeItem(k); } catch {}
+            }
+          }
+        }
+        if (!c.caching) {
+          try { localStorage.removeItem('pc_prof_snap_v1'); } catch {}
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && (k.startsWith('pc_boot_snap_v1_') || k.startsWith('pc_alerts_v1_'))) {
+              try { localStorage.removeItem(k); } catch {}
+            }
+          }
+        }
+      } catch {}
+    }
+    function cookieConsentStatusLabel(c = getCookieConsent()) {
+      if (!c) return 'Not selected yet (essential storage only until you choose)';
+      if (c.status === 'accepted') return 'All cookies accepted (Essential, Preferences & Caching)';
+      if (c.status === 'declined') return 'Declined optional cookies (Strictly Necessary only)';
+      const parts = ['Strictly Necessary'];
+      if (c.preferences) parts.push('Preferences');
+      if (c.caching) parts.push('Performance Caching');
+      return 'Custom: ' + parts.join(', ');
+    }
+    function cookiePrivacyCardHtml() {
+      const c = getCookieConsent();
+      return `<div class="srow" style="align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px">
+          <b>Cookies &amp; Browser Storage</b>
+          <small class="ts" style="display:block;margin-top:2px">${escapeHtml(cookieConsentStatusLabel(c))}</small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="b g" onclick="openCookieSettingsModal()">Customize</button>
+          ${c?.status !== 'declined' ? `<button type="button" class="b g" onclick="applyCookieConsent({status:'declined',preferences:false,caching:false})">Decline Optional</button>` : ''}
+          ${c?.status !== 'accepted' ? `<button type="button" class="b" onclick="applyCookieConsent({status:'accepted',preferences:true,caching:true})">Accept All</button>` : ''}
+        </div>
+      </div>`;
+    }
+    function renderCookieBanner() {
+      const bar = $('#cookie-bar');
+      if (!bar) return;
+      const existing = getCookieConsent();
+      const inApp = Boolean($('#app') && typeof me !== 'undefined' && me?.id);
+      const inAuthRecovery = typeof pwRecoveryMode !== 'undefined' && pwRecoveryMode;
+      const isResetForgot = !!$('#auth-reset-send') || !!$('#auth-pw-save');
+      if (!inApp || existing || inAuthRecovery || isResetForgot) {
+        bar.classList.remove('on', 'in-app');
+        bar.innerHTML = '';
+        document.body.classList.remove('has-cookie-bar');
+        return;
+      }
+      bar.classList.add('in-app');
+      bar.innerHTML = `<div class="cookie-card">
+        <div class="cookie-copy">
+          <b>Cookies &amp; local storage</b>
+          <small>Proanchat uses strictly necessary storage to keep you logged in, plus optional cookies for preferences and faster loading.</small>
+        </div>
+        <div class="cookie-actions">
+          <button type="button" class="b g" onclick="openCookieSettingsModal()">Customize</button>
+          <button type="button" class="b g" style="border:1px solid var(--border)" onclick="applyCookieConsent({status:'declined',preferences:false,caching:false})">Decline</button>
+          <button type="button" class="b" onclick="applyCookieConsent({status:'accepted',preferences:true,caching:true})">Accept All</button>
+        </div>
+      </div>`;
+      bar.classList.add('on');
+      document.body.classList.add('has-cookie-bar');
+    }
+    function applyCookieConsent(choice, opts = {}) {
+      const status = ['accepted', 'declined', 'custom'].includes(choice?.status)
+        ? choice.status
+        : (choice?.preferences && choice?.caching ? 'accepted' : (!choice?.preferences && !choice?.caching ? 'declined' : 'custom'));
+      const saved = {
+        v: 1,
+        status,
+        essential: true,
+        preferences: Boolean(choice?.preferences),
+        caching: Boolean(choice?.caching),
+        updatedAt: Date.now()
+      };
+      const serialized = JSON.stringify(saved);
+      try { localStorage.setItem(COOKIE_CONSENT_KEY, serialized); } catch {}
+      writeCookieVal(COOKIE_CONSENT_NAME, serialized, 31536000);
+      pruneDisallowedStorage(saved);
+      if (saved.preferences) {
+        try { localStorage.setItem('procord-settings', JSON.stringify(S)); } catch {}
+        if (typeof pwaDismissed !== 'undefined' && pwaDismissed) { try { localStorage.setItem('proanchat_pwa_dismissed', '1'); } catch {} }
+        if (typeof desktopDismissed !== 'undefined' && desktopDismissed) { try { localStorage.setItem('proanchat_dl_dismissed', '1'); } catch {} }
+        if (typeof me !== 'undefined' && me?.id && typeof saveLastNavState === 'function') saveLastNavState();
+      }
+      if (saved.caching && typeof me !== 'undefined' && me?.id) {
+        if (typeof scheduleBootSnapshot === 'function') scheduleBootSnapshot();
+        if (typeof scheduleProfileSnapshot === 'function') scheduleProfileSnapshot();
+      }
+      renderCookieBanner();
+      const setSlot = $('#cookie-set-card');
+      if (setSlot) setSlot.innerHTML = cookiePrivacyCardHtml();
+      if (!opts.silent) {
+        if (saved.status === 'accepted') toast('All cookies accepted.');
+        else if (saved.status === 'declined') toast('Optional cookies declined — using essential storage only.');
+        else toast('Cookie preferences saved.');
+      }
+      return saved;
+    }
+    function saveCookiePrefsFromModal() {
+      const preferences = Boolean($('#ck-pref')?.checked);
+      const caching = Boolean($('#ck-cache')?.checked);
+      applyCookieConsent({
+        status: (preferences && caching) ? 'accepted' : (!preferences && !caching ? 'declined' : 'custom'),
+        preferences,
+        caching
+      });
+      closeM();
+    }
+    function openCookieSettingsModal() {
+      const cur = getCookieConsent();
+      const prefOn = cur ? Boolean(cur.preferences) : true;
+      const cacheOn = cur ? Boolean(cur.caching) : true;
+      modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button>
+        <h2>Cookie &amp; Storage Settings</h2>
+        <p class="ts" style="margin-bottom:12px">Choose which cookies and browser storage categories Proanchat may use on this device.</p>
+        <div class="cookie-cat">
+          <div>
+            <b>Strictly Necessary</b>
+            <small>Keeps your login session active and remembers your cookie consent choice. Always active.</small>
+          </div>
+          <span class="badge" style="background:var(--green);flex:none;align-self:center">Required</span>
+        </div>
+        <label class="cookie-cat" style="cursor:pointer">
+          <div>
+            <b>Preferences &amp; Personalization</b>
+            <small>Saves your theme, sound/mic preferences, last visited channel, and dismissed tips across sessions.</small>
+          </div>
+          <input type="checkbox" id="ck-pref" class="chk" ${prefOn ? 'checked' : ''} style="margin-top:3px">
+        </label>
+        <label class="cookie-cat" style="cursor:pointer">
+          <div>
+            <b>Performance Caching</b>
+            <small>Caches recent server lists, member profiles, and unread alert history locally so Proanchat opens faster.</small>
+          </div>
+          <input type="checkbox" id="ck-cache" class="chk" ${cacheOn ? 'checked' : ''} style="margin-top:3px">
+        </label>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px">
+          <button type="button" class="b g" onclick="applyCookieConsent({status:'declined',preferences:false,caching:false});closeM()">Decline Optional</button>
+          <button type="button" class="b g" style="border:1px solid var(--border)" onclick="saveCookiePrefsFromModal()">Save Choices</button>
+          <button type="button" class="b" onclick="applyCookieConsent({status:'accepted',preferences:true,caching:true});closeM()">Accept All</button>
+        </div>`);
+    }
+
     let S = { ...DEFAULTS };
-    try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('procord-settings') || '{}') }; } catch (e) {}
+    if (canUseCookieCategory('preferences')) {
+      try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('procord-settings') || '{}') }; } catch (e) {}
+    }
     function activeCustomStatus() {
       const cs = S.customStatus;
       if (!cs || (!cs.text && !cs.emoji)) return null;
       if (cs.expiresAt && new Date(cs.expiresAt).getTime() <= Date.now()) {
         S.customStatus = { text: '', emoji: '', link: '', expiresAt: null };
-        try { localStorage.setItem('procord-settings', JSON.stringify(S)); } catch {}
+        if (canUseCookieCategory('preferences')) {
+          try { localStorage.setItem('procord-settings', JSON.stringify(S)); } catch {}
+        }
         return null;
       }
       return cs;
@@ -4662,7 +4965,9 @@
     );
 
     function saveS() {
-      try { localStorage.setItem('procord-settings', JSON.stringify(S)); } catch (e) {}
+      if (canUseCookieCategory('preferences')) {
+        try { localStorage.setItem('procord-settings', JSON.stringify(S)); } catch (e) {}
+      }
       applyS();
       syncDesktopBridge();
     }
@@ -5970,6 +6275,7 @@
       return uid ? `pc_alerts_v1_${uid}` : null;
     }
     function loadRecentAlerts(uid = me?.id) {
+      if (!canUseCookieCategory('caching')) { recentAlerts = []; return; }
       const k = alertsStorageKey(uid);
       if (!k) { recentAlerts = []; return; }
       try {
@@ -5994,16 +6300,20 @@
         read: false
       };
       recentAlerts = [entry, ...recentAlerts.filter(a => a.id !== entry.id)].slice(0, 30);
-      const k = alertsStorageKey(me.id);
-      if (k) { try { localStorage.setItem(k, JSON.stringify(recentAlerts)); } catch {} }
+      if (canUseCookieCategory('caching')) {
+        const k = alertsStorageKey(me.id);
+        if (k) { try { localStorage.setItem(k, JSON.stringify(recentAlerts)); } catch {} }
+      }
       if (mobPanel === 'notifs' && typeof renderMobNotifs === 'function') renderMobNotifs();
       if (typeof renderMobTabs === 'function') renderMobTabs();
     }
     function markAllNotifsRead() {
       unreadChans = {}; unreadMentions = {}; unreadDMs = {}; unreadAlerts = 0;
       recentAlerts = recentAlerts.map(a => ({ ...a, read: true }));
-      const k = alertsStorageKey(me?.id);
-      if (k) { try { localStorage.setItem(k, JSON.stringify(recentAlerts)); } catch {} }
+      if (canUseCookieCategory('caching')) {
+        const k = alertsStorageKey(me?.id);
+        if (k) { try { localStorage.setItem(k, JSON.stringify(recentAlerts)); } catch {} }
+      }
       updateTabBadge();
       renderRail();
       renderSide();
@@ -6011,7 +6321,7 @@
       if (typeof renderMobTabs === 'function') renderMobTabs();
     }
     function saveLastNavState() {
-      if (!me?.id || activePlatformLock) return;
+      if (!me?.id || activePlatformLock || !canUseCookieCategory('preferences')) return;
       const k = lastNavStorageKey(me.id);
       if (!k) return;
       try {
@@ -6023,6 +6333,7 @@
       } catch {}
     }
     function loadLastNavState(uid = me?.id) {
+      if (!canUseCookieCategory('preferences')) return null;
       const k = lastNavStorageKey(uid);
       if (!k) return null;
       try {
@@ -6035,7 +6346,7 @@
     }
     let _bootSnapTimer = null;
     function saveBootSnapshotNow() {
-      if (!me?.id || activePlatformLock) return;
+      if (!me?.id || activePlatformLock || !canUseCookieCategory('caching')) return;
       const k = bootSnapStorageKey(me.id);
       if (!k) return;
       try {
@@ -6071,10 +6382,12 @@
       } catch {}
     }
     function scheduleBootSnapshot() {
+      if (!canUseCookieCategory('caching')) return;
       if (_bootSnapTimer) clearTimeout(_bootSnapTimer);
       _bootSnapTimer = setTimeout(() => { _bootSnapTimer = null; saveBootSnapshotNow(); }, 700);
     }
     function loadBootSnapshot(uid) {
+      if (!canUseCookieCategory('caching')) return null;
       const k = bootSnapStorageKey(uid);
       if (!k) return null;
       try {
@@ -6091,6 +6404,7 @@
     });
     let _profSnapTimer = null;
     function warmProfileSnapshot() {
+      if (!canUseCookieCategory('caching')) return;
       try {
         const raw = localStorage.getItem('pc_prof_snap_v1');
         if (!raw) return;
@@ -6101,9 +6415,10 @@
       } catch {}
     }
     function scheduleProfileSnapshot() {
-      if (_profSnapTimer) return;
+      if (_profSnapTimer || !canUseCookieCategory('caching')) return;
       _profSnapTimer = setTimeout(() => {
         _profSnapTimer = null;
+        if (!canUseCookieCategory('caching')) return;
         try {
           const compact = [];
           for (const p of profileCache.values()) {
@@ -6250,6 +6565,7 @@
       }
       buildEmoji();
       syncDesktopBridge();
+      renderCookieBanner();
     }
 
     // ---------- After login: build the app shell ----------
@@ -6329,6 +6645,7 @@
       startingSessionUid = null;
       profileCache.set(me.id, me);
       scheduleProfileSnapshot();
+      renderCookieBanner();
       if (pendingName && pendingName !== me.username) {
         me.username = pendingName;
         await supabaseClient.from('profiles').update({ username: pendingName }).eq('id', me.id);
@@ -6375,7 +6692,9 @@
     const isAndroidDevice = () => /android/i.test(navigator.userAgent);
     let pwaInstalled = isPwaStandalone();
     let pwaDismissed = false;
-    try { pwaDismissed = localStorage.getItem('proanchat_pwa_dismissed') === '1'; } catch {}
+    if (canUseCookieCategory('preferences')) {
+      try { pwaDismissed = localStorage.getItem('proanchat_pwa_dismissed') === '1'; } catch {}
+    }
 
     function pwaCanInstallInline() {
       if (pwaInstalled || isPwaStandalone()) return false;
@@ -6448,7 +6767,9 @@
 
     function dismissPwaBanner() {
       pwaDismissed = true;
-      try { localStorage.setItem('proanchat_pwa_dismissed', '1'); } catch {}
+      if (canUseCookieCategory('preferences')) {
+        try { localStorage.setItem('proanchat_pwa_dismissed', '1'); } catch {}
+      }
       updatePwaUi();
     }
 
@@ -6546,7 +6867,7 @@
         });
       }
     }
-    const APP_BUILD_ID = '2026-12-14-0840';
+    const APP_BUILD_ID = '2026-12-14-1000';
     (function checkForLiveAppUpdate() {
       if (!location.protocol.startsWith('http')) return;
       const bootAt = Date.now();
@@ -6602,7 +6923,9 @@
     const isDesktopWeb = () => isDesktopViewport() && !isDesktopShell() && !isPwaStandalone() && !pwaInstalled;
     const isDesktopNavVisible = () => isDesktopViewport() && !isIosDevice() && !isAndroidDevice();
     let desktopDismissed = false;
-    try { desktopDismissed = localStorage.getItem('proanchat_dl_dismissed') === '1'; } catch {}
+    if (canUseCookieCategory('preferences')) {
+      try { desktopDismissed = localStorage.getItem('proanchat_dl_dismissed') === '1'; } catch {}
+    }
 
     function isDownloadPath() {
       try {
@@ -6667,7 +6990,9 @@
         const data = await res.json();
         const latestTag = (data.tag_name || '').replace(/^v/i, '');
         const currentVer = getDesktopVersion();
-        const dismissedVer = (() => { try { return localStorage.getItem('proanchat_dl_dismissed_ver') || ''; } catch { return ''; } })();
+        const dismissedVer = canUseCookieCategory('preferences')
+          ? (() => { try { return localStorage.getItem('proanchat_dl_dismissed_ver') || ''; } catch { return ''; } })()
+          : '';
         if (latestTag && compareSemver(latestTag, currentVer) > 0 && latestTag !== dismissedVer) {
           if (!desktopUpdateState || (desktopUpdateState.status !== 'downloading' && desktopUpdateState.status !== 'ready')) {
             desktopUpdateState = { status: 'remote_new', version: latestTag, current: currentVer };
@@ -6679,7 +7004,7 @@
     setTimeout(checkDesktopUpdate, 2500);
 
     function dismissDesktopUpdateBanner() {
-      if (desktopUpdateState?.version) {
+      if (desktopUpdateState?.version && canUseCookieCategory('preferences')) {
         try { localStorage.setItem('proanchat_dl_dismissed_ver', desktopUpdateState.version); } catch {}
       }
       desktopUpdateState = null;
@@ -6688,7 +7013,9 @@
 
     function dismissDesktopBanner() {
       desktopDismissed = true;
-      try { localStorage.setItem('proanchat_dl_dismissed', '1'); } catch {}
+      if (canUseCookieCategory('preferences')) {
+        try { localStorage.setItem('proanchat_dl_dismissed', '1'); } catch {}
+      }
       renderDesktopBanner();
     }
 
@@ -7069,6 +7396,7 @@
           <button class="b" id="auth-reset-send" data-auth-submit="1" style="width:100%;padding:12px" onclick="requestPasswordReset()">Send Reset Link</button>
           <p style="margin:16px 0 0;color:var(--mute)">Remembered your password? <a href="#" style="color:#ff6b78" onclick="authView('in',{prefillEmail:$('#ae')?.value||''});return false">Back to Log in</a></p>`}
         </div></div>`;
+        renderCookieBanner();
         setTimeout(() => { if (!sent) $('#ae')?.focus(); }, 20);
         return;
       }
@@ -7104,6 +7432,7 @@
             <p style="margin:16px 0 0;color:var(--mute)"><a href="#" style="color:#ff6b78" onclick="cancelPasswordReset();return false">Cancel &amp; return to Log in</a></p>`;
         }
         $('#root').innerHTML = `<div id="auth"><div class="card"><svg class="logo" width="64" height="64"><use href="#logo"/></svg>${bodyHtml}</div></div>`;
+        renderCookieBanner();
         setTimeout(() => { if (!pwRecoveryDone && pwRecoverySession) $('#ap')?.focus(); }, 20);
         return;
       }
@@ -7116,6 +7445,7 @@
      <div class="err" id="aerr"></div><button class="b" data-auth-submit="1" style="width:100%;padding:12px" onclick="doAuth('${mode}')">${mode === 'in' ? 'Log in' : 'Continue'}</button>
      <div id="pwa-auth-slot">${showAuthInst ? `<button type="button" class="b g" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border)" onclick="promptPwaInstall()">📲 Install Proanchat App</button>` : ''}</div>
      <p style="margin:16px 0 0;color:var(--mute)">${mode === 'in' ? 'Need an account?' : 'Already registered?'} <a href="#" style="color:#ff6b78" onclick="authView('${mode === 'in' ? 'up' : 'in'}',{prefillEmail:$('#ae')?.value||''});return false">${mode === 'in' ? 'Register' : 'Log in'}</a></p></div></div>`;
+      renderCookieBanner();
       if (supabaseClient) {
         checkPlatformAccess(null).then(res => {
           if (res && !res.allowed) enforcePlatformLock(res);
@@ -7790,8 +8120,10 @@
       const a = idx >= 0 ? recentAlerts[idx] : null;
       if (idx >= 0) {
         recentAlerts[idx].read = true;
-        const k = alertsStorageKey(me?.id);
-        if (k) { try { localStorage.setItem(k, JSON.stringify(recentAlerts)); } catch {} }
+        if (canUseCookieCategory('caching')) {
+          const k = alertsStorageKey(me?.id);
+          if (k) { try { localStorage.setItem(k, JSON.stringify(recentAlerts)); } catch {} }
+        }
       }
       closeMob();
       if (!a) return;
@@ -8442,7 +8774,7 @@
       try {
         const { data, error } = await supabaseClient.from('poll_votes').select('*').in('message_id', ids);
         if (!error && data) { pollVotes = data; renderChat(true); }
-        else if (error) {
+        else if (error && canUseCookieCategory('preferences')) {
           try { pollVotes = JSON.parse(localStorage.getItem('pc_pollvotes') || '[]'); renderChat(true); } catch {}
         }
       } catch {}
@@ -14459,7 +14791,9 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         pollVotes.push(row);
         try { await supabaseClient.from('poll_votes').insert(row); } catch (e) {}
       }
-      localStorage.setItem('pc_pollvotes', JSON.stringify(pollVotes.slice(-500)));
+      if (canUseCookieCategory('preferences')) {
+        try { localStorage.setItem('pc_pollvotes', JSON.stringify(pollVotes.slice(-500))); } catch {}
+      }
       try { if (rt) rt.send({ type: 'broadcast', event: 'poll_vote', payload: { message_id: key, is_dm: isDmBool, option_idx: optIdx, user_id: me.id, removed: !!existing, multi: !!poll.multi } }); } catch (e) {}
       renderChat(true);
     }
@@ -14474,7 +14808,9 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       const sk = msgScopeKey();
       pinnedIds.set(sk, set);
       try {
-        localStorage.setItem('pc_pins_' + sk, JSON.stringify([...set]));
+        if (canUseCookieCategory('preferences')) {
+          localStorage.setItem('pc_pins_' + sk, JSON.stringify([...set]));
+        }
         await supabaseClient.from(msgTableFor(m)).update({ pinned }).eq('id', m.id);
       } catch (e) {}
       m.pinned = pinned;
@@ -21028,6 +21364,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
             <label class="opt"><span><b>Use data to personalise my experience</b><small class="ts">Remembers your preferred themes, recent emojis, and voice devices.</small></span><input type="checkbox" class="tg" ${S.privacy?.personalize !== false ? 'checked' : ''} onchange="S.privacy.personalize=this.checked;saveS()"></label>
             <label class="opt" style="border:0"><span><b>Show link &amp; invite embed previews</b><small class="ts">Renders rich server invite cards inside chat.</small></span><input type="checkbox" class="tg" ${S.privacy?.linkPreviews !== false ? 'checked' : ''} onchange="S.privacy.linkPreviews=this.checked;saveS()"></label>
           </div>
+          <div class="card2" id="cookie-set-card">${cookiePrivacyCardHtml()}</div>
           <div class="card2"><div class="srow"><div><b>Export Your Settings</b><small class="ts">Copy a JSON snapshot of your local preferences &amp; profile settings.</small></div><button class="b g" onclick="exportUserSettingsJson()">Copy Snapshot</button></div></div>`],
         messaging: ['Messaging Permissions', `<p class="ts">Manage who can message you directly and send friend requests.</p>
           <div class="card2">
