@@ -1178,6 +1178,7 @@
     .bdg-feat.bdg-mgr { background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #eff6ff; border-color: #93c5fd88; }
     .bdg-feat.bdg-dev { background: linear-gradient(180deg, #1d5e37, #113a21); color: #86efac; border-color: #4ade8077; }
     .bdg-feat.bdg-early { background: linear-gradient(180deg, #9d174d, #500724); color: #fce7f3; border-color: #f472b699; }
+    .bdg-feat.bdg-bug { background: linear-gradient(180deg, #b45309, #78350f); color: #fef3c7; border-color: #fbbf2499; }
     .bdg-feat.bdg-sup { background: linear-gradient(180deg, #5b67f1, #3d45b8); color: #eef2ff; border-color: #a5b4fc77; }
     .bdg-feat.bdg-sup.supporter_1 { background: linear-gradient(180deg, #9a6946, #6b4428); color: #fef3c7; border-color: #d9a06677; }
     .bdg-feat.bdg-sup.supporter_3 { background: linear-gradient(180deg, #94a3b8, #5b6778); color: #f8fafc; border-color: #cbd5e188; }
@@ -3881,6 +3882,85 @@
       justify-content: space-between;
       margin: 4px 0;
     }
+
+    /* ---------- Server Discovery, Rules Gate, Voice Notes, XP Quests & Reports ---------- */
+    #modal .box.exp-box { max-width: 780px; width: 94vw; }
+    .exp-cats { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .exp-cat {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: #14151b; color: #d4d4d8; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .exp-cat:hover { border-color: var(--accent); color: #fff; }
+    .exp-cat.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .exp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; max-height: 52vh; overflow-y: auto; padding-right: 4px; }
+    .exp-card {
+      background: #13141a; border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .exp-ban { height: 68px; position: relative; }
+    .exp-ico {
+      width: 44px; height: 44px; border-radius: 12px; border: 3px solid #13141a;
+      background: #1e2028; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; overflow: hidden; margin-top: -22px; position: relative; z-index: 2;
+    }
+    .exp-ico img { width: 100%; height: 100%; object-fit: cover; }
+    .exp-body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .exp-cat-tag {
+      display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: .4px; padding: 2px 7px; border-radius: 999px;
+      background: #ffffff12; color: #d4d4d8; width: max-content;
+    }
+    .exp-desc { font-size: 12px; color: var(--mute); line-height: 1.4; flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .gate-rules {
+      background: #101116; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; max-height: 220px; overflow-y: auto; font-size: 13px;
+      line-height: 1.5; white-space: pre-wrap; margin: 10px 0;
+    }
+
+    #voice-rec-bar {
+      display: none; align-items: center; gap: 10px; margin: 0 14px 8px;
+      padding: 8px 12px; border-radius: 10px; background: #1c1216;
+      border: 1px solid #ef444466; color: #fff;
+    }
+    #voice-rec-bar.on { display: flex; }
+    .voice-rec-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #ef4444; flex: none;
+      animation: pulseRec 1s ease-in-out infinite;
+    }
+    @keyframes pulseRec { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.85); } }
+    .voice-note-card {
+      display: inline-flex; flex-direction: column; gap: 6px; max-width: min(360px, 100%);
+      padding: 9px 12px; border-radius: 12px; background: #14161e; border: 1px solid var(--border); margin-top: 4px;
+    }
+    .voice-note-card audio { width: min(320px, 72vw); height: 34px; }
+
+    .lvl-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; background: #5865f226; color: #a5b4fc;
+      border: 1px solid #5865f255; cursor: pointer; vertical-align: middle;
+    }
+    .streak-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; background: #f9731626; color: #fdba74;
+      border: 1px solid #f9731655; cursor: pointer;
+    }
+    .xp-bar { height: 9px; border-radius: 999px; background: #1e2029; overflow: hidden; margin: 6px 0; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, #5865f2, #ec4899); border-radius: 999px; transition: width .25s ease; }
+    .quest-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 10px; background: #13141a; border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .quest-row.done { border-color: #23a55966; background: #23a55912; }
+    .ach-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 8px;
+      font-size: 11px; font-weight: 700; background: #181a24; border: 1px solid var(--border); color: #f4f4f5;
+    }
+    .rep-card {
+      padding: 12px; border-radius: 10px; background: #13141a;
+      border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .rep-card.resolved { opacity: .65; }
   </style>
 </head>
 
@@ -3938,6 +4018,7 @@
       site_manager: ['🛡️', 'Site Manager'],
       devkit: ['⚡', 'DevKit (Python Bot Host)'],
       early_supporter: ['🌟', 'Early Supporter'],
+      bug_finder: ['🐞', 'Bug Finder'],
       supporter_1: ['🥉', 'Supporter · Bronze (1 mo)'],
       supporter_3: ['🥈', 'Supporter · Silver (3 mo)'],
       supporter_6: ['🥇', 'Supporter · Gold (6 mo)'],
@@ -4042,7 +4123,7 @@
       const cb = parseCustomBadge(k);
       return Boolean(cb && cb.label && cb.label.trim().toLowerCase() === 'manager');
     };
-    const isFeaturedBadge = k => k === 'site_owner' || k === 'site_manager' || k === 'devkit' || k === 'early_supporter' || isManagerCustomBadge(k) || Boolean(parseCustomBadge(k)?.fancy) || (typeof k === 'string' && (k.startsWith('plus_') || k.startsWith('supporter_')));
+    const isFeaturedBadge = k => k === 'site_owner' || k === 'site_manager' || k === 'devkit' || k === 'early_supporter' || k === 'bug_finder' || isManagerCustomBadge(k) || Boolean(parseCustomBadge(k)?.fancy) || (typeof k === 'string' && (k.startsWith('plus_') || k.startsWith('supporter_')));
     const badgeRank = k => {
       if (k === 'site_owner') return 0;
       if (k === 'site_manager' || isManagerCustomBadge(k)) return 5;
@@ -4056,6 +4137,7 @@
       }
       if (k === 'devkit') return 30;
       if (k === 'early_supporter') return 35;
+      if (k === 'bug_finder') return 36;
       if (parseCustomBadge(k)?.fancy) return 38;
       if (k === 'owner') return 40;
       if (k === 'og') return 50;
@@ -4076,6 +4158,9 @@
         }
         if (k === 'early_supporter') {
           return `<span class="bdg bdg-feat bdg-early" title="${escapeHtml(desc)}"><span class="bdg-feat-ico">${em}</span><span>EARLY SUPPORTER</span></span>`;
+        }
+        if (k === 'bug_finder') {
+          return `<span class="bdg bdg-feat bdg-bug" title="${escapeHtml(desc)}"><span class="bdg-feat-ico">${em}</span><span>BUG FINDER</span></span>`;
         }
         if (k.startsWith('supporter_')) {
           return `<span class="bdg bdg-feat bdg-sup ${k}" title="${escapeHtml(desc)}"><span class="bdg-feat-ico">${em}</span><span>SUPPORTER</span></span>`;
@@ -4402,7 +4487,11 @@
       dmNotifs: {},
       notifSound: 'chime',
       localPins: {},
-      localPollVotes: []
+      localPollVotes: [],
+      rulesAccepted: {},
+      localBlocks: {},
+      myReports: [],
+      xp: { total: 0, customLevel: null, messages: 0, voiceNotes: 0, reactions: 0, explored: [], streakDays: 0, lastStreakDate: '', unlocked: [], byServer: {}, claimedDaily: '' }
     };
     const COOKIE_CONSENT_KEY = 'proanchat_cookie_consent_v1';
     const COOKIE_CONSENT_NAME = 'pc_cookie_consent';
@@ -4758,13 +4847,19 @@
       }
       return cs;
     }
-    const presenceTrackPayload = () => ({
-      status: S.status,
-      activeTag: S.activeServerTag || '',
-      hiddenBadges: Array.isArray(S.hiddenBadges) ? S.hiddenBadges : [],
-      badgeOrder: Array.isArray(S.badgeOrder) ? S.badgeOrder : [],
-      customStatus: activeCustomStatus()
-    });
+    const presenceTrackPayload = () => {
+      const xpInfo = typeof xpLevelInfo === 'function' ? xpLevelInfo() : { level: 1 };
+      return {
+        status: S.status,
+        activeTag: S.activeServerTag || '',
+        hiddenBadges: Array.isArray(S.hiddenBadges) ? S.hiddenBadges : [],
+        badgeOrder: Array.isArray(S.badgeOrder) ? S.badgeOrder : [],
+        customStatus: activeCustomStatus(),
+        xpLevel: xpInfo.level,
+        streakDays: S.xp?.streakDays || 0,
+        unlockedAch: Array.isArray(S.xp?.unlocked) ? S.xp.unlocked : []
+      };
+    };
 
     function copyText(text) {
       if (!text && text !== 0) return false;
@@ -4833,9 +4928,22 @@
       boost_count: 0,
       engagement: { sys_ch: '', welcome_msg: true, boost_msg: true, default_notif: 'all', highlights: true },
       access: { mode: 'open', paused: false, verification: 'low', media_filter: 'members', note: '' },
-      safety: { blocked_words: '', block_invites: false, slowmode: 0, raid_shield: true },
+      safety: {
+        blocked_words: '',
+        block_invites: false,
+        block_links: false,
+        block_mass_mentions: false,
+        max_mentions: 5,
+        anti_spam: false,
+        max_caps: false,
+        automod_log: true,
+        slowmode: 0,
+        raid_shield: true,
+        safetyReports: []
+      },
       community: { enabled: false, rules_ch: '', updates_ch: '' },
-      onboarding: { title: 'Welcome!', message: 'Pick your favorite channels and introduce yourself.', default_chs: [] },
+      discovery: { enabled: false, category: 'Chill', tagline: '' },
+      onboarding: { title: 'Welcome!', message: 'Pick your favorite channels and introduce yourself.', default_chs: [], rules_gate: false, rules_text: '' },
       webpage: { enabled: true, vanity_tagline: '' },
       webhooks: [],
       apps: { automod: true, greeter: true, slowmod: false, invtrack: true },
@@ -4876,7 +4984,9 @@
       m.engagement = { ...base.engagement, ...(remote.engagement || {}), ...(local.engagement || {}) };
       m.access = { ...base.access, ...(remote.access || {}), ...(local.access || {}) };
       m.safety = { ...base.safety, ...(remote.safety || {}), ...(local.safety || {}) };
+      if (!Array.isArray(m.safety.safetyReports)) m.safety.safetyReports = [];
       m.community = { ...base.community, ...(remote.community || {}), ...(local.community || {}) };
+      m.discovery = { ...base.discovery, ...(remote.discovery || {}), ...(local.discovery || {}) };
       m.onboarding = { ...base.onboarding, ...(remote.onboarding || {}), ...(local.onboarding || {}) };
       m.webpage = { ...base.webpage, ...(remote.webpage || {}), ...(local.webpage || {}) };
       m.apps = { ...base.apps, ...(remote.apps || {}), ...(local.apps || {}) };
@@ -4997,6 +5107,609 @@
         if (!aRes.error && aRes.data) srvAudits = aRes.data.map(x => ({ ...x, actor_name: x.profiles?.username || 'Moderator' }));
       } catch (e) {}
       await loadServerBots(cur.id);
+    }
+
+    // ---------- Server Discovery, Welcome Rules Gate, Reporting, Voice Notes & XP ----------
+    const DISCOVERY_CATS = ['All', 'Gaming', 'Coding', 'Art & Design', 'Music', 'Study', 'Chill'];
+    let discState = { cat: 'All', q: '', list: [], loading: false, rlsNote: false };
+
+    async function openDiscoveryModal(cat = discState.cat || 'All', q = discState.q || '') {
+      discState.cat = cat;
+      discState.q = q;
+      discState.loading = true;
+      modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2 style="margin:0">🧭 Explore Servers</h2>
+          <span class="ts" style="margin:0">Discover public communities on Proanchat</span>
+        </div>
+        <div class="nm2" style="margin-top:12px"><span>🔍</span><input id="disc-q" placeholder="Search public servers by name, topic, or category…" value="${escapeHtml(q)}" oninput="discState.q=this.value;renderDiscoveryGrid()"></div>
+        <div class="exp-cats" id="disc-cats" data-noico>
+          ${DISCOVERY_CATS.map(c => `<button type="button" class="exp-cat ${c === cat ? 'on' : ''}" onclick="discState.cat='${c}';document.querySelectorAll('#disc-cats .exp-cat').forEach(b=>b.classList.toggle('on',b.textContent==='${c}'));renderDiscoveryGrid()">${c}</button>`).join('')}
+        </div>
+        <div id="disc-grid" class="exp-grid"><div class="ts" style="padding:20px">Loading public communities…</div></div>
+        <div id="disc-foot" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <span class="ts" style="margin:0">Want your server listed? Enable it in <b>Server Settings → Community Overview</b>.</span>
+          <button type="button" class="b g" onclick="closeM();serverModal()">+ Create / Join by Invite</button>
+        </div>`, 'exp-box');
+      await fetchDiscoveryServers();
+      renderDiscoveryGrid();
+    }
+
+    async function fetchDiscoveryServers() {
+      const merged = new Map();
+      (servers || []).forEach(s => {
+        if (!s?.id) return;
+        merged.set(s.id, s);
+      });
+      discState.rlsNote = false;
+      try {
+        const { data, error } = await supabaseClient.from('servers').select('id,name,invite_code,owner_id,settings,metadata,created_at').limit(120);
+        if (!error && Array.isArray(data)) {
+          data.forEach(s => {
+            if (!s?.id) return;
+            const prev = merged.get(s.id);
+            merged.set(s.id, prev ? { ...s, ...prev, settings: prev.settings || s.settings, metadata: prev.metadata || s.metadata } : s);
+          });
+        } else if (error) {
+          discState.rlsNote = true;
+        }
+      } catch {
+        discState.rlsNote = true;
+      }
+      discState.list = [...merged.values()].filter(s => {
+        const m = srvMeta(s);
+        const isOfficial = (s.invite_code || '').toLowerCase() === 'proanchat' || (s.name || '').toLowerCase().includes('proanchat');
+        return Boolean(m.discovery?.enabled || isOfficial);
+      });
+      discState.loading = false;
+    }
+
+    function renderDiscoveryGrid() {
+      const grid = $('#disc-grid');
+      if (!grid) return;
+      const cat = discState.cat || 'All';
+      const q = (discState.q || '').trim().toLowerCase();
+      const hits = (discState.list || []).filter(s => {
+        const m = srvMeta(s);
+        const sCat = m.discovery?.category || 'Chill';
+        if (cat !== 'All' && sCat !== cat) return false;
+        if (!q) return true;
+        const hay = `${s.name || ''} ${m.description || ''} ${m.discovery?.tagline || ''} ${sCat}`.toLowerCase();
+        return hay.includes(q);
+      });
+      if (!hits.length) {
+        grid.innerHTML = `<div class="card2" style="grid-column:1/-1">
+          <b>No matching public servers yet</b>
+          <p class="ts" style="margin:6px 0 0">${discState.rlsNote ? 'Public server listing requires allowing authenticated users to read discoverable servers in Supabase RLS, or enable Discovery on one of your servers in Server Settings → Community Overview.' : 'Try another category or enable <b>List in Server Discovery</b> in your Server Settings → Community Overview.'}</p>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = hits.map(s => {
+        const m = srvMeta(s);
+        const joined = servers.some(x => x.id === s.id);
+        const mono = (s.name || '').split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase() || 'S';
+        const icoInner = hasIconImg(m.icon_url) ? `<img src="${escapeHtml(m.icon_url)}" alt="">` : escapeHtml(mono);
+        const catLbl = m.discovery?.category || 'Chill';
+        const desc = m.discovery?.tagline || m.description || 'Active community on Proanchat.';
+        const btn = joined
+          ? `<button type="button" class="b g" style="width:100%" onclick="closeM();selectServer('${s.id}')">Open Server</button>`
+          : `<button type="button" class="b" style="width:100%;background:var(--green)" onclick="joinDiscoveredServer('${escapeHtml(s.invite_code || '')}','${s.id}')">Join Server</button>`;
+        return `<div class="exp-card">
+          <div class="exp-ban" style="${srvBannerCss(m)}"></div>
+          <div class="exp-body">
+            <div class="exp-ico">${icoInner}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(s.name)}</b>
+            </div>
+            <span class="exp-cat-tag">${escapeHtml(catLbl)}</span>
+            <div class="exp-desc">${escapeHtml(desc)}</div>
+            <div style="margin-top:4px">${btn}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function joinDiscoveredServer(code, srvId) {
+      if (!code) return toast('This server has no public invite code yet.');
+      const { data, error } = await supabaseClient.rpc('join_server', { code });
+      if (error) return toast(error.message);
+      awardXp(40, 'explorer', { exploredServerId: data || srvId });
+      closeM();
+      await loadServers(true);
+      selectServer(data || srvId);
+      toast('Joined server!');
+    }
+
+    // ---------- Feature 2: Welcome & Rules Gate ----------
+    function needsWelcomeGate(srv = cur) {
+      if (!srv || !me) return false;
+      if (srv.owner_id === me.id || can('administrator')) return false;
+      const ob = srvMeta(srv).onboarding || {};
+      if (!ob.rules_gate) return false;
+      return !S.rulesAccepted?.[srv.id];
+    }
+
+    function openServerWelcomeGate(srv = cur, isPreview = false) {
+      if (!srv) return;
+      const m = srvMeta(srv);
+      const ob = m.onboarding || {};
+      const title = ob.title || `Welcome to ${srv.name}!`;
+      const msg = ob.message || 'Before chatting with everyone, please review and accept the server rules below.';
+      const rulesTxt = (ob.rules_text || '').trim() || '1. Be respectful to all members.\n2. No spam, scams, or harmful links.\n3. Keep channels on topic and follow Proanchat Terms of Service.';
+      const starters = (ob.default_chs || []).map(cid => channels.find(c => c.id === cid)).filter(Boolean);
+      const mono = (srv.name || '').split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase() || 'S';
+      const icoHtml = hasIconImg(m.icon_url)
+        ? `<img src="${escapeHtml(m.icon_url)}" alt="" style="width:52px;height:52px;border-radius:14px;object-fit:cover;border:3px solid var(--main)">`
+        : `<div style="width:52px;height:52px;border-radius:14px;background:#2b2d31;border:3px solid var(--main);display:flex;align-items:center;justify-content:center;font-weight:800">${escapeHtml(mono)}</div>`;
+      modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button>
+        <div style="${srvBannerCss(m)};height:86px;border-radius:12px;margin-bottom:-26px"></div>
+        <div style="padding:0 6px">
+          <div style="display:flex;align-items:flex-end;gap:12px;margin-bottom:10px">
+            ${icoHtml}
+            <div style="padding-bottom:2px">
+              <h2 style="margin:0;font-size:19px">${escapeHtml(title)}</h2>
+              <small class="ts">${escapeHtml(srv.name)}${isPreview ? ' · Owner Preview' : ''}</small>
+            </div>
+          </div>
+          <p class="ts" style="margin:6px 0 8px;color:#e4e4e7">${escapeHtml(msg)}</p>
+          <span class="f2" style="margin-top:6px">📜 Server Rules</span>
+          <div class="gate-rules">${escapeHtml(rulesTxt)}</div>
+          ${starters.length ? `<div style="margin:10px 0">
+            <span class="f2" style="margin:0 0 6px">Starter Channels</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">${starters.map(c => `<span class="fchip" onclick="acceptServerWelcomeGate('${srv.id}','${c.id}',${isPreview ? 1 : 0})">${ICON[c.kind] || '#'} ${escapeHtml(c.name)}</span>`).join('')}</div>
+          </div>` : ''}
+          <label style="display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;font-size:13px;font-weight:600">
+            <input type="checkbox" class="chk" id="gate-agree" onchange="const b=$('#gate-go');if(b)b.disabled=!this.checked" ${isPreview ? 'checked' : ''}>
+            <span>I have read and agree to follow the rules of <b>${escapeHtml(srv.name)}</b></span>
+          </label>
+          <div class="row" style="margin-top:14px">
+            ${!isPreview && srv.owner_id !== me?.id ? `<button type="button" class="b g" onclick="leave()">Leave Server</button>` : `<button type="button" class="b g" onclick="closeM()">Close</button>`}
+            <button type="button" class="b" id="gate-go" ${isPreview ? '' : 'disabled'} style="background:var(--green)" onclick="acceptServerWelcomeGate('${srv.id}',null,${isPreview ? 1 : 0})">${isPreview ? 'Looks Good' : 'Enter Server'}</button>
+          </div>
+        </div>`);
+    }
+
+    function acceptServerWelcomeGate(srvId, jumpCid = null, isPreview = 0) {
+      if (isPreview) return closeM();
+      S.rulesAccepted = { ...(S.rulesAccepted || {}), [srvId]: Date.now() };
+      saveS();
+      closeM();
+      toast(`Welcome to ${cur?.name || 'the server'}!`);
+      if (jumpCid && channels.some(c => c.id === jumpCid)) selectChannel(jumpCid);
+      else renderChat(true);
+    }
+
+    // ---------- Feature 3: Report Message / User & Moderation Queue ----------
+    let reportCtx = null;
+    function openReportModal(opts = {}) {
+      if (!me) return;
+      const type = opts.type || (opts.msgId ? 'message' : 'user');
+      const m = opts.msgId != null ? msgs.find(x => String(x.id) === String(opts.msgId)) : null;
+      const targetUid = opts.targetUid || m?.user_id || '';
+      if (!targetUid) return toast('Could not identify user to report.');
+      const targetProf = fastProfileFor(targetUid, m?.profiles) || members.find(x => x.id === targetUid) || { id: targetUid, username: 'User' };
+      const msgPreview = m ? (m.content || m.attachment_name || '[Attachment]').slice(0, 220) : '';
+      reportCtx = {
+        type,
+        targetUid,
+        targetName: targetProf.username || 'User',
+        msgId: m?.id || null,
+        msgPreview,
+        serverId: opts.serverId || cur?.id || null,
+        channelId: curCh?.id || null,
+        channelName: curCh?.name || (dmWith ? 'DM' : (curGdm ? curGdm.name : 'Chat'))
+      };
+      const reasons = [
+        'Harassment or bullying',
+        'Spam, flooding, or scam links',
+        'Hate speech or discrimination',
+        'NSFW / explicit content',
+        'Impersonation or doxxing',
+        'Breaking server rules'
+      ];
+      modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button>
+        <h2>🚩 Report ${type === 'message' ? 'Message' : 'User'}</h2>
+        <p class="ts">Reports are reviewed by server moderators${reportCtx.serverId ? '' : ' and saved to your safety log'}.</p>
+        <div class="card2" style="padding:10px 12px">
+          <div style="font-size:12px;color:var(--mute)">Reporting <b>@${escapeHtml(reportCtx.targetName)}</b></div>
+          ${msgPreview ? `<div style="margin-top:6px;font-size:13px;padding:8px;border-radius:8px;background:#0e0f14;border:1px solid var(--border)">${escapeHtml(msgPreview)}</div>` : ''}
+        </div>
+        <span class="f2">Reason</span>
+        <select class="t" id="rep-reason">
+          ${reasons.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('')}
+        </select>
+        <span class="f2">Extra details (optional)</span>
+        <textarea class="t" id="rep-det" rows="3" maxlength="400" placeholder="Describe what happened so moderators have context…"></textarea>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer">
+          <input type="checkbox" class="chk" id="rep-blk">
+          <span>Also block <b>@${escapeHtml(reportCtx.targetName)}</b> so I no longer see their messages</span>
+        </label>
+        <div class="row" style="margin-top:14px">
+          <button type="button" class="b g" onclick="closeM()">Cancel</button>
+          <button type="button" class="b r" onclick="submitSafetyReport()">Submit Report</button>
+        </div>`);
+    }
+
+    async function submitSafetyReport() {
+      if (!reportCtx || !me) return;
+      const reason = $('#rep-reason')?.value || 'Breaking rules';
+      const details = ($('#rep-det')?.value || '').trim();
+      const alsoBlock = Boolean($('#rep-blk')?.checked);
+      const item = {
+        id: 'rep-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        ...reportCtx,
+        reporterId: me.id,
+        reporterName: me.username,
+        reason,
+        details,
+        status: 'open',
+        created_at: new Date().toISOString()
+      };
+      S.myReports = [item, ...(S.myReports || [])].slice(0, 60);
+      saveS();
+      if (cur && item.serverId === cur.id) {
+        const m = srvMeta(cur);
+        const safety = { ...m.safety, safetyReports: [item, ...(m.safety?.safetyReports || [])].slice(0, 60) };
+        await saveSrvMeta({ safety });
+        logAudit('Report Submitted', `${item.targetName} (${reason})`, { msgId: item.msgId });
+      }
+      if (alsoBlock && item.targetUid && item.targetUid !== me.id && userBlocks.get(item.targetUid) !== 'block') {
+        await toggleUserBlock(item.targetUid, 'block');
+      }
+      closeM();
+      toast('Report submitted — thank you for keeping Proanchat safe.');
+    }
+
+    async function resolveSrvReport(repId, action = 'dismiss') {
+      if (!cur) return;
+      const m = srvMeta(cur);
+      const list = [...(m.safety?.safetyReports || [])];
+      const idx = list.findIndex(r => r.id === repId);
+      if (idx === -1) return;
+      const rep = list[idx];
+      if (action === 'delmsg' && rep.msgId) {
+        try {
+          await supabaseClient.from('messages').delete().eq('id', rep.msgId);
+          msgs = msgs.filter(x => String(x.id) !== String(rep.msgId));
+          renderChat(true);
+        } catch {}
+      } else if (action === 'ban' && rep.targetUid && rep.targetUid !== cur.owner_id) {
+        await banMember(rep.targetUid);
+      }
+      list[idx] = { ...rep, status: action === 'dismiss' ? 'dismissed' : 'actioned', resolvedBy: me.username, resolvedAt: new Date().toISOString() };
+      await saveSrvMeta({ safety: { ...m.safety, safetyReports: list } });
+      logAudit('Report ' + (action === 'dismiss' ? 'Dismissed' : 'Resolved'), rep.targetName || rep.targetUid);
+      toast(action === 'delmsg' ? 'Message deleted & report resolved' : action === 'dismiss' ? 'Report dismissed' : 'Report updated');
+      if ($('#set')?.dataset.kind === 'server' && sset.tab === 'safety') serverSettings('safety');
+    }
+
+    // ---------- Feature 4: Voice Notes in Chat ----------
+    let voiceNoteRec = null;
+    async function toggleVoiceNoteRec() {
+      if (voiceNoteRec) return sendVoiceNoteRec();
+      if (!curCh && !dmWith && !curGdm) return toast('Open a channel or DM first.');
+      if (!dmWith && !curGdm && curCh && !canCh('send_messages')) return toast('You cannot send messages in this channel.');
+      if (!dmWith && !curGdm && curCh && !canCh('attach_files')) return toast('Attach Files permission is needed for voice notes.');
+      if (typeof MediaRecorder === 'undefined') return toast('Voice recording is not supported in this browser.');
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: typeof audioConstraints === 'function' ? audioConstraints() : true });
+      } catch {
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+        catch { return toast('Allow microphone access to record a voice note.'); }
+      }
+      const mimes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+      const mime = mimes.find(t => MediaRecorder.isTypeSupported(t)) || '';
+      let mr;
+      try {
+        mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      } catch {
+        stream.getTracks().forEach(t => t.stop());
+        return toast('Could not start microphone recorder.');
+      }
+      const chunks = [];
+      mr.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      voiceNoteRec = {
+        mr, stream, chunks,
+        mime: mr.mimeType || mime || 'audio/webm',
+        startedAt: Date.now(),
+        cancelled: false,
+        timer: setInterval(() => {
+          if (!voiceNoteRec) return;
+          const sec = Math.floor((Date.now() - voiceNoteRec.startedAt) / 1000);
+          renderVoiceRecBar(sec);
+          if (sec >= 120) sendVoiceNoteRec();
+        }, 250)
+      };
+      mr.start(250);
+      renderVoiceRecBar(0);
+    }
+
+    function renderVoiceRecBar(sec = 0) {
+      const bar = $('#voice-rec-bar');
+      const btn = $('#mic-note-btn');
+      if (btn) btn.classList.toggle('on', Boolean(voiceNoteRec));
+      if (!bar) return;
+      if (!voiceNoteRec) {
+        bar.classList.remove('on');
+        bar.innerHTML = '';
+        return;
+      }
+      const mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, '0');
+      bar.classList.add('on');
+      bar.innerHTML = `<span class="voice-rec-dot"></span>
+        <b style="font-size:13px">Recording Voice Note… ${mm}:${ss}</b>
+        <span class="ts" style="margin:0;flex:1">Max 2:00</span>
+        <button type="button" class="b g" style="padding:4px 10px;font-size:12px" onclick="cancelVoiceNoteRec()">Cancel</button>
+        <button type="button" class="b" style="padding:4px 12px;font-size:12px;background:var(--green)" onclick="sendVoiceNoteRec()">Send ➤</button>`;
+    }
+
+    function cancelVoiceNoteRec() {
+      if (!voiceNoteRec) return;
+      const r = voiceNoteRec;
+      r.cancelled = true;
+      voiceNoteRec = null;
+      clearInterval(r.timer);
+      try { if (r.mr.state !== 'inactive') r.mr.stop(); } catch {}
+      r.stream.getTracks().forEach(t => t.stop());
+      renderVoiceRecBar(0);
+    }
+
+    async function sendVoiceNoteRec() {
+      if (!voiceNoteRec) return;
+      const r = voiceNoteRec;
+      voiceNoteRec = null;
+      clearInterval(r.timer);
+      renderVoiceRecBar(0);
+      const blob = await new Promise(resolve => {
+        r.mr.onstop = () => resolve(new Blob(r.chunks, { type: r.mime }));
+        try { if (r.mr.state !== 'inactive') r.mr.stop(); else resolve(new Blob(r.chunks, { type: r.mime })); }
+        catch { resolve(new Blob(r.chunks, { type: r.mime })); }
+      });
+      r.stream.getTracks().forEach(t => t.stop());
+      if (r.cancelled || !blob || blob.size < 400) return toast('Voice note cancelled (too short).');
+      const ext = /mp4/i.test(r.mime) ? 'm4a' : (/ogg/i.test(r.mime) ? 'ogg' : 'webm');
+      const file = new File([blob], `voice-note-${Date.now()}.${ext}`, { type: r.mime });
+      toast('Sending voice note…');
+      const url = await uploadFile(file);
+      if (!url) return toast('Could not upload voice note.');
+      const { data, error } = await postMessage({ content: '', attachment_url: url, attachment_name: file.name });
+      if (error) return toast(error.message);
+      addMsg(data);
+      awardXp(25, 'voiceNote');
+    }
+
+    // ---------- Feature 5: XP Levels, Daily Streaks & Quests ----------
+    const ACHIEVEMENTS = [
+      { id: 'first_spark', icon: '✨', title: 'First Spark', desc: 'Send your first message on Proanchat', metric: 'messages', goal: 1 },
+      { id: 'streak_3', icon: '🔥', title: '3-Day Streak', desc: 'Check in 3 days in a row', metric: 'streakDays', goal: 3 },
+      { id: 'streak_7', icon: '🌟', title: '7-Day Regular', desc: 'Maintain a 7-day daily streak', metric: 'streakDays', goal: 7 },
+      { id: 'chatter_50', icon: '💬', title: 'Chatterbox', desc: 'Send 50 messages', metric: 'messages', goal: 50 },
+      { id: 'voice_5', icon: '🎙️', title: 'Voice Messenger', desc: 'Send 5 voice notes in chat', metric: 'voiceNotes', goal: 5 },
+      { id: 'explorer_2', icon: '🧭', title: 'Explorer', desc: 'Join or explore 2+ servers', metric: 'exploredCount', goal: 2 }
+    ];
+
+    const canSetCustomLevel = () => Boolean(
+      me && (
+        isBadgeOwner() ||
+        isPlatformManager() ||
+        rawOwnedBadges(me).includes('tester') ||
+        visibleBadges(me, true).includes('tester')
+      )
+    );
+
+    function xpState() {
+      if (!S.xp || typeof S.xp !== 'object') S.xp = { ...DEFAULTS.xp };
+      if (!Array.isArray(S.xp.explored)) S.xp.explored = [];
+      if (!Array.isArray(S.xp.unlocked)) S.xp.unlocked = [];
+      if (!S.xp.byServer || typeof S.xp.byServer !== 'object') S.xp.byServer = {};
+      if (S.xp.customLevel === undefined) S.xp.customLevel = null;
+      return S.xp;
+    }
+
+    function xpLevelInfo(total = xpState().total || 0, ignoreCustom = false) {
+      let lvl = 1, rem = Math.max(0, Number(total) || 0);
+      while (rem >= lvl * 100) {
+        rem -= lvl * 100;
+        lvl++;
+      }
+      const needed = lvl * 100;
+      const x = xpState();
+      const rawCustom = (!ignoreCustom && canSetCustomLevel()) ? Number(x.customLevel) : NaN;
+      const hasCustom = Number.isFinite(rawCustom) && rawCustom >= 1;
+      const displayLevel = hasCustom ? Math.min(999999, Math.floor(rawCustom)) : lvl;
+      return {
+        level: displayLevel,
+        realLevel: lvl,
+        isCustom: hasCustom,
+        intoLevel: rem,
+        needed,
+        pct: Math.min(100, Math.round((rem / needed) * 100)),
+        total: Math.max(0, Number(total) || 0)
+      };
+    }
+
+    function setCustomLevel(val) {
+      if (!canSetCustomLevel()) return toast('Only Proanfun, the Site Manager, and Testers can set a custom level.');
+      const x = xpState();
+      if (val === null || val === undefined || String(val).trim() === '' || String(val).trim().toLowerCase() === 'reset') {
+        x.customLevel = null;
+        saveS();
+        if (pr) try { pr.track(presenceTrackPayload()); } catch {}
+        if (gp) try { gp.track(presenceTrackPayload()); } catch {}
+        if ($('#me')) renderMe();
+        if ($('#bug-panel')) $('#bug-panel').outerHTML = testerBugsPageHtml();
+        if ($('#my-badges-page') || $('#my-badges-box')) refreshMyBadgesViews();
+        if (!cur && !dmWith && !curGdm) renderChat(true);
+        if ($('#modal')?.classList.contains('on') && $('#quests-modal-root')) openQuestsModal();
+        toast(`Reset to earned level (Lv ${xpLevelInfo().level})`);
+        return;
+      }
+      const n = Math.floor(Number(val));
+      if (!Number.isFinite(n) || n < 1 || n > 999999) {
+        return toast('Enter a level between 1 and 999,999.');
+      }
+      x.customLevel = n;
+      saveS();
+      if (pr) try { pr.track(presenceTrackPayload()); } catch {}
+      if (gp) try { gp.track(presenceTrackPayload()); } catch {}
+      if ($('#me')) renderMe();
+      if ($('#bug-panel')) $('#bug-panel').outerHTML = testerBugsPageHtml();
+      if ($('#my-badges-page') || $('#my-badges-box')) refreshMyBadgesViews();
+      if (!cur && !dmWith && !curGdm) renderChat(true);
+      if ($('#modal')?.classList.contains('on') && $('#quests-modal-root')) openQuestsModal();
+      toast(`🎛️ Custom Level set to Lv ${n}!`);
+    }
+
+    function achProgressVal(a, x = xpState()) {
+      if (a.metric === 'exploredCount') return Math.max((x.explored || []).length, servers.length);
+      return Number(x[a.metric] || 0);
+    }
+
+    function evaluateAchievements() {
+      const x = xpState();
+      let newly = [];
+      ACHIEVEMENTS.forEach(a => {
+        if (!x.unlocked.includes(a.id) && achProgressVal(a, x) >= a.goal) {
+          x.unlocked.push(a.id);
+          newly.push(a);
+        }
+      });
+      if (newly.length) {
+        newly.forEach(a => toast(`🏆 Achievement Unlocked: ${a.icon} ${a.title}!`));
+        if (pr) try { pr.track(presenceTrackPayload()); } catch {}
+        if (gp) try { gp.track(presenceTrackPayload()); } catch {}
+      }
+    }
+
+    function todayDateKey(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function checkDailyStreak(showToast = false) {
+      const x = xpState();
+      const today = todayDateKey(0), yest = todayDateKey(-1);
+      if (x.lastStreakDate !== today) {
+        x.streakDays = x.lastStreakDate === yest ? (x.streakDays || 0) + 1 : 1;
+        x.lastStreakDate = today;
+        evaluateAchievements();
+        saveS();
+        if (showToast) toast(`🔥 Daily Streak: Day ${x.streakDays}!`);
+      }
+    }
+
+    function claimDailyXp() {
+      const x = xpState();
+      const today = todayDateKey(0);
+      if (x.claimedDaily === today) return toast('You already claimed today’s Daily XP bonus!');
+      checkDailyStreak(false);
+      const bonus = 50 + Math.min(100, (x.streakDays || 1) * 10);
+      x.claimedDaily = today;
+      awardXp(bonus, 'daily');
+      toast(`🎁 Claimed +${bonus} Daily XP! (Day ${x.streakDays} streak)`);
+      if ($('#modal')?.classList.contains('on')) openQuestsModal();
+    }
+
+    let __lastMsgXpTs = 0;
+    function awardXp(amount, kind = 'general', opts = {}) {
+      const x = xpState();
+      const prevLvl = xpLevelInfo(x.total, true).level;
+      if (kind === 'message') {
+        x.messages = (x.messages || 0) + 1;
+        if (Date.now() - __lastMsgXpTs < 5000) amount = 0;
+        else __lastMsgXpTs = Date.now();
+      } else if (kind === 'voiceNote') {
+        x.voiceNotes = (x.voiceNotes || 0) + 1;
+      } else if (kind === 'reaction') {
+        x.reactions = (x.reactions || 0) + 1;
+      } else if (kind === 'explorer' && opts.exploredServerId && !x.explored.includes(opts.exploredServerId)) {
+        x.explored.push(opts.exploredServerId);
+      }
+      if (amount > 0) {
+        x.total = (x.total || 0) + amount;
+        if (cur?.id) x.byServer[cur.id] = (x.byServer[cur.id] || 0) + amount;
+      }
+      evaluateAchievements();
+      saveS();
+      const nextLvl = xpLevelInfo(x.total, true).level;
+      if (nextLvl > prevLvl) {
+        toast(`⚡ Level Up! You reached Level ${nextLvl}!`);
+        if (pr) try { pr.track(presenceTrackPayload()); } catch {}
+        if (gp) try { gp.track(presenceTrackPayload()); } catch {}
+      }
+      if ($('#me')) renderMe();
+    }
+
+    function achievementsPillsHtml(p, max = 6) {
+      if (!p) return '';
+      const ids = p.id === me?.id
+        ? (xpState().unlocked || [])
+        : ((online.get(p.id) || onlineAll.get(p.id))?.unlockedAch || []);
+      if (!ids.length) return '';
+      return ids.slice(0, max).map(id => {
+        const a = ACHIEVEMENTS.find(x => x.id === id);
+        return a ? `<span class="ach-pill" title="${escapeHtml(a.desc)}">${a.icon} ${escapeHtml(a.title)}</span>` : '';
+      }).join('');
+    }
+
+    function openQuestsModal() {
+      checkDailyStreak(false);
+      const x = xpState();
+      const info = xpLevelInfo(x.total);
+      const canClaim = x.claimedDaily !== todayDateKey(0);
+      const canCustomLvl = canSetCustomLevel();
+      const srvCounts = {};
+      if (cur) msgs.forEach(m => { if (!getMsgMeta(m).isBot) srvCounts[m.user_id] = (srvCounts[m.user_id] || 0) + 1; });
+      const topChatters = Object.entries(srvCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      modal(`<div id="quests-modal-root"><button class="ib mx" onclick="closeM()" title="Close">✕</button>
+        <h2>🏆 Levels, Streaks &amp; Quests</h2>
+        <div class="card2" data-noico>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div>
+              <b style="font-size:18px">Level ${info.level}</b>
+              ${info.isCustom ? `<span class="badge" style="background:#5865f2;margin-left:6px">Custom</span>` : ''}
+              <span class="streak-pill" style="margin-left:6px">🔥 ${x.streakDays || 1}-Day Streak</span>
+              <div class="ts" style="margin-top:4px">${info.intoLevel} / ${info.needed} XP to Level ${info.realLevel + 1} · Total ${info.total} XP${info.isCustom ? ` · Earned Lv ${info.realLevel}` : ''}</div>
+            </div>
+            <button type="button" class="b" ${canClaim ? '' : 'disabled'} style="${canClaim ? 'background:var(--green)' : 'opacity:.6'}" onclick="claimDailyXp()">${canClaim ? '🎁 Claim Daily +XP' : '✓ Claimed Today'}</button>
+          </div>
+          <div class="xp-bar"><div class="xp-fill" style="width:${info.pct}%"></div></div>
+        </div>
+        ${canCustomLvl ? `<div class="card2" data-noico style="margin-top:10px;border:1px solid #5865f255;background:#5865f212">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <b>🎛️ Custom Level (Founder / Manager / Tester)</b>
+            ${info.isCustom ? `<span class="badge" style="background:#5865f2">Active (Earned: Lv ${info.realLevel})</span>` : ''}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input type="number" class="t" id="custom-lvl-inp" min="1" max="999999" style="width:130px;margin:0" value="${info.level}" placeholder="e.g. 100" onkeydown="if(event.key==='Enter')setCustomLevel($('#custom-lvl-inp').value)">
+            <button type="button" class="b" onclick="setCustomLevel($('#custom-lvl-inp').value)">Set Level</button>
+            ${info.isCustom ? `<button type="button" class="b g" onclick="setCustomLevel(null)">Reset (Lv ${info.realLevel})</button>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+            ${[50, 100, 250, 500, 999, 9999].map(n => `<button type="button" class="b g" style="padding:3px 9px;font-size:11px" onclick="setCustomLevel(${n})">Lv ${n}</button>`).join('')}
+          </div>
+        </div>` : ''}
+        <span class="f2">Quests &amp; Earnable Badges (${(x.unlocked || []).length}/${ACHIEVEMENTS.length})</span>
+        <div data-noico style="max-height:36vh;overflow-y:auto;padding-right:4px">
+          ${ACHIEVEMENTS.map(a => {
+            const val = Math.min(a.goal, achProgressVal(a, x));
+            const done = val >= a.goal || (x.unlocked || []).includes(a.id);
+            return `<div class="quest-row ${done ? 'done' : ''}">
+              <span style="font-size:22px">${a.icon}</span>
+              <div style="flex:1;min-width:0">
+                <b>${escapeHtml(a.title)}</b>
+                <div class="ts" style="margin:2px 0 0">${escapeHtml(a.desc)}</div>
+              </div>
+              <span class="badge" style="background:${done ? 'var(--green)' : '#272934'}">${done ? '✓ Unlocked' : `${val}/${a.goal}`}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        ${cur && topChatters.length ? `<div class="card2" style="margin-top:12px"><b style="display:block;margin-bottom:6px">📊 Active Channel Leaderboard (${escapeHtml(cur.name)})</b>${topChatters.map(([uid, n], idx) => {
+          const u = members.find(m => m.id === uid) || fastProfileFor(uid) || { username: 'Member' };
+          return `<div class="perk"><span>#${idx + 1} ${escapeHtml(u.username)}</span><i>${n} msg${n === 1 ? '' : 's'} · ${n * 15} XP</i></div>`;
+        }).join('')}</div>` : ''}
+        <div class="row" style="margin-top:14px"><button type="button" class="b" onclick="closeM()">Close</button></div></div>`);
     }
 
     async function loadServerBots(srvId = cur?.id) {
@@ -6286,7 +6999,13 @@
         }
         managerSqlMissing = false;
         if (data && typeof data === 'object') {
+          const prevMgr = Boolean(platformAccess?.is_manager);
           platformAccess = { ...platformAccess, ...data };
+          if (Boolean(platformAccess?.is_manager) !== prevMgr) {
+            if (pr) try { pr.track(presenceTrackPayload()); } catch {}
+            if (gp) try { gp.track(presenceTrackPayload()); } catch {}
+            if ($('#me')) renderMe();
+          }
           if (data.allowed && data.warning && me) {
             showPlatformWarningModal(data.warning);
           }
@@ -6693,6 +7412,7 @@
           </div>
           <div id="eauto"></div>
           <div id="emo"></div>
+          <div id="voice-rec-bar"></div>
           <div id="cbox">
             <button class="ib cbox-add-btn" type="button" onclick="openComposerPlus(event)" title="Attach file, create poll, or run command" aria-label="Composer actions">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 4a1 1 0 0 1 1 1v6h6a1 1 0 1 1 0 2h-6v6a1 1 0 1 1-2 0v-6H5a1 1 0 1 1 0-2h6V5a1 1 0 0 1 1-1z"/></svg>
@@ -6700,6 +7420,9 @@
             <input type="file" id="file" hidden onchange="attach(this)">
             <textarea id="inp" rows="1" placeholder="Message"></textarea>
             <div class="cbox-btns">
+              <button class="ib cbox-icon-btn" id="mic-note-btn" type="button" onclick="toggleVoiceNoteRec()" title="Record Voice Message" aria-label="Record voice message">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/></svg>
+              </button>
               <button class="ib cbox-icon-btn" id="gif-btn" type="button" onclick="openPickerTab('gifs', event)" title="Open GIF Picker" aria-label="Open GIF picker">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                   <rect x="2" y="3.5" width="20" height="17" rx="4" fill="currentColor"/>
@@ -6877,6 +7600,7 @@
         S.badgeOrder = rawOwnedBadges(me);
       }
       applyS();
+      checkDailyStreak(false);
       mountAppShell();
       // Launch all non-blocking startup data loads concurrently
       loadLibrary();
@@ -7085,7 +7809,7 @@
         });
       }
     }
-    const APP_BUILD_ID = '2026-12-14-1035';
+    const APP_BUILD_ID = '2026-12-14-1210';
     (function checkForLiveAppUpdate() {
       if (!location.protocol.startsWith('http')) return;
       const bootAt = Date.now();
@@ -7985,6 +8709,11 @@
       } else {
         curCh = null; msgs = []; saveLastNavState(); renderChat(); scheduleBootSnapshot();
       }
+      if (needsWelcomeGate(cur)) {
+        setTimeout(() => {
+          if (cur?.id === id && needsWelcomeGate(cur)) openServerWelcomeGate(cur, false);
+        }, 140);
+      }
     }
 
     const profileCache = new Map();
@@ -8236,7 +8965,7 @@
         ${canPin ? `<button class="ib" onclick="event.stopPropagation();togglePinMsg(${m.id})" title="${isMsgPinned(m) ? 'Unpin' : 'Pin'}">📌</button>` : ''}
         ${canSticky ? `<button class="ib" onclick="event.stopPropagation();openStickyModal('${curCh.id}',${JSON.stringify(m.id)})" title="Stick Pin to Top or Bottom of Channel">📍</button>` : ''}
         <button class="ib" onclick="event.stopPropagation();openForwardModal(${m.id})" title="Forward">↪</button>
-        ${m.user_id === me.id ? `<button class="ib" onclick="event.stopPropagation();editMsg(${m.id})" title="Edit">✏️</button>` : ''}
+        ${m.user_id === me.id ? `<button class="ib" onclick="event.stopPropagation();editMsg(${m.id})" title="Edit">✏️</button>` : `<button class="ib" onclick="event.stopPropagation();openReportModal({type:'message',msgId:${JSON.stringify(m.id)},targetUid:'${m.user_id}'})" title="Report Message">🚩</button>`}
         ${canDel ? `<button class="ib" onclick="event.stopPropagation();delMsg(${m.id})" title="Delete">🗑</button>` : ''}
       </div>` : '';
       const jumbo = !(m.dm && m.content === '[call]') && !m.attachment_url && !meta.poll && isEmojiOnly(m.content);
@@ -8457,6 +9186,8 @@
         ? `background-image:url('${escapeHtml(me.banner_url)}')`
         : `background:linear-gradient(135deg,${safeColor(me.banner_color || '#e11d2e')},#24162b)`;
       const sts = [['online', '🟢', 'Online'], ['idle', '🌙', 'Idle'], ['dnd', '⛔', 'DND'], ['invisible', '⚫', 'Offline']];
+      const xpInfo = xpLevelInfo();
+      const streakDays = xpState().streakDays || 1;
       view.innerHTML = `<div class="mob-page-hdr"><h2>You</h2><button class="ib" title="Settings" onclick="closeMob();settings()" style="font-size:18px">⚙️</button></div>
         <div class="mob-page-body">
           <div class="mob-you-card">
@@ -8466,6 +9197,8 @@
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px">
                 <b style="font-size:20px;color:#fff" ${isFounder(me) ? 'data-f' : ''}>${escapeHtml(me.username)}</b>
                 ${badgePills(me)}
+                <span class="lvl-pill" data-noico onclick="closeMob();openQuestsModal()">Lv ${xpInfo.level}</span>
+                <span class="streak-pill" data-noico onclick="closeMob();openQuestsModal()">🔥 ${streakDays}d</span>
               </div>
               ${fl.pronouns ? `<div class="ts" style="margin-top:2px">${escapeHtml(fl.pronouns)}</div>` : ''}
               ${me.bio ? `<p style="margin:8px 0 0;font-size:13px;color:var(--text);line-height:1.4">${escapeHtml(me.bio)}</p>` : ''}
@@ -8479,6 +9212,8 @@
             ${sts.map(([k, ic, lb]) => `<button type="button" class="mob-st-btn ${S.status === k ? 'on' : ''}" onclick="setMobStatus('${k}')"><span>${ic}</span><span>${lb}</span></button>`).join('')}
           </div>
           <div class="mob-you-menu">
+            <button type="button" class="mob-you-item" data-noico onclick="closeMob();openQuestsModal()"><span>🏆</span><span>Levels, Streaks &amp; Quests (Lv ${xpInfo.level} · 🔥${streakDays}d)</span><span style="margin-left:auto;color:var(--mute)">›</span></button>
+            <button type="button" class="mob-you-item" data-noico onclick="closeMob();openDiscoveryModal()"><span>🧭</span><span>Explore Public Servers</span><span style="margin-left:auto;color:var(--mute)">›</span></button>
             <button type="button" class="mob-you-item" onclick="closeMob();settings('appearance',null,{mob:true})"><span>🎨</span><span>Appearance &amp; Themes</span><span style="margin-left:auto;color:var(--mute)">›</span></button>
             <button type="button" class="mob-you-item" onclick="closeMob();settings('voice',null,{mob:true})"><span>🎙️</span><span>Voice &amp; Video</span><span style="margin-left:auto;color:var(--mute)">›</span></button>
             <button type="button" class="mob-you-item" onclick="closeMob();settings('privacy',null,{mob:true})"><span>🛡️</span><span>Privacy &amp; Safety</span><span style="margin-left:auto;color:var(--mute)">›</span></button>
@@ -8544,8 +9279,9 @@
         if (m.content) acts.push(['📄', 'Copy Text', `closeM();copyInvite(null,${JSON.stringify(m.content)},'Message copied')`]);
       }
       if (m.user_id === me.id && m.content !== '[call]') acts.push(['✏️', 'Edit Message', `closeM();editMsg(${JSON.stringify(m.id)})`]);
+      if (m.user_id !== me.id && m.content !== '[call]') acts.push(['🚩', 'Report Message', `closeM();openReportModal({type:'message',msgId:${JSON.stringify(m.id)},targetUid:'${m.user_id}'})`, true]);
       if (canDel && m.content !== '[call]') acts.push(['🗑', 'Delete Message', `closeM();delMsg(${JSON.stringify(m.id)})`, true]);
-      const rxRow = !curGdm ? `<div class="sheet-rx-row">${quickRx.map(em => `<button type="button" class="sheet-rx-btn" onclick="closeM();toggleRx(${JSON.stringify(m.id)},${isDmInt},'${em}')">${em}</button>`).join('')}<button type="button" class="sheet-rx-btn" title="More reactions" onclick="closeM();rxPick({currentTarget:document.querySelector('.msg[data-mid=\\'${escapeHtml(String(m.id))}\\']')||document.body},${JSON.stringify(m.id)},${isDmInt})">😀</button></div>` : '';
+      const rxRow = !curGdm ? `<div class="sheet-rx-row">${quickRx.map(em => `<button type="button" class="sheet-rx-btn" onclick="closeM();rxToggle(${JSON.stringify(m.id)},${isDmInt},'${em}',false)">${em}</button>`).join('')}<button type="button" class="sheet-rx-btn" title="More reactions" onclick="closeM();rxPick({currentTarget:document.querySelector('.msg[data-mid=\\'${escapeHtml(String(m.id))}\\']')||document.body},${JSON.stringify(m.id)},${isDmInt})">😀</button></div>` : '';
       modal(`<div class="sheet-grip"></div>
         <div class="sheet-preview">${avatarHtml(p, 36)}<div class="sheet-preview-txt"><b>${escapeHtml(p.username)}</b><small>${escapeHtml(preview)}</small></div><button class="ib" onclick="closeM()" aria-label="Close">✕</button></div>
         ${rxRow}
@@ -8775,7 +9511,7 @@
         }).join('')}</div>${!fld.open ? badge(fUnread, fMentions) : ''}</div>`;
         itemsHtml.push(fld.open ? `<div class="sv-folder" style="background:${col}18;border-color:${col}44">${headBtn}${membersInFld.map(srvBtn).join('')}</div>` : headBtn);
       });
-      $('#rail').innerHTML = `<div class="sv-wrap"><div class="brand" title="Home" style="cursor:pointer" onclick="goHome()"><svg width="36" height="36"><use href="#logo"/></svg></div>${badge(dmTotal)}</div><div class="sep"></div>` + itemsHtml.join('') + `<div class="sep"></div><button class="sv add" title="Add a server" onclick="serverModal()">+</button>${dlRail}`;
+      $('#rail').innerHTML = `<div class="sv-wrap"><div class="brand" title="Home" style="cursor:pointer" onclick="goHome()"><svg width="36" height="36"><use href="#logo"/></svg></div>${badge(dmTotal)}</div><div class="sep"></div>` + itemsHtml.join('') + `<div class="sep"></div><button class="sv add" title="Add a server" onclick="serverModal()">+</button><button class="sv add" title="Explore public servers" aria-label="Explore public servers" onclick="openDiscoveryModal()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.9 6.1-2.1 5.6a2 2 0 0 1-1.1 1.1l-5.6 2.1 2.1-5.6a2 2 0 0 1 1.1-1.1l5.6-2.1zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></button>${dlRail}`;
       bindRailDnD();
       if (typeof renderMobTabs === 'function') renderMobTabs();
     }
@@ -8854,8 +9590,15 @@
         const blk = userBlocks.get(uid);
         items.push('-',
           it('🔇', blk === 'soft_mute' ? 'Unmute User (Soft Mute)' : 'Soft Mute User', `toggleUserBlock('${uid}','soft_mute')`),
-          it('⛔', blk === 'block' ? 'Unblock User' : 'Block User', `toggleUserBlock('${uid}','block')`, blk !== 'block')
+          it('⛔', blk === 'block' ? 'Unblock User' : 'Block User', `toggleUserBlock('${uid}','block')`, blk !== 'block'),
+          it('🚩', 'Report User', `openReportModal({type:'user',targetUid:'${uid}'})`, true)
         );
+      }
+      const targetProf = members.find(x => x.id === uid) || badgeUsers.find(x => x.id === uid) || (uid === me.id ? me : null);
+      const hasBugFinder = Boolean(targetProf && rawOwnedBadges(targetProf).includes('bug_finder'));
+      if (canManageBadges()) {
+        const encU = encodeURIComponent(targetProf?.username || 'User');
+        items.push('-', it('🐞', hasBugFinder ? 'Remove Bug Finder Badge' : 'Give Bug Finder Badge', `grantBugFinderBadge('${uid}',decodeURIComponent('${encU}'),'toggle')`));
       }
       if (canAccessManagerTab() && uid !== me.id) items.push('-', it('🛡️', 'Moderate in Manager', `openManagerFor('${uid}')`));
       const idItem = devIdItem('User', uid);
@@ -8883,6 +9626,13 @@
       }
       if (m && m.content && m.content !== '[call]') items.push(it('📄', 'Copy Text', `copyInvite(null,${JSON.stringify(m.content)},'Message copied')`));
       if (m && m.user_id === me.id && m.content !== '[call]') items.push(it('✏️', 'Edit Message', `editMsg(${id})`));
+      if (m && m.user_id !== me.id && m.content !== '[call]') items.push(it('🚩', 'Report Message', `openReportModal({type:'message',msgId:${JSON.stringify(id)},targetUid:'${uid}'})`, true));
+      if (canManageBadges() && uid && m && m.content !== '[call]') {
+        const msgProf = m.profiles || members.find(x => x.id === uid) || badgeUsers.find(x => x.id === uid) || (uid === me.id ? me : null);
+        const hasBF = Boolean(msgProf && rawOwnedBadges(msgProf).includes('bug_finder'));
+        const encMU = encodeURIComponent(msgProf?.username || 'User');
+        items.push(it('🐞', hasBF ? 'Remove Bug Finder Badge' : 'Give Bug Finder Badge', `grantBugFinderBadge('${uid}',decodeURIComponent('${encMU}'),'toggle')`));
+      }
       if (m && (m.user_id === me.id || (!m.dm && !curGdm && canCh('manage_messages'))) && m.content !== '[call]') items.push(it('🗑', 'Delete Message', `delMsg(${id})`, true));
       const mid = devIdItem('Message', id);
       const uitem = devIdItem('User', uid);
@@ -9063,26 +9813,33 @@
     // ---------- Friends, User Blocks, Group DMs and Direct Messages ----------
     async function loadUserBlocks() {
       if (!me) return;
+      userBlocks = new Map(Object.entries(S.localBlocks || {}));
       try {
         const { data, error } = await supabaseClient.from('user_blocks').select('*').eq('blocker_id', me.id);
         if (!error && data) {
-          userBlocks = new Map(data.map(r => [r.blocked_id, r.kind || 'block']));
-          renderChat(true); renderSide();
+          data.forEach(r => userBlocks.set(r.blocked_id, r.kind || 'block'));
         }
       } catch {}
+      renderChat(true); renderSide();
     }
 
     async function toggleUserBlock(uid, kind = 'block') {
       if (!me || !uid || uid === me.id) return;
+      if (kind === 'mute') kind = 'soft_mute';
       const curKind = userBlocks.get(uid);
       if (curKind === kind) {
-        await supabaseClient.from('user_blocks').delete().eq('blocker_id', me.id).eq('blocked_id', uid);
+        try { await supabaseClient.from('user_blocks').delete().eq('blocker_id', me.id).eq('blocked_id', uid); } catch {}
         userBlocks.delete(uid);
+        const lb = { ...(S.localBlocks || {}) };
+        delete lb[uid];
+        S.localBlocks = lb;
+        saveS();
         toast(kind === 'soft_mute' ? 'User unmuted' : 'User unblocked');
       } else {
-        const { error } = await supabaseClient.from('user_blocks').upsert({ blocker_id: me.id, blocked_id: uid, kind });
-        if (error) return toast('Run discord-plus.sql in Supabase to sync blocks.');
+        try { await supabaseClient.from('user_blocks').upsert({ blocker_id: me.id, blocked_id: uid, kind }); } catch {}
         userBlocks.set(uid, kind);
+        S.localBlocks = { ...(S.localBlocks || {}), [uid]: kind };
+        saveS();
         toast(kind === 'soft_mute' ? 'User soft-muted (messages collapsed)' : 'User blocked');
       }
       renderChat(true); renderSide();
@@ -9512,8 +10269,23 @@
         body = `<div class="nm2" style="margin-bottom:16px"><span>🔍</span><input placeholder="Search" oninput="filterRows(this.value)"></div><div class="lbl" style="padding-left:0">${friendTab === 'all' ? 'All friends' : 'Online'} — ${list.length}</div>`
           + (list.map(p => row(p, `<button class="rbtn" title="Call" onclick="openDM('${p.id}').then(()=>startCall())">📞</button><button class="rbtn" title="Message" onclick="openDM('${p.id}')">💬</button><button class="rbtn" title="Remove friend" onclick="removeFriend('${p.id}')">✕</button>`)).join('') || '<p class="ts">Nobody is here yet.</p>');
       }
-      const nudge = servers.length ? '' : `<div class="card2"><b>You are not in any server yet.</b><div class="row" style="justify-content:flex-start"><button class="b" onclick="serverModal()">Create or join a server</button></div></div>`;
-      return `<div class="fr">${mobTabs}${nudge}${body}</div>`;
+      const xpInfo = xpLevelInfo();
+      const x = xpState();
+      const canDaily = x.claimedDaily !== todayDateKey(0);
+      const questStrip = `<div class="card2" data-noico style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <b>🏆 Level ${xpInfo.level}</b>
+          <span class="streak-pill" onclick="openQuestsModal()">🔥 ${x.streakDays || 1}-Day Streak</span>
+          <span class="ts" style="margin:0">${xpInfo.intoLevel}/${xpInfo.needed} XP · ${(x.unlocked || []).length}/${ACHIEVEMENTS.length} badges</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${canDaily ? `<button class="b" style="padding:6px 12px;font-size:12px;background:var(--green)" onclick="claimDailyXp()">🎁 Claim Daily XP</button>` : ''}
+          <button class="b g" style="padding:6px 12px;font-size:12px" onclick="openQuestsModal()">Quests</button>
+          <button class="b g" style="padding:6px 12px;font-size:12px" onclick="openDiscoveryModal()">🧭 Explore Servers</button>
+        </div>
+      </div>`;
+      const nudge = servers.length ? '' : `<div class="card2" data-noico><b>You are not in any server yet.</b><div class="row" style="justify-content:flex-start"><button class="b" onclick="serverModal()">Create or join a server</button><button class="b g" onclick="openDiscoveryModal()">🧭 Explore Public Servers</button></div></div>`;
+      return `<div class="fr">${mobTabs}${questStrip}${nudge}${body}</div>`;
     }
 
     async function addFriend() {
@@ -10684,24 +11456,54 @@
     }
 
     function srvSafetyHtml() {
-      const m = srvMeta(cur), s = m.safety;
-      return `<h2>Safety Setup</h2>
-        <p class="srv-sub">Protect your server from spam, unwanted invite links, and blocked words. Enforced live in chat for non-administrators.</p>
+      const m = srvMeta(cur), s = m.safety || {};
+      const reps = Array.isArray(s.safetyReports) ? s.safetyReports : [];
+      const openReps = reps.filter(r => r.status === 'open');
+      return `<h2>Safety Setup &amp; AutoMod</h2>
+        <p class="srv-sub">Protect your server from spam, unwanted links, mass mentions, and blocked words. Enforced live in chat for non-administrators.</p>
         <span class="f2">Blocked Words (comma-separated)</span>
         <textarea class="t" id="saf-words" rows="3" placeholder="e.g. scam, spamlink, badword">${escapeHtml(s.blocked_words || '')}</textarea>
         <label class="opt"><span><b>Block External Invite Links</b><small class="ts">Prevents non-admins from posting server invite links in chat.</small></span><input type="checkbox" class="tg" id="saf-inv" ${s.block_invites ? 'checked' : ''}></label>
+        <label class="opt"><span><b>Block All External URLs</b><small class="ts">AutoMod blocks http:// and https:// links from non-administrators.</small></span><input type="checkbox" class="tg" id="saf-links" ${s.block_links ? 'checked' : ''}></label>
+        <label class="opt"><span><b>Block Mass Mentions (5+ @mentions)</b><small class="ts">Stops mass-ping spam in a single message.</small></span><input type="checkbox" class="tg" id="saf-mentions" ${s.block_mass_mentions ? 'checked' : ''}></label>
+        <label class="opt"><span><b>Anti-Spam &amp; Duplicate Message Filter</b><small class="ts">Blocks rapid message bursts and repeated identical messages.</small></span><input type="checkbox" class="tg" id="saf-spam" ${s.anti_spam ? 'checked' : ''}></label>
+        <label class="opt"><span><b>Excessive ALL-CAPS Filter</b><small class="ts">Blocks shouting messages over 12 letters with 75%+ capitals.</small></span><input type="checkbox" class="tg" id="saf-caps" ${s.max_caps ? 'checked' : ''}></label>
+        <label class="opt"><span><b>Log AutoMod Blocks to Audit Log</b><small class="ts">Records blocked AutoMod attempts in the server Audit Log.</small></span><input type="checkbox" class="tg" id="saf-log" ${s.automod_log !== false ? 'checked' : ''}></label>
         <label class="opt"><span><b>Raid Protection Shield</b><small class="ts">Automatically protects channels during suspicious join spikes.</small></span><input type="checkbox" class="tg" id="saf-raid" ${s.raid_shield ? 'checked' : ''}></label>
         <span class="f2">Server-wide Chat Slowmode</span>
         <select class="t" id="saf-slow">
           ${[[0, 'Off'], [5, '5 seconds'], [10, '10 seconds'], [30, '30 seconds'], [60, '1 minute'], [300, '5 minutes']].map(([v, l]) => `<option value="${v}" ${+s.slowmode === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
-        <div class="row" style="justify-content:flex-start;margin-top:16px"><button class="b" onclick="saveSrvSafety()">Save Safety Setup</button></div>`;
+        <div class="row" style="justify-content:flex-start;margin-top:16px"><button class="b" onclick="saveSrvSafety()">Save Safety Setup</button></div>
+        <h3 style="margin:22px 0 6px" data-noico>🚩 Reported Messages &amp; Users (${openReps.length} open)</h3>
+        <p class="srv-sub">Review safety reports submitted by members of ${escapeHtml(cur.name)}.</p>
+        ${reps.length ? reps.slice(0, 20).map(r => `<div class="rep-card ${r.status !== 'open' ? 'resolved' : ''}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div><b>${r.type === 'message' ? 'Message' : 'User'}: @${escapeHtml(r.targetName || 'User')}</b> <span class="ts" style="margin:0">· ${escapeHtml(r.reason || 'Report')}</span></div>
+            <span class="badge" style="background:${r.status === 'open' ? 'var(--red)' : '#272934'}">${r.status === 'open' ? 'Open' : escapeHtml(r.status)}</span>
+          </div>
+          <div class="ts" style="margin-top:4px">Reported by <b>${escapeHtml(r.reporterName || 'Member')}</b>${r.channelName ? ' in #' + escapeHtml(r.channelName) : ''} · ${formatDateTime(r.created_at)}</div>
+          ${r.msgPreview ? `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:#0c0d12;font-size:12px;border:1px solid var(--border)">${escapeHtml(r.msgPreview)}</div>` : ''}
+          ${r.details ? `<div class="ts" style="margin-top:6px">Note: ${escapeHtml(r.details)}</div>` : ''}
+          ${r.status === 'open' ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+            ${r.msgId ? `<button type="button" class="b r" style="padding:5px 10px;font-size:12px" onclick="resolveSrvReport('${r.id}','delmsg')">Delete Msg</button>` : ''}
+            ${r.targetUid && r.targetUid !== cur.owner_id ? `<button type="button" class="b r" style="padding:5px 10px;font-size:12px" onclick="resolveSrvReport('${r.id}','ban')">Ban User</button>` : ''}
+            <button type="button" class="b g" style="padding:5px 10px;font-size:12px" onclick="resolveSrvReport('${r.id}','dismiss')">Dismiss</button>
+          </div>` : `<div class="ts" style="margin-top:6px">Resolved by ${escapeHtml(r.resolvedBy || 'Moderator')}</div>`}
+        </div>`).join('') : '<p class="ts">No reports yet. Members can report messages or users via the 🚩 Report button.</p>'}`;
     }
 
     async function saveSrvSafety() {
+      const prevSafety = srvMeta(cur).safety || {};
       const safety = {
+        ...prevSafety,
         blocked_words: $('#saf-words').value.trim(),
         block_invites: $('#saf-inv').checked,
+        block_links: $('#saf-links').checked,
+        block_mass_mentions: $('#saf-mentions').checked,
+        anti_spam: $('#saf-spam').checked,
+        max_caps: $('#saf-caps').checked,
+        automod_log: $('#saf-log').checked,
         raid_shield: $('#saf-raid').checked,
         slowmode: +$('#saf-slow').value || 0
       };
@@ -10727,7 +11529,7 @@
     }
 
     function srvCommunityHtml() {
-      const m = srvMeta(cur), cm = m.community;
+      const m = srvMeta(cur), cm = m.community, dc = m.discovery || {};
       const tChs = channels.filter(c => ['text', 'rules', 'announcement'].includes(c.kind));
       const checks = [
         [!!m.description?.trim(), 'Server Description added in Server Profile'],
@@ -10736,46 +11538,69 @@
         [!!m.icon_url, 'Server Icon set']
       ];
       return `<h2>Community Overview</h2>
-        <p class="srv-sub">Turn ${escapeHtml(cur.name)} into a Community server with rules channels, announcements, and insights.</p>
+        <p class="srv-sub">Turn ${escapeHtml(cur.name)} into a Community server with rules channels, announcements, and Server Discovery.</p>
         <label class="opt"><span><b>Enable Community Features</b><small class="ts">Unlocks Community Updates, Onboarding, and Public Web Page.</small></span><input type="checkbox" class="tg" id="com-en" ${cm.enabled ? 'checked' : ''}></label>
         <span class="f2">Rules or Guidelines Channel</span>
         <select class="t" id="com-rules"><option value="">Select a channel...</option>${tChs.map(c => `<option value="${c.id}" ${cm.rules_ch === c.id ? 'selected' : ''}>#${escapeHtml(c.name)}</option>`).join('')}</select>
         <span class="f2">Community Updates Channel</span>
         <select class="t" id="com-upd"><option value="">Select a channel...</option>${tChs.map(c => `<option value="${c.id}" ${cm.updates_ch === c.id ? 'selected' : ''}>#${escapeHtml(c.name)}</option>`).join('')}</select>
+        <div class="card2" style="margin-top:14px">
+          <b data-noico>🧭 Server Discovery (Explore Page)</b>
+          <label class="opt" style="padding:8px 0"><span><b>List in Server Discovery</b><small class="ts">Show this server inside the Explore Servers directory with 1-click Join.</small></span><input type="checkbox" class="tg" id="com-disc-en" ${dc.enabled ? 'checked' : ''}></label>
+          <span class="f2">Discovery Category</span>
+          <select class="t" id="com-disc-cat">
+            ${DISCOVERY_CATS.slice(1).map(c => `<option value="${escapeHtml(c)}" ${(dc.category || 'Chill') === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+          </select>
+          <span class="f2">Discovery Tagline</span>
+          <input class="t" id="com-disc-tag" maxlength="120" placeholder="Short pitch shown on the Explore card…" value="${escapeHtml(dc.tagline || '')}">
+        </div>
         <div class="card2" style="margin-top:16px"><b>Community Readiness Checklist</b>${checks.map(([ok, lbl]) => `<div class="perk"><span>${ok ? '✅' : '⬜'} ${lbl}</span><i>${ok ? 'Ready' : 'Optional'}</i></div>`).join('')}</div>
         <div class="row" style="justify-content:flex-start"><button class="b" onclick="saveSrvCommunity()">Save Community Settings</button></div>`;
     }
 
     async function saveSrvCommunity() {
       const community = { enabled: $('#com-en').checked, rules_ch: $('#com-rules').value, updates_ch: $('#com-upd').value };
-      await saveSrvMeta({ community });
-      logAudit('Community Updated', community.enabled ? 'Enabled' : 'Disabled');
-      toast('Community settings saved');
+      const discovery = {
+        enabled: Boolean($('#com-disc-en')?.checked),
+        category: $('#com-disc-cat')?.value || 'Chill',
+        tagline: ($('#com-disc-tag')?.value || '').trim()
+      };
+      await saveSrvMeta({ community, discovery });
+      logAudit('Community Updated', (community.enabled ? 'Community On' : 'Community Off') + (discovery.enabled ? ` · Listed (${discovery.category})` : ''));
+      toast('Community & Discovery settings saved');
       serverSettings('community');
     }
 
     function srvOnboardingHtml() {
       const m = srvMeta(cur), ob = m.onboarding;
       const defs = new Set(ob.default_chs || []);
-      return `<h2>Onboarding</h2>
-        <p class="srv-sub">Help new members feel at home with a welcome message and default channels.</p>
+      return `<h2>Onboarding &amp; Rules Gate</h2>
+        <p class="srv-sub">Help new members feel at home with a welcome message, rules agreement gate, and starter channels.</p>
+        <label class="opt"><span><b>Require Rules Agreement Gate</b><small class="ts">New members must accept your server rules popup when entering the server.</small></span><input type="checkbox" class="tg" id="ob-gate" ${ob.rules_gate ? 'checked' : ''}></label>
         <span class="f2">Welcome Title</span>
         <input class="t" id="ob-t" maxlength="60" value="${escapeHtml(ob.title || '')}">
         <span class="f2">Welcome Message</span>
-        <textarea class="t" id="ob-m" rows="3" maxlength="300">${escapeHtml(ob.message || '')}</textarea>
+        <textarea class="t" id="ob-m" rows="2" maxlength="300">${escapeHtml(ob.message || '')}</textarea>
+        <span class="f2">Server Rules Text (shown in the Rules Gate)</span>
+        <textarea class="t" id="ob-rules" rows="4" maxlength="1500" placeholder="1. Be respectful&#10;2. No spam or scam links&#10;3. Follow Proanchat ToS">${escapeHtml(ob.rules_text || '')}</textarea>
         <span class="f2">Default Channels for New Members</span>
         <div class="card2">${channels.map(c => `<label class="opt" style="padding:6px 0"><span>${ICON[c.kind] || '#'} ${escapeHtml(c.name)}</span><input type="checkbox" class="obchk" value="${c.id}" ${defs.has(c.id) ? 'checked' : ''}></label>`).join('')}</div>
-        <div class="row" style="justify-content:flex-start"><button class="b" onclick="saveSrvOnboarding()">Save Onboarding</button></div>`;
+        <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">
+          <button class="b" onclick="saveSrvOnboarding()">Save Onboarding</button>
+          <button type="button" class="b g" onclick="saveSrvOnboarding().then(()=>openServerWelcomeGate(cur,true))">Preview Rules Gate</button>
+        </div>`;
     }
 
     async function saveSrvOnboarding() {
       const onboarding = {
         title: $('#ob-t').value.trim(),
         message: $('#ob-m').value.trim(),
+        rules_gate: Boolean($('#ob-gate')?.checked),
+        rules_text: ($('#ob-rules')?.value || '').trim(),
         default_chs: [...document.querySelectorAll('.obchk:checked')].map(x => x.value)
       };
       await saveSrvMeta({ onboarding });
-      logAudit('Onboarding Updated', `${onboarding.default_chs.length} default channels`);
+      logAudit('Onboarding Updated', `${onboarding.default_chs.length} starter channels${onboarding.rules_gate ? ' · Rules Gate ON' : ''}`);
       toast('Onboarding saved');
       serverSettings('onboarding');
     }
@@ -10996,7 +11821,7 @@
 
     function filterRows(v) { document.querySelectorAll('#msgs .frow[data-n]').forEach(r => { r.style.display = r.dataset.n.includes(v.toLowerCase()) ? '' : 'none'; }); }
     function filterDMs(v) { document.querySelectorAll('#chl .dmrow').forEach(r => { r.style.display = r.dataset.n.includes(v.toLowerCase()) ? '' : 'none'; }); }
-    const friendHeaderHtml = () => `<div class="fr-scroll"><span class="fr-lbl" style="display:inline-flex;align-items:center;gap:6px;flex:none">👥 <b>Friends</b></span><span class="vsep"></span>` + [['online', 'Online'], ['all', 'All'], ['pending', 'Pending']].map(([k, l]) => `<button class="ftab ${friendTab === k ? 'on' : ''}" onclick="friendTab='${k}';renderChat()">${l}</button>`).join('') + `<button class="ftab add ${friendTab === 'add' ? 'on' : ''}" onclick="friendTab='add';renderChat()">Add Friend</button></div>`;
+    const friendHeaderHtml = () => `<div class="fr-scroll" data-noico><span class="fr-lbl" style="display:inline-flex;align-items:center;gap:6px;flex:none">👥 <b>Friends</b></span><span class="vsep"></span>` + [['online', 'Online'], ['all', 'All'], ['pending', 'Pending']].map(([k, l]) => `<button class="ftab ${friendTab === k ? 'on' : ''}" onclick="friendTab='${k}';renderChat()">${l}</button>`).join('') + `<button class="ftab add ${friendTab === 'add' ? 'on' : ''}" onclick="friendTab='add';renderChat()">Add Friend</button><span class="vsep"></span><button class="ftab" onclick="openDiscoveryModal()">🧭 Explore</button><button class="ftab" onclick="openQuestsModal()">🏆 Quests</button></div>`;
     // ---------- Colour themes ----------
     // Default themes just recolour the panels. Colour themes paint a gradient behind see-through panels.
     const THEMES = {
@@ -12115,7 +12940,9 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
           ? `<button class="vb ${vc.handRaised ? 'on' : ''}" title="${vc.handRaised ? 'Lower hand' : 'Raise hand to speak'}" onclick="toggleRaiseHand()">✋</button>${sp(vc.deaf ? 'off' : '', 'Deafen', "voiceToggle('deaf')", icon('head', vc.deaf, 18), 'spk')}`
           : `${sp(vc.cam ? 'on' : '', 'Camera', 'toggleCam()', icon('cam', !vc.cam, 18), 'cam')}<button class="vb ${vc.screen ? 'on' : ''}" title="Share your screen" onclick="toggleScreen()">${icon('screen', false, 18)}</button>${sp(vc.muted ? 'off' : '', S.pttMode ? 'Push-to-Talk active' : 'Mute', "voiceToggle('muted')", icon('mic', vc.muted, 18), 'mic')}${sp(vc.deaf ? 'off' : '', 'Deafen', "voiceToggle('deaf')", icon('head', vc.deaf, 18), 'spk')}`
         }</div>` : '';
-      $('#me').innerHTML = `<div class="dot" style="cursor:pointer" title="Set custom status" onclick="openStatusPopover(event)" oncontextmenu="memCtx(event,'${me.id}')">${avatarHtml(me, 32)}<i class="${S.status === 'invisible' ? 'off' : S.status}"></i></div><div class="nm" style="cursor:pointer" title="Click to set custom status" onclick="openStatusPopover(event)" oncontextmenu="memCtx(event,'${me.id}')"><span ${isFounder(me) ? 'data-f' : ''}>${escapeHtml(me.username)}</span><small>${escapeHtml(actText)}</small></div><button class="ib" title="User settings" onclick="settings()">⚙</button>`;
+      const xpInfo = typeof xpLevelInfo === 'function' ? xpLevelInfo() : { level: 1 };
+      const streakDays = typeof xpState === 'function' ? (xpState().streakDays || 1) : 1;
+      $('#me').innerHTML = `<div class="dot" style="cursor:pointer" title="Set custom status" onclick="openStatusPopover(event)" oncontextmenu="memCtx(event,'${me.id}')">${avatarHtml(me, 32)}<i class="${S.status === 'invisible' ? 'off' : S.status}"></i></div><div class="nm" style="cursor:pointer" title="Click to set custom status" onclick="openStatusPopover(event)" oncontextmenu="memCtx(event,'${me.id}')"><span ${isFounder(me) ? 'data-f' : ''}>${escapeHtml(me.username)}</span><small>${escapeHtml(actText)}</small></div><button type="button" class="lvl-pill" data-noico style="flex:none;font-size:10px;padding:2px 6px" title="Levels, Streaks &amp; Quests (🔥 ${streakDays}-day streak)" onclick="openQuestsModal()">Lv${xpInfo.level} · 🔥${streakDays}</button><button class="ib" title="User settings" onclick="settings()">⚙</button>`;
       if (mobPanel === 'you' && typeof renderMobYou === 'function') renderMobYou();
       if (typeof renderMobTabs === 'function') renderMobTabs();
     }
@@ -12663,6 +13490,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
     }
 
     // ---------- Sending and deleting messages ----------
+    let __spamHist = [];
     async function send() {
       const inp = $('#inp'), t = inp.value.trim();
       if (!t || (!curCh && !dmWith && !curGdm)) return;
@@ -12694,13 +13522,41 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       }
       if (cur && curCh && cur.owner_id !== me.id && !can('administrator')) {
         const sm = srvMeta(cur).safety || {};
+        const hitAutomod = (reason, ruleLbl) => {
+          if (sm.automod_log !== false) logAudit('AutoMod Blocked', `${me.username}: ${ruleLbl}`, { channel: curCh.name });
+          return toast(reason);
+        };
         if (sm.block_invites && extractInviteCodes(t).length) {
-          return toast('External server invite links are blocked in this server.');
+          return hitAutomod('External server invite links are blocked in this server.', 'Invite link');
+        }
+        if (sm.block_links && /https?:\/\/\S+/i.test(t)) {
+          return hitAutomod('AutoMod blocked external URLs in this server.', 'External URL');
+        }
+        if (sm.block_mass_mentions && (t.match(/@\S+/g) || []).length >= (sm.max_mentions || 5)) {
+          return hitAutomod('AutoMod blocked mass mentions (too many @pings).', 'Mass mention');
+        }
+        if (sm.max_caps) {
+          const lets = t.replace(/[^a-zA-Z]/g, '');
+          const caps = t.replace(/[^A-Z]/g, '');
+          if (lets.length > 12 && caps.length / lets.length > 0.75) {
+            return hitAutomod('AutoMod blocked excessive ALL-CAPS.', 'Excessive caps');
+          }
+        }
+        if (sm.anti_spam) {
+          const nowTs = Date.now();
+          const lowMsg = t.toLowerCase();
+          __spamHist = __spamHist.filter(x => nowTs - x.ts < 15000);
+          const recentBurst = __spamHist.filter(x => nowTs - x.ts < 7000);
+          const dupCount = __spamHist.filter(x => x.txt === lowMsg).length;
+          if (recentBurst.length >= 4 || dupCount >= 2) {
+            return hitAutomod('AutoMod blocked spam / repeated messages. Slow down!', 'Anti-spam');
+          }
+          __spamHist.push({ ts: nowTs, txt: lowMsg });
         }
         if (sm.blocked_words) {
           const words = sm.blocked_words.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
           const low = t.toLowerCase();
-          if (words.some(w => low.includes(w))) return toast('Message blocked by server Safety Setup.');
+          if (words.some(w => low.includes(w))) return hitAutomod('Message blocked by server Safety Setup.', 'Blocked word');
         }
         if (sm.slowmode > 0) {
           const waitMs = sm.slowmode * 1000 - (Date.now() - (slowLast[curCh.id] || 0));
@@ -12762,6 +13618,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         } else {
           addMsg(data);
         }
+        awardXp(15, 'message');
       }
     }
 
@@ -12879,6 +13736,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
         ? await supabaseClient.from('reactions').delete().eq('id', mine.id)
         : await supabaseClient.from('reactions').insert({ message_id: id, dm: !!dm, emoji, super: !!sup });
       if (error) return toast(error.message);
+      if (!mine) awardXp(5, 'reaction');
       loadReactions();
     }
 
@@ -14850,6 +15708,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
       if (locked) return toast('Messaging is disabled for your role in this channel');
       const items = [
         { ic: '📎', lbl: 'Upload a File / Image', fn: () => $('#file').click() },
+        { ic: '🎤', lbl: 'Record Voice Message', fn: () => toggleVoiceNoteRec() },
         { ic: '🖼️', lbl: 'Send a GIF', fn: () => openPickerTab('gifs') },
         { ic: '🧩', lbl: 'Send a Sticker', fn: () => openPickerTab('stickers') },
         { ic: '📊', lbl: 'Create a Poll', fn: () => openPollModal() },
@@ -15708,7 +16567,7 @@ function tdPrev(k, v) { tdraft[k] = v; applyS(); const b = $('#tdbar'); if (b) b
     // ---------- Servers and channels ----------
     function serverModal() {
       modal(`<h2>Create or join a server</h2><p>Your server is where you and your friends hang out.</p>
-    <label class="f">Server name</label><input class="t" id="sn" placeholder="${escapeHtml(me.username)}'s server"><div class="row"><button class="b" onclick="createServer()">Create</button></div>
+    <label class="f">Server name</label><input class="t" id="sn" placeholder="${escapeHtml(me.username)}'s server"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button type="button" class="b g" data-noico onclick="closeM();openDiscoveryModal()">🧭 Explore Public Servers</button><button class="b" onclick="createServer()">Create</button></div>
     <label class="f">Have an invite link or code?</label><input class="t" id="ic" placeholder="proanchat.com/example or a1b2c3d4"><div class="err" id="merr"></div><div class="row"><button class="b g" onclick="closeM()">Cancel</button><button class="b" onclick="joinServer()">Join server</button></div>`);
     }
 
@@ -17929,6 +18788,9 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
     async function loadBugReports(notify = false) {
       if (!me || !hasTesterAccess()) return;
       bugReportsLoaded = true;
+      if (canManageBadges() && !badgeUsersLoaded && typeof loadBadgeUsers === 'function') {
+        loadBadgeUsers(false).then(() => { if ($('#bug-panel')) $('#bug-panel').outerHTML = testerBugsPageHtml(); }).catch(() => {});
+      }
       const { data, error } = await supabaseClient.rpc('get_bug_reports');
       if (error) {
         const msg = String(error.message || '');
@@ -18039,6 +18901,62 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
       if ($('#bug-panel')) $('#bug-panel').outerHTML = testerBugsPageHtml();
     }
 
+    async function grantBugFinderBadge(targetUid, targetName = 'User', awardMode = 'toggle') {
+      if (!canManageBadges()) return toast('Only Proanfun or the assigned Site Manager can give the Bug Finder badge.');
+      if (!targetUid) return toast('Could not find target user.');
+      let targetProf = badgeUsers.find(u => u.id === targetUid) || members.find(u => u.id === targetUid) || (targetUid === me?.id ? me : null);
+      if (!targetProf && supabaseClient) {
+        try {
+          const { data } = await supabaseClient.from('profiles').select('id,username,avatar_url,badges').eq('id', targetUid).maybeSingle();
+          if (data) targetProf = data;
+        } catch {}
+      }
+      const curList = targetProf ? badgeMgrEditableList(targetProf) : [];
+      const has = curList.includes('bug_finder');
+      if (awardMode === 'give' && has) {
+        toast(`${targetProf?.username || targetName} already has the Bug Finder badge!`);
+        return true;
+      }
+      const next = (awardMode === 'give')
+        ? [...curList, 'bug_finder']
+        : (has ? curList.filter(k => k !== 'bug_finder') : [...curList, 'bug_finder']);
+      const ok = await saveTargetBadges(targetUid, next);
+      if (!ok) return false;
+      const uname = targetProf?.username || targetName || 'user';
+      toast(has && awardMode !== 'give' ? `Removed Bug Finder badge from ${uname}` : `🐞 Gave Bug Finder badge to ${uname}!`);
+      if ($('#modal')?.classList.contains('on') && $('.ppop')) showProfile(targetUid);
+      renderMembers();
+      renderChat(true);
+      return true;
+    }
+
+    async function validateAndAwardBugFinder(reportId, authorUid, authorName = 'Tester') {
+      if (!canAccessManagerTab()) return toast('Only Proanfun or the assigned Site Manager can validate bugs.');
+      const badged = await grantBugFinderBadge(authorUid, authorName, 'give');
+      if (!badged) return;
+      const r = bugReportsList.find(x => String(x.id) === String(reportId));
+      const prevNote = ($('#bug-note-' + reportId)?.value ?? r?.admin_note ?? '').trim();
+      const note = prevNote ? (/validat/i.test(prevNote) ? prevNote : `✅ Validated bug — ${prevNote}`) : '✅ Validated bug — Bug Finder badge awarded!';
+      if (r && !r.local_only && !String(reportId).startsWith('local-')) {
+        const rpcId = Number.isFinite(Number(reportId)) ? Number(reportId) : reportId;
+        const { data, error } = await supabaseClient.rpc('update_bug_report_status', {
+          report_id: rpcId,
+          new_status: 'fixed',
+          new_admin_note: note
+        });
+        if (!error) {
+          bugReportsList = bugReportsList.map(x => String(x.id) === String(reportId) ? { ...x, ...(data || {}), status: 'fixed', admin_note: note } : x);
+        } else {
+          toast(error.message);
+        }
+      } else {
+        const nextLocal = loadLocalBugReports().map(x => String(x.id) === String(reportId) ? { ...x, status: 'fixed', admin_note: note } : x);
+        saveLocalBugReports(nextLocal);
+        bugReportsList = bugReportsList.map(x => String(x.id) === String(reportId) ? { ...x, status: 'fixed', admin_note: note } : x);
+      }
+      if ($('#bug-panel')) $('#bug-panel').outerHTML = testerBugsPageHtml();
+    }
+
     function testerBugsPageHtml() {
       const catLabels = { bug: '🐛 Bug / Glitch', crash: '💥 Crash / Freeze', ui: '🎨 UI / Visual', idea: '💡 Suggestion', security: '🔒 Security' };
       const stLabels = { open: 'Open', investigating: 'Investigating', fixed: 'Fixed', closed: 'Closed' };
@@ -18046,17 +18964,34 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
       const filtered = bugReportsList.filter(r => bugFilterStatus === 'all' || r.status === bugFilterStatus);
       const openCount = bugReportsList.filter(r => r.status === 'open' || r.status === 'investigating').length;
       const fixedCount = bugReportsList.filter(r => r.status === 'fixed').length;
+      const xpInfo = xpLevelInfo();
 
       return `<div id="bug-panel">
         <div class="card2" style="border:1px solid #23a55966;background:#23a5590e;margin-bottom:14px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
             <div>
               <b style="color:#4ade80;font-size:15px">🧪 Tester Bug Reports &amp; Feedback</b>
-              <div class="ts" style="margin-top:3px">Unlocked by the ${renderOneBadge('tester', true)} badge. Report bugs, glitches, crashes, or feature ideas directly to Proanfun.</div>
+              <div class="ts" style="margin-top:3px">Unlocked by the ${renderOneBadge('tester', true)} badge. Validated bugs earn the ${renderOneBadge('bug_finder', true)} badge from Proanfun or the Site Manager.</div>
             </div>
             <span class="mgr-pill" style="background:#23a55926;color:#86efac;border:1px solid #23a55966">${openCount} Active · ${fixedCount} Fixed</span>
           </div>
         </div>
+
+        ${canSetCustomLevel() ? `<div class="card2" data-noico style="border:1px solid #5865f255;background:#5865f212;margin-bottom:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <b>🎛️ Custom Level (Founder / Manager / Tester)</b>
+            <span class="badge" style="background:${xpInfo.isCustom ? '#5865f2' : '#272934'}">${xpInfo.isCustom ? `Active: Lv ${xpInfo.level} (Earned: Lv ${xpInfo.realLevel})` : `Earned: Lv ${xpInfo.level}`}</span>
+          </div>
+          <p class="ts" style="margin:0 0 8px">Set a custom level shown across your profile, user bar, and quests.</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input type="number" class="t" id="bug-custom-lvl" min="1" max="999999" style="width:130px;margin:0" value="${xpInfo.level}" placeholder="e.g. 100" onkeydown="if(event.key==='Enter')setCustomLevel($('#bug-custom-lvl').value)">
+            <button type="button" class="b" onclick="setCustomLevel($('#bug-custom-lvl').value)">Set Level</button>
+            ${xpInfo.isCustom ? `<button type="button" class="b g" onclick="setCustomLevel(null)">Reset to Earned (Lv ${xpInfo.realLevel})</button>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+            ${[50, 100, 250, 500, 999, 9999].map(n => `<button type="button" class="b g" style="padding:3px 9px;font-size:11px" onclick="setCustomLevel(${n})">Lv ${n}</button>`).join('')}
+          </div>
+        </div>` : ''}
 
         ${bugNeedsSql ? `<div class="card2 bdg-sql-warn" style="margin-bottom:14px">
           <b style="color:#f0b132;display:block;margin-bottom:4px">One-time Supabase Setup Required for Live Tester Sync</b>
@@ -18130,12 +19065,16 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
           ${!bugReportsLoaded ? `<p class="ts">Loading bug reports…</p>` : !filtered.length ? `<p class="ts" style="margin:8px 0 0">No ${bugFilterStatus === 'all' ? '' : stLabels[bugFilterStatus].toLowerCase() + ' '}reports yet.</p>` : filtered.map(r => {
             const canDel = isAdmin || (r.user_id === me?.id && r.status === 'open') || r.local_only;
             const authorLabel = r.current_author_name || r.author_name || 'Tester';
+            const authorProf = badgeUsers.find(u => u.id === r.user_id) || members.find(u => u.id === r.user_id) || (r.user_id === me?.id ? me : null);
+            const authorHasBugFinder = Boolean(authorProf && rawOwnedBadges(authorProf).includes('bug_finder'));
+            const isValidated = r.status === 'fixed' && /validat|bug finder/i.test(r.admin_note || '');
             return `<div class="bug-card">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                   <span class="bug-pill ${escapeHtml(r.status || 'open')}">${escapeHtml(stLabels[r.status] || r.status || 'Open')}</span>
                   <span class="bug-sev ${escapeHtml(r.severity || 'medium')}">${escapeHtml(r.severity || 'medium')}</span>
                   <span class="ts" style="margin:0;font-size:12px">${escapeHtml(catLabels[r.category] || r.category || 'Bug')} · ${escapeHtml(r.area || 'General')}</span>
+                  ${authorHasBugFinder && isValidated ? `<span class="bdg bdg-feat bdg-bug" style="font-size:9.5px">🐞 BUG FINDER AWARDED</span>` : ''}
                 </div>
                 <span class="ts" style="margin:0;font-size:11.5px">by <b>${escapeHtml(authorLabel)}</b> · ${r.created_at ? formatDateTime(r.created_at) : 'Just now'}${r.local_only ? ' · Local only' : ''}</span>
               </div>
@@ -18144,13 +19083,14 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
               ${r.screenshot_url ? `<div style="margin-top:8px"><a href="${escapeHtml(r.screenshot_url)}" target="_blank" rel="noopener" style="color:#7dd3fc;font-size:12.5px">🖼️ View Screenshot</a></div>` : ''}
               ${r.env_info ? `<div class="ts" style="margin-top:6px;font-size:11px"><code class="mono">${escapeHtml(r.env_info)}</code></div>` : ''}
               ${r.admin_note ? `<div class="bug-note"><b>Founder / Manager Note:</b> ${escapeHtml(r.admin_note)}</div>` : ''}
-              ${isAdmin && !r.local_only ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;padding-top:8px;border-top:1px solid var(--border)">
-                <select class="t" id="bug-st-${r.id}" style="width:auto;padding:5px 8px;font-size:12px">
+              ${isAdmin ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;padding-top:8px;border-top:1px solid var(--border)">
+                ${!r.local_only ? `<select class="t" id="bug-st-${r.id}" style="width:auto;padding:5px 8px;font-size:12px">
                   ${['open', 'investigating', 'fixed', 'closed'].map(st => `<option value="${st}" ${r.status === st ? 'selected' : ''}>${stLabels[st]}</option>`).join('')}
                 </select>
                 <input class="t" id="bug-note-${r.id}" style="flex:1;min-width:180px;padding:5px 9px;font-size:12px" placeholder="Reply or status note for tester..." value="${escapeHtml(r.admin_note || '')}">
-                <button class="b" style="padding:5px 10px;font-size:12px" onclick="updateBugReport(${r.id})">Save</button>
-                <button class="b r" style="padding:5px 10px;font-size:12px" onclick="deleteBugReport(${r.id})">Delete</button>
+                <button class="b" style="padding:5px 10px;font-size:12px" onclick="updateBugReport(${r.id})">Save</button>` : ''}
+                <button class="b" style="padding:5px 10px;font-size:12px;background:#b45309;color:#fef3c7" onclick="validateAndAwardBugFinder('${escapeHtml(String(r.id))}','${r.user_id}',decodeURIComponent('${encodeURIComponent(authorLabel)}'))">🐞 ${authorHasBugFinder ? 'Validate Bug' : 'Validate & Give Bug Finder'}</button>
+                <button class="b r" style="padding:5px 10px;font-size:12px" onclick="deleteBugReport('${escapeHtml(String(r.id))}')">Delete</button>
               </div>` : canDel ? `<div style="margin-top:8px"><button class="b g" style="padding:4px 9px;font-size:11.5px" onclick="deleteBugReport('${escapeHtml(r.id)}')">Delete</button></div>` : ''}
             </div>`;
           }).join('')}
@@ -18392,6 +19332,16 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
           return await readAndOptimizeImage(file, 512);
         } catch (e) {}
       }
+      if (file.type && file.type.startsWith('audio/') && file.size <= 1.5 * 1024 * 1024) {
+        try {
+          return await new Promise(resolve => {
+            const r = new FileReader();
+            r.onload = () => resolve(typeof r.result === 'string' ? r.result : null);
+            r.onerror = () => resolve(null);
+            r.readAsDataURL(file);
+          });
+        } catch (e) {}
+      }
       return null;
     }
 
@@ -18490,8 +19440,10 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
       if (/\.(png|jpe?g|gif|webp|avif|svg)(\?|$)/i.test(n) || /\.(png|jpe?g|gif|webp|avif|svg)(\?|$)/i.test(m.attachment_url) || /^data:image\//i.test(m.attachment_url)) {
         return `<div><img class="att zoomable" src="${u}" alt="${n}" loading="lazy" onclick="event.stopPropagation();openLightbox(this.src,this.alt)"></div>`;
       }
+      if (/^voice-note/i.test(n) || /^data:audio\//i.test(m.attachment_url) || /\.(mp3|wav|ogg|m4a|opus|aac)(\?|$)/i.test(n)) {
+        return `<div class="voice-note-card" data-noico><div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#e4e4e7">🎙️ Voice Note</div><audio src="${u}" controls preload="metadata"></audio></div>`;
+      }
       if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(n)) return `<div><video class="att" src="${u}" controls preload="metadata"></video></div>`;
-      if (/\.(mp3|wav|ogg|m4a)(\?|$)/i.test(n)) return `<div><audio src="${u}" controls></audio></div>`;
       return `<a class="file" href="${u}" target="_blank" rel="noopener noreferrer">📄 ${n}</a>`;
     }
 
@@ -18590,14 +19542,19 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
         : `${isFriend
           ? `<button class="ppop-cbtn" title="Open DM" onclick="closeM();openDM('${p.id}')">💬</button>`
           : `<button class="ppop-cbtn" title="Add Friend" onclick="quickAdd('${p.id}')">🧑+</button>`}
-          <button class="ppop-cbtn" title="${blk === 'mute' ? 'Unmute User' : 'Soft Mute User'}" onclick="toggleUserBlock('${p.id}','mute');closeM()">${blk === 'mute' ? '🔔' : '🔕'}</button>
+          <button class="ppop-cbtn" title="${blk === 'soft_mute' ? 'Unmute User' : 'Soft Mute User'}" onclick="toggleUserBlock('${p.id}','soft_mute');closeM()">${blk === 'soft_mute' ? '🔔' : '🔕'}</button>
           <button class="ppop-cbtn" title="${blk === 'block' ? 'Unblock User' : 'Block User'}" onclick="toggleUserBlock('${p.id}','block');closeM()">${blk === 'block' ? '✅' : '🚫'}</button>
+          <button class="ppop-cbtn" title="Report User" onclick="openReportModal({type:'user',targetUid:'${p.id}'})">🚩</button>
+          ${canManageBadges() ? `<button class="ppop-cbtn" title="${rawOwnedBadges(p).includes('bug_finder') ? 'Remove Bug Finder Badge' : 'Give Bug Finder Badge'}" onclick="grantBugFinderBadge('${p.id}',decodeURIComponent('${encodeURIComponent(p.username || 'User')}'),'toggle')">🐞</button>` : ''}
           ${cur && can('kick_members') && p.id !== cur.owner_id ? `<button class="ppop-cbtn" title="Kick Member" onclick="quickKickFromPop('${p.id}')">🚪</button>` : ''}`}
         <button class="ppop-cbtn" title="Close" onclick="closeM()">✕</button>
       </div>`;
       const allVisBadges = visibleBadges(p, true);
       const featBadgesHtml = allVisBadges.filter(isFeaturedBadge).map(k => renderOneBadge(k, true)).join('');
       const normBadgesHtml = allVisBadges.filter(k => !isFeaturedBadge(k)).map(k => renderOneBadge(k, false)).join('');
+      const pLvl = p.id === me.id ? xpLevelInfo().level : (typeof stObj === 'object' ? stObj?.xpLevel : null);
+      const pStrk = p.id === me.id ? (xpState().streakDays || 1) : (typeof stObj === 'object' ? stObj?.streakDays : null);
+      const achHtml = achievementsPillsHtml(p, 6);
       const csHtml = cs ? `<div class="ppop-card" style="padding:8px 12px;margin-bottom:8px;display:flex;align-items:center;gap:6px;font-size:13px"><span>${escapeHtml(cs.emoji || '💬')}</span><span style="flex:1">${escapeHtml(cs.text || '')}</span>${cs.link && /^https?:\/\//i.test(cs.link) ? `<a href="${escapeHtml(cs.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand);font-size:12px">🔗 Link</a>` : ''}</div>` : '';
       const conns = (p.id === me.id && (S.connections || []).length) ? `<div class="ppop-card"><div class="ppop-lbl">Connections</div><div class="conn-pills">${S.connections.map(c => `<span class="conn-pill"><b>${escapeHtml(c.type)}</b> ${escapeHtml(c.handle)}</span>`).join('')}</div></div>` : '';
       const rolesSec = (cur && !opts.preview) ? `<div class="ppop-card">
@@ -18617,13 +19574,16 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
             <div class="ppop-av">${avatarDecoHtml(p, 80, fl.deco)}<i class="ppop-st ${stCls}"></i></div>
           </div>
           <h2 class="ppop-name"><span ${rCls} ${isFounder(p) ? 'data-f' : ''}>${escapeHtml(p.username)}</span></h2>
-          <div class="ppop-sub">
+          <div class="ppop-sub" data-noico>
             <span>@${escapeHtml(handle.toLowerCase().replace(/\s+/g, ''))}</span>
             ${fl.pronouns ? `<span>• ${escapeHtml(fl.pronouns)}</span>` : ''}
+            ${pLvl ? `<span class="lvl-pill" ${p.id === me.id ? 'onclick="openQuestsModal()"' : ''}>Lv ${pLvl}</span>` : ''}
+            ${pStrk ? `<span class="streak-pill" ${p.id === me.id ? 'onclick="openQuestsModal()"' : ''}>🔥 ${pStrk}d</span>` : ''}
             ${!opts.preview ? srvTagPill(p.id) : ''}
             ${normBadgesHtml ? `<span class="ppop-badges">${normBadgesHtml}</span>` : ''}
           </div>
           ${featBadgesHtml ? `<div class="ppop-feat-badges">${featBadgesHtml}</div>` : ''}
+          ${achHtml ? `<div class="ppop-card" data-noico style="padding:8px 10px"><div class="ppop-lbl">Earned Achievements</div><div style="display:flex;flex-wrap:wrap;gap:5px">${achHtml}</div></div>` : ''}
           ${csHtml}
           ${!opts.preview ? `<div class="ppop-mutual" id="ppop-mut">🛡️ ${cur ? 'Member of ' + escapeHtml(cur.name) : `${servers.length} Mutual Server${servers.length === 1 ? '' : 's'}`}</div>` : ''}
           ${(p.bio || opts.preview) ? `<div class="ppop-card"><div class="ppop-lbl">About Me</div><div class="ppop-bio">${escapeHtml(p.bio || 'Tell everyone a bit about yourself…')}</div></div>` : ''}
@@ -19738,11 +20698,24 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
           return { key: k, isOwner: false, idx, desc: BADGES[k] ? BADGES[k][1] : (cb ? (cb.title || cb.label || 'Custom Badge') : k) };
         })
       ];
+      const xpInfo = xpLevelInfo();
+      const x = xpState();
+      const achPills = achievementsPillsHtml(me, 12);
+      const earnSec = `<div data-noico style="padding:10px 12px;border-radius:10px;background:#13141a;border:1px solid var(--border);margin-bottom:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div><b>🏆 Level ${xpInfo.level}${xpInfo.isCustom ? ' (Custom)' : ''} · 🔥 ${x.streakDays || 1}-Day Streak</b><div class="ts" style="margin:2px 0 0">${(x.unlocked || []).length} of ${ACHIEVEMENTS.length} quest badges earned</div></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${canSetCustomLevel() ? `<button type="button" class="b" style="padding:5px 10px;font-size:12px" onclick="openQuestsModal()">🎛️ Set Custom Level</button>` : ''}
+            <button type="button" class="b g" style="padding:5px 10px;font-size:12px" onclick="openQuestsModal()">Open Quests</button>
+          </div>
+        </div>
+        ${achPills ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${achPills}</div>` : '<p class="ts" style="margin:6px 0 0">Complete daily check-ins, send voice notes, or explore servers to unlock achievement badges!</p>'}
+      </div>`;
       if (!items.length) {
-        return `<p class="ts" style="margin:0">You haven't been given any badges yet. Once a badge is granted to your account, you can choose whether to wear or hide it here.</p>`;
+        return `${earnSec}<p class="ts" style="margin:0">You haven't been granted any custom staff badges yet. Once a badge is granted to your account, you can choose whether to wear or hide it here.</p>`;
       }
       const wornCount = items.filter(it => !hidden.has('*') && !hidden.has(it.key)).length;
-      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      return `${earnSec}<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
           <span class="ts" style="margin:0">Wearing <b>${wornCount}</b> of <b>${items.length}</b> ${items.length === 1 ? 'badge' : 'badges'} you own.${owned.length > 1 ? ' Drag rows or use arrows to reorder.' : ''}</span>
           <div style="display:flex;gap:6px">
             <button class="b g" style="padding:4px 10px;font-size:12px" ${wornCount === items.length ? 'disabled' : ''} onclick="setAllMyBadgesHidden(false)">Wear All</button>
@@ -21178,7 +22151,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
       if (typeof getSavedBadgeLibrary === 'function') getSavedBadgeLibrary().forEach(pushCustom);
       (me ? [me] : []).concat(typeof allKnownBadgeUsers === 'function' ? allKnownBadgeUsers() : members).forEach(u => rawOwnedBadges(u).forEach(pushCustom));
       if (Array.isArray(BADGE_PRESETS)) BADGE_PRESETS.forEach(p => pushCustom(serializeCustomBadge(p)));
-      const normalBuiltIns = ['site_owner', 'site_manager', 'early_supporter', 'owner', 'og', 'tester'];
+      const normalBuiltIns = ['site_owner', 'site_manager', 'early_supporter', 'bug_finder', 'owner', 'og', 'tester'];
 
       const levelBtn = (item, active) => `<button type="button" class="perk-lvl-card ${active ? 'on' : ''}" onclick="toggleTestTier('${item.key}')">
         ${renderOneBadge(item.key, true)}
@@ -21738,7 +22711,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
             const active = badgeMgrEditableList(target);
             const isSelf = target?.id === me.id;
             const quickEmojis = ['⚡', '🔥', '👑', '💎', '🛡️', '🎮', '✨', '🚀', '🏆', '❤️', '🌟', '🎵', '🎨', '🧪', '🌙', '❄️'];
-            const builtIns = ['site_owner', 'site_manager', 'early_supporter', 'og', 'tester'];
+            const builtIns = ['site_owner', 'site_manager', 'early_supporter', 'bug_finder', 'og', 'tester'];
             const savedLib = getSavedBadgeLibrary();
             const savedSigs = new Set(savedLib.map(r => customBadgeSig(parseCustomBadge(r))));
             const userOnlyCustom = [];
