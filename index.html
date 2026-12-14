@@ -802,9 +802,9 @@
     /* Cookie consent bar & customize modal */
     #cookie-bar {
       position: fixed;
-      right: 20px;
-      bottom: 82px;
-      width: min(460px, calc(100vw - 32px));
+      right: 16px;
+      bottom: 84px;
+      width: min(410px, calc(100vw - 32px));
       z-index: 9;
       display: none;
     }
@@ -885,6 +885,96 @@
         bottom: calc(74px + env(safe-area-inset-bottom));
         width: calc(100vw - 20px);
       }
+    }
+
+    /* Legal & Policies modal + auth footer */
+    .mbox.legal-box {
+      width: min(680px, 100%);
+    }
+
+    .legal-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .legal-tab {
+      background: #ffffff0a;
+      border: 1px solid transparent;
+      color: var(--mute);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .15s;
+    }
+
+    .legal-tab:hover {
+      color: var(--text);
+      background: #ffffff14;
+    }
+
+    .legal-tab.on {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .legal-body {
+      max-height: 58dvh;
+      overflow-y: auto;
+      padding-right: 6px;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--text);
+    }
+
+    .legal-body h3 {
+      margin: 16px 0 6px;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+
+    .legal-body p {
+      margin: 6px 0;
+      color: #d4d4d8;
+    }
+
+    .legal-body ul {
+      margin: 6px 0 10px 18px;
+      padding: 0;
+      color: #d4d4d8;
+    }
+
+    .legal-body li {
+      margin: 4px 0;
+    }
+
+    .legal-meta {
+      font-size: 12px;
+      color: var(--mute);
+      margin-bottom: 10px;
+    }
+
+    .auth-legal {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--mute);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .auth-legal a {
+      color: var(--mute);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .auth-legal a:hover {
+      color: var(--text);
     }
 
     /* Profile card */
@@ -4524,6 +4614,134 @@
         </div>`);
     }
 
+    function normalizeLegalTab(raw) {
+      const k = String(raw || '').trim().toLowerCase();
+      if (k === 'privacy' || k === 'privacypolicy') return 'privacy';
+      if (k === 'refund' || k === 'refunds' || k === 'contact' || k === 'billing') return 'refunds';
+      return 'tos';
+    }
+    function legalDocHtml(tab = 'tos') {
+      const t = normalizeLegalTab(tab);
+      if (t === 'privacy') {
+        return `<div class="legal-meta">Last Updated: December 14, 2026 · Contact: proanfunyt@gmail.com</div>
+          <p>Proanchat (<b>proanchat.com</b>) respects your privacy. This Privacy Policy explains what data we collect, how it is used, and the choices you have.</p>
+          <h3>1. Information We Collect</h3>
+          <ul>
+            <li><b>Account details:</b> Your email address, username, password (stored securely via Supabase Auth), and optional profile details such as bio, avatar, and banner.</li>
+            <li><b>Messages &amp; uploads:</b> Messages, reactions, server memberships, and files you choose to send on Proanchat.</li>
+            <li><b>Technical &amp; session storage:</b> Essential browser storage needed to keep you logged in and protect the service from abuse.</li>
+          </ul>
+          <h3>2. Cookies &amp; Browser Storage</h3>
+          <p>Proanchat uses strictly necessary storage to keep your login session active and remember your cookie choice. Optional storage for theme preferences and faster loading is only used if you accept it, and you can change your choice anytime in <b>Settings → Data &amp; Privacy</b>.</p>
+          <h3>3. How We Use &amp; Share Data</h3>
+          <ul>
+            <li>We use your data strictly to operate Proanchat (chat, voice/video rooms, notifications, moderation, and customer support).</li>
+            <li>We never sell your personal data.</li>
+            <li>Infrastructure is powered by <b>Supabase</b> (authentication, database, and file storage). When paid features are offered, checkout is handled securely by <b>Stripe</b> (Proanchat never stores your full card details).</li>
+          </ul>
+          <h3>4. Minimum Age (13+)</h3>
+          <p>Proanchat is intended for users aged <b>13 and older</b> (or the minimum digital consent age in your country). Users under 18 confirm they have parent or legal guardian permission.</p>
+          <h3>5. Your Rights &amp; Account Deletion</h3>
+          <p>Under UK GDPR and applicable privacy laws, you can access, update, or delete your information at any time. You can permanently delete your account and associated data in <b>Settings → Account → Delete account</b>, or email <b>proanfunyt@gmail.com</b> for help.</p>`;
+      }
+      if (t === 'refunds') {
+        return `<div class="legal-meta">Last Updated: December 14, 2026 · Support: proanfunyt@gmail.com</div>
+          <p>Information about digital purchases, subscriptions, cancellations, and how to contact Proanchat.</p>
+          <h3>1. Digital Purchases &amp; Subscriptions</h3>
+          <p>Optional paid features on Proanchat (such as Proanchat Plus or Supporter perks) are digital services delivered immediately to your account once payment succeeds via Stripe.</p>
+          <h3>2. Cancelling a Subscription</h3>
+          <p>You can cancel any recurring plan before its next renewal date to stop future charges. Your perks stay active until the end of the current paid billing period.</p>
+          <h3>3. Refund Policy</h3>
+          <ul>
+            <li>Because digital perks unlock immediately, standard change-of-mind refunds may not apply after use, except where required by UK/local consumer law.</li>
+            <li>We will gladly review and issue refunds for accidental duplicate charges, billing errors, perks that failed to activate, or unauthorised purchases (including under-18 purchases made without parent/guardian permission).</li>
+            <li>To request a refund or billing help, email <b>proanfunyt@gmail.com</b> within <b>14 days</b> of the charge with your account email, username, and payment date/receipt.</li>
+          </ul>
+          <h3>4. Contact &amp; Parent/Guardian Inquiries</h3>
+          <p>For support, privacy requests, moderation appeals, or parent/guardian inquiries, email <b>proanfunyt@gmail.com</b>.</p>`;
+      }
+      return `<div class="legal-meta">Last Updated: November 29, 2026 · Proanchat (proanchat.com)</div>
+        <p>Welcome to <b>Proanchat</b>! By accessing or using our Proanchat website or app, chat spaces, and services ("the Service"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, please do not use Proanchat.</p>
+        <h3>1. Eligibility &amp; Age Requirement 🔞</h3>
+        <ul>
+          <li>You must be at least <b>13 years old</b> (or the minimum legal age of digital consent in your country) to use Proanchat. If you are under 18, you confirm that you have permission from a parent or legal guardian to use the Service.</li>
+        </ul>
+        <h3>2. Your Account &amp; Security 🔐</h3>
+        <ul>
+          <li>You are responsible for maintaining the security of your account and password.</li>
+          <li>You must provide accurate information when creating an account and must not impersonate others or create accounts for malicious purposes.</li>
+          <li>Proanchat is not liable for any loss or damage resulting from unauthorized access to your account.</li>
+        </ul>
+        <h3>3. Acceptable Use &amp; Conduct 🤝</h3>
+        <p>When using Proanchat, you agree <b>NOT</b> to:</p>
+        <ul>
+          <li>Post, share, or transmit illegal content, hate speech, harassment, threats, doxxing (sharing private personal info), or sexually explicit/NSFW material.</li>
+          <li>Spam, flood chats, send unsolicited advertisements, or distribute malware, viruses, or phishing links.</li>
+          <li>Attempt to hack, exploit bugs, scrape data, reverse-engineer, or disrupt the Proanchat website or servers (including DDoS attacks).</li>
+          <li>Use automated bots or scripts without explicit permission from the Proanchat team.</li>
+        </ul>
+        <h3>4. User-Generated Content 💬</h3>
+        <ul>
+          <li>You retain ownership of the messages, images, and content you post on Proanchat.</li>
+          <li>However, by posting content on the Service, you grant Proanchat a worldwide, non-exclusive, royalty-free license to host, store, display, and transmit your content solely for the purpose of operating and improving the platform.</li>
+          <li>You are solely responsible for the content you share. We reserve the right to remove any content that violates these Terms.</li>
+        </ul>
+        <h3>5. Moderation &amp; Account Termination 🛡️</h3>
+        <ul>
+          <li>We reserve the right to suspend, restrict, or permanently terminate your account and access to Proanchat at any time, with or without notice, if you violate these Terms or pose a risk to the community or platform.</li>
+        </ul>
+        <h3>6. Service Availability &amp; Disclaimer ⚙️</h3>
+        <ul>
+          <li>Proanchat is provided on an "AS IS" and "AS AVAILABLE" basis. We do not guarantee that the website will always be uninterrupted, error-free, or completely secure.</li>
+          <li>We may update, modify, or discontinue features of Proanchat at any time without prior notice.</li>
+        </ul>
+        <h3>7. Limitation of Liability ⚖️</h3>
+        <ul>
+          <li>To the fullest extent permitted by law, Proanchat and its creators shall not be liable for any indirect, incidental, or consequential damages arising from your use of—or inability to use—the platform, or from the conduct of other users.</li>
+        </ul>
+        <h3>8. Changes to These Terms 🔄</h3>
+        <ul>
+          <li>We may update these Terms of Service from time to time. Continued use of Proanchat after changes are posted means you accept the updated Terms.</li>
+        </ul>`;
+    }
+    function openLegalModal(tab = 'tos') {
+      const active = normalizeLegalTab(tab);
+      const titles = { tos: 'Proanchat Terms of Service', privacy: 'Proanchat Privacy Policy', refunds: 'Refunds & Contact' };
+      modal(`<button class="ib mx" onclick="closeM()" title="Close">✕</button>
+        <h2 style="margin-bottom:10px">${titles[active]}</h2>
+        <div class="legal-tabs">
+          <button type="button" class="legal-tab ${active === 'tos' ? 'on' : ''}" onclick="openLegalModal('tos')">Terms of Service</button>
+          <button type="button" class="legal-tab ${active === 'privacy' ? 'on' : ''}" onclick="openLegalModal('privacy')">Privacy Policy</button>
+          <button type="button" class="legal-tab ${active === 'refunds' ? 'on' : ''}" onclick="openLegalModal('refunds')">Refunds &amp; Contact</button>
+        </div>
+        <div class="legal-body">${legalDocHtml(active)}</div>
+        <div style="display:flex;justify-content:flex-end;margin-top:14px">
+          <button type="button" class="b" onclick="closeM()">Close</button>
+        </div>`, 'legal-box');
+    }
+    function legalPrivacyCardHtml() {
+      return `<div class="srow" style="align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px">
+          <b>Terms, Privacy &amp; Refunds</b>
+          <small class="ts" style="display:block;margin-top:2px">Read Proanchat's Terms of Service, Privacy Policy, and refund/contact details.</small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="b g" onclick="openLegalModal('tos')">Terms of Service</button>
+          <button type="button" class="b g" onclick="openLegalModal('privacy')">Privacy Policy</button>
+          <button type="button" class="b g" onclick="openLegalModal('refunds')">Refunds &amp; Contact</button>
+        </div>
+      </div>`;
+    }
+    function checkInitialLegalParam() {
+      try {
+        const sp = new URLSearchParams(location.search);
+        const raw = sp.get('legal') || (['tos', 'terms', 'privacy', 'refund', 'refunds'].includes((sp.get('page') || '').toLowerCase()) ? sp.get('page') : '');
+        if (!raw) return;
+        const tab = normalizeLegalTab(raw);
+        setTimeout(() => openLegalModal(tab), 60);
+      } catch {}
+    }
+
     let S = { ...DEFAULTS };
     if (canUseCookieCategory('preferences')) {
       try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('procord-settings') || '{}') }; } catch (e) {}
@@ -6867,7 +7085,7 @@
         });
       }
     }
-    const APP_BUILD_ID = '2026-12-14-1000';
+    const APP_BUILD_ID = '2026-12-14-1035';
     (function checkForLiveAppUpdate() {
       if (!location.protocol.startsWith('http')) return;
       const bootAt = Date.now();
@@ -7357,6 +7575,8 @@
         history.replaceState({ page: 'download' }, '', u.pathname + u.search + u.hash);
       } catch (e) {}
       setTimeout(() => renderInlineDownloadPage(false), 0);
+    } else {
+      checkInitialLegalParam();
     }
 
     // ---------- Login, sign-up & password reset ----------
@@ -7444,7 +7664,8 @@
      ${mode === 'in' ? `<div class="auth-forgot-row"><button type="button" class="auth-link" onclick="authView('forgot',{prefillEmail:$('#ae')?.value||''})">Reset password?</button></div>` : ''}
      <div class="err" id="aerr"></div><button class="b" data-auth-submit="1" style="width:100%;padding:12px" onclick="doAuth('${mode}')">${mode === 'in' ? 'Log in' : 'Continue'}</button>
      <div id="pwa-auth-slot">${showAuthInst ? `<button type="button" class="b g" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border)" onclick="promptPwaInstall()">📲 Install Proanchat App</button>` : ''}</div>
-     <p style="margin:16px 0 0;color:var(--mute)">${mode === 'in' ? 'Need an account?' : 'Already registered?'} <a href="#" style="color:#ff6b78" onclick="authView('${mode === 'in' ? 'up' : 'in'}',{prefillEmail:$('#ae')?.value||''});return false">${mode === 'in' ? 'Register' : 'Log in'}</a></p></div></div>`;
+     <p style="margin:16px 0 0;color:var(--mute)">${mode === 'in' ? 'Need an account?' : 'Already registered?'} <a href="#" style="color:#ff6b78" onclick="authView('${mode === 'in' ? 'up' : 'in'}',{prefillEmail:$('#ae')?.value||''});return false">${mode === 'in' ? 'Register' : 'Log in'}</a></p>
+     <div class="auth-legal">By continuing, you agree to our <a href="?legal=tos" onclick="openLegalModal('tos');return false">Terms of Service</a> · <a href="?legal=privacy" onclick="openLegalModal('privacy');return false">Privacy Policy</a> · <a href="?legal=refunds" onclick="openLegalModal('refunds');return false">Refunds &amp; Contact</a></div></div></div>`;
       renderCookieBanner();
       if (supabaseClient) {
         checkPlatformAccess(null).then(res => {
@@ -21365,6 +21586,7 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
             <label class="opt" style="border:0"><span><b>Show link &amp; invite embed previews</b><small class="ts">Renders rich server invite cards inside chat.</small></span><input type="checkbox" class="tg" ${S.privacy?.linkPreviews !== false ? 'checked' : ''} onchange="S.privacy.linkPreviews=this.checked;saveS()"></label>
           </div>
           <div class="card2" id="cookie-set-card">${cookiePrivacyCardHtml()}</div>
+          <div class="card2">${legalPrivacyCardHtml()}</div>
           <div class="card2"><div class="srow"><div><b>Export Your Settings</b><small class="ts">Copy a JSON snapshot of your local preferences &amp; profile settings.</small></div><button class="b g" onclick="exportUserSettingsJson()">Copy Snapshot</button></div></div>`],
         messaging: ['Messaging Permissions', `<p class="ts">Manage who can message you directly and send friend requests.</p>
           <div class="card2">
