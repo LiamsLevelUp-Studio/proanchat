@@ -721,6 +721,84 @@
       margin-bottom: 8px;
     }
 
+    .auth-forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .auth-link {
+      background: none;
+      border: 0;
+      padding: 2px 0;
+      color: #ff6b78;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .auth-link:hover {
+      text-decoration: underline;
+    }
+
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pw-wrap .t {
+      padding-right: 54px;
+    }
+
+    .pw-eye {
+      position: absolute;
+      right: 8px;
+      background: #ffffff12;
+      border: 1px solid #ffffff1c;
+      color: var(--mute);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pw-eye:hover {
+      color: var(--text);
+      background: #ffffff1f;
+    }
+
+    .auth-ok-box {
+      background: #23a5591c;
+      border: 1px solid #23a55966;
+      color: #dcfce7;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 14px 0 4px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .auth-ok-box b {
+      display: block;
+      color: #4ade80;
+      margin-bottom: 4px;
+    }
+
+    .auth-pill {
+      display: inline-block;
+      margin: 4px auto 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff0e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
     /* Profile card */
     .ban {
       height: 60px;
@@ -4933,7 +5011,10 @@
         if ($('#emo')) $('#emo').classList.remove('on');
         if ($('#eauto')) $('#eauto').classList.remove('on');
       }
-      if (e.key === 'Enter' && e.target.closest && e.target.closest('#auth')) $('#auth .b').click();
+      if (e.key === 'Enter' && e.target.closest && e.target.closest('#auth')) {
+        const sub = $('#auth [data-auth-submit]') || $('#auth .b');
+        if (sub && !sub.disabled) sub.click();
+      }
       if (!me || activePlatformLock) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -5091,7 +5172,7 @@
     // ---------- Server Invite Links (proanchat.com/example) & Previews ----------
     const INV_CACHE = {};
     const INVITE_DOMAIN = 'https://proanchat.com';
-    const RESERVED_SLUGS = new Set(['index', 'index.html', 'download', 'download.html', 'api', 'assets', 'src', 'public', 'invite', 'login', 'signup', 'app', 'favicon.ico']);
+    const RESERVED_SLUGS = new Set(['index', 'index.html', 'download', 'download.html', 'api', 'assets', 'src', 'public', 'invite', 'login', 'signup', 'reset', 'reset-password', 'forgot-password', 'auth', 'app', 'favicon.ico']);
     const inviteUrl = code => `${INVITE_DOMAIN}/?invite=${encodeURIComponent(code)}`;
     function parseInviteCode(raw) {
       const s = String(raw || '').trim();
@@ -5333,11 +5414,69 @@
       showInviteModal(clean);
     }
 
+    let pwRecoveryMode = false;
+    let pwRecoverySession = null;
+    let pwRecoveryDone = false;
+    let pwRecoveryInitError = '';
+    let pwRecoveryVerifying = false;
+    let pwResetLastEmail = '';
+
+    function cleanRecoveryUrl() {
+      try {
+        const u = new URL(location.href);
+        let changed = false;
+        for (const k of ['reset', 'type', 'token_hash', 'code', 'error', 'error_code', 'error_description']) {
+          if (u.searchParams.has(k)) { u.searchParams.delete(k); changed = true; }
+        }
+        if (/^\/reset(?:-password)?\/?$/i.test(u.pathname)) { u.pathname = '/'; changed = true; }
+        if (u.hash && /(?:access_token|refresh_token|type=recovery|error=|error_code=|error_description=)/i.test(u.hash)) {
+          u.hash = '';
+          changed = true;
+        }
+        if (changed) history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch (e) {}
+    }
+
+    function captureInitialRecoveryState() {
+      try {
+        const sp = new URLSearchParams(location.search);
+        const rawHash = location.hash.startsWith('#') ? location.hash.slice(1) : location.hash;
+        const hp = new URLSearchParams(rawHash);
+        const typeQ = (sp.get('type') || '').toLowerCase();
+        const typeH = (hp.get('type') || '').toLowerCase();
+        const hasResetFlag = sp.get('reset') === '1' || sp.get('page') === 'reset-password' || /^\/reset(?:-password)?\/?$/i.test(location.pathname);
+        const tokenHash = (sp.get('token_hash') || '').trim();
+        const pkceCode = (sp.get('code') || '').trim();
+        const errCode = (hp.get('error_code') || sp.get('error_code') || '').trim();
+        const errDesc = (hp.get('error_description') || sp.get('error_description') || hp.get('error') || sp.get('error') || '').replace(/\+/g, ' ').trim();
+        const looksLikeRecovery = typeQ === 'recovery' || typeH === 'recovery' || hasResetFlag || (errCode === 'otp_expired' && !hp.get('access_token'));
+
+        if (errDesc && (looksLikeRecovery || /expired|invalid|otp/i.test(errDesc))) {
+          pwRecoveryInitError = /expired|invalid/i.test(errDesc)
+            ? 'That password reset link has expired or was already used. Request a new one below.'
+            : errDesc;
+          cleanRecoveryUrl();
+          return { tokenHash: '', hasCode: false, hadError: true };
+        }
+        const hasRecoveryToken = typeH === 'recovery'
+          || (typeQ === 'recovery' && Boolean(tokenHash))
+          || (hasResetFlag && Boolean(pkceCode || hp.get('access_token')));
+        if (hasRecoveryToken || hasResetFlag) {
+          pwRecoveryMode = true;
+          pwRecoveryVerifying = Boolean(hasRecoveryToken);
+        }
+        return { tokenHash: typeQ === 'recovery' ? tokenHash : '', hasCode: Boolean(pkceCode), hadError: false };
+      } catch (e) {
+        return { tokenHash: '', hasCode: false, hadError: false };
+      }
+    }
+
     // ---------- Startup: show setup help, or connect to Supabase ----------
     if (!SB_URL) {
       $('#root').innerHTML = `<div id="auth"><div class="card"><svg class="logo" width="64" height="64"><use href="#logo"/></svg><h1>Almost there</h1><p class="sub">Connect Supabase to start chatting.</p><ol style="line-height:1.8"><li>Create a project at supabase.com</li><li>Run <b>schema.sql</b> in the SQL Editor</li><li>Paste your Project URL and anon key at the top of this file's script</li><li>Auth &gt; Providers &gt; Email: turn off "Confirm email" for quick testing</li></ol></div></div>`;
     }
     else {
+      const recInit = captureInitialRecoveryState();
       let canRealtimeWorker = false;
       try {
         if (typeof Worker !== 'undefined' && typeof Blob !== 'undefined') {
@@ -5356,10 +5495,61 @@
           worker: canRealtimeWorker
         }
       });
+      if (recInit.hadError) authView('forgot');
+      else if (pwRecoveryMode) authView('reset');
+      if (recInit.tokenHash) {
+        supabaseClient.auth.verifyOtp({ token_hash: recInit.tokenHash, type: 'recovery' }).then(({ data, error }) => {
+          pwRecoveryVerifying = false;
+          if (error) {
+            pwRecoveryMode = false;
+            pwRecoveryInitError = 'That password reset link has expired or is invalid. Request a new one below.';
+            cleanRecoveryUrl();
+            authView('forgot');
+          } else {
+            pwRecoverySession = data?.session || pwRecoverySession;
+            cleanRecoveryUrl();
+            authView('reset');
+          }
+        }).catch(() => {
+          pwRecoveryVerifying = false;
+          authView('reset');
+        });
+      }
       supabaseClient.auth.getSession().then(({ data }) => {
+        if (pwRecoveryMode) {
+          pwRecoveryVerifying = false;
+          if (data?.session) {
+            pwRecoverySession = data.session;
+            cleanRecoveryUrl();
+          }
+          authView('reset');
+          return;
+        }
         if (data?.session) start(data.session);
+        else if (recInit.hadError) authView('forgot');
       }).catch(() => {});
-      supabaseClient.auth.onAuthStateChange((_e, s) => setTimeout(() => start(s), 0));
+      supabaseClient.auth.onAuthStateChange((event, s) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          pwRecoveryMode = true;
+          pwRecoveryDone = false;
+          pwRecoveryVerifying = false;
+          pwRecoverySession = s || pwRecoverySession;
+          cleanRecoveryUrl();
+          setTimeout(() => authView('reset'), 0);
+          return;
+        }
+        setTimeout(() => {
+          if (pwRecoveryMode) {
+            if (s) {
+              pwRecoverySession = s;
+              pwRecoveryVerifying = false;
+            }
+            if ($('#auth')) authView('reset');
+            return;
+          }
+          start(s);
+        }, 0);
+      });
     }
 
     async function ensureOfficialServer(session) {
@@ -6064,6 +6254,13 @@
 
     // ---------- After login: build the app shell ----------
     async function start(session) {
+      if (pwRecoveryMode) {
+        if (session) {
+          pwRecoverySession = session;
+          pwRecoveryVerifying = false;
+        }
+        return authView('reset');
+      }
       if (!session) {
         me = null;
         meEmail = '';
@@ -6349,7 +6546,7 @@
         });
       }
     }
-    const APP_BUILD_ID = '2026-12-11-1104';
+    const APP_BUILD_ID = '2026-12-14-0840';
     (function checkForLiveAppUpdate() {
       if (!location.protocol.startsWith('http')) return;
       const bootAt = Date.now();
@@ -6357,6 +6554,7 @@
       let checking = false;
       const runCheck = async (force = false) => {
         if (checking || navigator.onLine === false) return;
+        if (typeof pwRecoveryMode !== 'undefined' && pwRecoveryMode) return;
         const now = Date.now();
         if (!force && now - lastCheckAt < 8000) return;
         checking = true;
@@ -6374,6 +6572,7 @@
           const isInitialWindow = (Date.now() - bootAt) < 15000;
           const isBusy = !isInitialWindow && (
             (typeof inVoice !== 'undefined' && inVoice) ||
+            (typeof pwRecoveryMode !== 'undefined' && pwRecoveryMode) ||
             (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && String(document.activeElement.value || '').trim().length > 0)
           );
           if (isBusy) return;
@@ -6833,15 +7032,90 @@
       setTimeout(() => renderInlineDownloadPage(false), 0);
     }
 
-    // ---------- Login and sign-up ----------
-    function authView(mode = 'in') {
+    // ---------- Login, sign-up & password reset ----------
+    function toggleAuthPwVis(id, btn) {
+      const inp = $('#' + id);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    function authView(mode = 'in', opts = {}) {
+      if (pwRecoveryMode) mode = 'reset';
+      else if (mode === 'in' && pwRecoveryInitError) mode = 'forgot';
+
+      const initErr = pwRecoveryInitError;
+      if (mode === 'forgot' && initErr) pwRecoveryInitError = '';
+      const preEmail = opts?.prefillEmail != null ? String(opts.prefillEmail).trim() : (pwResetLastEmail || '');
+
+      if (mode === 'forgot') {
+        const sent = Boolean(opts?.sentEmail);
+        const sentEmail = opts?.sentEmail || '';
+        $('#root').innerHTML = `<div id="auth"><div class="card">
+          <svg class="logo" width="64" height="64"><use href="#logo"/></svg>
+          <h1>Reset password</h1>
+          <div class="sub">${sent ? 'Check your email for the reset link.' : "Enter your email and we'll send you a password reset link."}</div>
+          ${sent ? `<div class="auth-ok-box">
+            <b>Reset email sent!</b>
+            If an account exists for <b>${escapeHtml(sentEmail)}</b>, we've sent a password reset link. Click the link in your email (check spam/junk if you don't see it) to choose a new password.
+          </div>
+          <div class="err" id="aerr"></div>
+          <button class="b" data-auth-submit="1" style="width:100%;padding:12px;margin-top:8px" onclick="authView('in',{prefillEmail:'${escapeHtml(sentEmail).replace(/'/g, '&#39;')}'})">Back to Log in</button>
+          <p style="margin:14px 0 0;color:var(--mute);text-align:center">Didn't get the email? <a href="#" style="color:#ff6b78" onclick="authView('forgot',{prefillEmail:'${escapeHtml(sentEmail).replace(/'/g, '&#39;')}'});return false">Send again</a></p>`
+          : `<label class="f">Email</label>
+          <input class="t" id="ae" type="email" autocomplete="email" placeholder="you@example.com" value="${escapeHtml(preEmail)}">
+          <div class="err" id="aerr">${escapeHtml(initErr || '')}</div>
+          <button class="b" id="auth-reset-send" data-auth-submit="1" style="width:100%;padding:12px" onclick="requestPasswordReset()">Send Reset Link</button>
+          <p style="margin:16px 0 0;color:var(--mute)">Remembered your password? <a href="#" style="color:#ff6b78" onclick="authView('in',{prefillEmail:$('#ae')?.value||''});return false">Back to Log in</a></p>`}
+        </div></div>`;
+        setTimeout(() => { if (!sent) $('#ae')?.focus(); }, 20);
+        return;
+      }
+
+      if (mode === 'reset') {
+        const recEmail = pwRecoverySession?.user?.email || '';
+        let bodyHtml = '';
+        if (pwRecoveryDone) {
+          bodyHtml = `<h1>Password updated!</h1>
+            <div class="sub">Your password has been changed successfully.</div>
+            <div class="auth-ok-box"><b>You're all set</b>You can continue straight into Proanchat now, or return to the login screen.</div>
+            <button class="b" data-auth-submit="1" style="width:100%;padding:12px;margin-top:12px;background:var(--green)" onclick="completeRecoveryToApp()">Continue to Proanchat</button>
+            <p style="margin:14px 0 0;color:var(--mute);text-align:center"><a href="#" style="color:#ff6b78" onclick="cancelPasswordReset();return false">Back to Log in</a></p>`;
+        } else if (pwRecoveryVerifying && !pwRecoverySession) {
+          bodyHtml = `<h1>Verifying reset link…</h1>
+            <div class="sub">Please wait a moment while we confirm your link.</div>
+            <p style="margin:18px 0 0;color:var(--mute);text-align:center"><a href="#" style="color:#ff6b78" onclick="cancelPasswordReset();return false">Back to Log in</a></p>`;
+        } else if (!pwRecoverySession) {
+          bodyHtml = `<h1>Reset link expired</h1>
+            <div class="sub">This password reset link is missing, expired, or was already used.</div>
+            <button class="b" data-auth-submit="1" style="width:100%;padding:12px;margin-top:14px" onclick="pwRecoveryMode=false;cleanRecoveryUrl();authView('forgot')">Send a New Reset Link</button>
+            <p style="margin:14px 0 0;color:var(--mute);text-align:center"><a href="#" style="color:#ff6b78" onclick="cancelPasswordReset();return false">Back to Log in</a></p>`;
+        } else {
+          bodyHtml = `<h1>Set new password</h1>
+            <div class="sub">Choose a strong new password for your account.</div>
+            ${recEmail ? `<div style="text-align:center"><span class="auth-pill">${escapeHtml(recEmail)}</span></div>` : ''}
+            <label class="f">New Password</label>
+            <div class="pw-wrap"><input class="t" id="ap" type="password" autocomplete="new-password" placeholder="At least 6 characters"><button type="button" class="pw-eye" onclick="toggleAuthPwVis('ap',this)">Show</button></div>
+            <label class="f">Confirm New Password</label>
+            <div class="pw-wrap"><input class="t" id="ap2" type="password" autocomplete="new-password" placeholder="Re-enter your new password"><button type="button" class="pw-eye" onclick="toggleAuthPwVis('ap2',this)">Show</button></div>
+            <div class="err" id="aerr"></div>
+            <button class="b" id="auth-pw-save" data-auth-submit="1" style="width:100%;padding:12px" onclick="finishPasswordReset()">Update Password</button>
+            <p style="margin:16px 0 0;color:var(--mute)"><a href="#" style="color:#ff6b78" onclick="cancelPasswordReset();return false">Cancel &amp; return to Log in</a></p>`;
+        }
+        $('#root').innerHTML = `<div id="auth"><div class="card"><svg class="logo" width="64" height="64"><use href="#logo"/></svg>${bodyHtml}</div></div>`;
+        setTimeout(() => { if (!pwRecoveryDone && pwRecoverySession) $('#ap')?.focus(); }, 20);
+        return;
+      }
+
       const invHtml = pendingInvite ? `<div class="inv-banner"><div class="inv-ico" id="auth-inv-ico">🔗</div><div><b id="auth-inv-title">You've been invited to join a server</b><small id="auth-inv-sub">${mode === 'in' ? 'Log in' : 'Create an account'} to accept invite (${escapeHtml(pendingInvite)})</small></div></div>` : '';
       const showAuthInst = !pwaInstalled && !isPwaStandalone();
       $('#root').innerHTML = `<div id="auth"><div class="card"><svg class="logo" width="64" height="64"><use href="#logo"/></svg><h1>${mode === 'in' ? 'Welcome back!' : 'Create an account'}</h1><div class="sub">${mode === 'in' ? "We're so excited to see you again!" : 'Join a community in seconds.'}</div>${invHtml}
-     ${mode === 'up' ? `<label class="f">Username</label><input class="t" id="au">` : ''}<label class="f">Email</label><input class="t" id="ae" type="email"><label class="f">Password</label><input class="t" id="ap" type="password">
-     <div class="err" id="aerr"></div><button class="b" style="width:100%;padding:12px" onclick="doAuth('${mode}')">${mode === 'in' ? 'Log in' : 'Continue'}</button>
+     ${mode === 'up' ? `<label class="f">Username</label><input class="t" id="au" autocomplete="username">` : ''}<label class="f">Email</label><input class="t" id="ae" type="email" autocomplete="email" value="${escapeHtml(preEmail)}"><label class="f">Password</label><div class="pw-wrap"><input class="t" id="ap" type="password" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}"><button type="button" class="pw-eye" onclick="toggleAuthPwVis('ap',this)">Show</button></div>
+     ${mode === 'in' ? `<div class="auth-forgot-row"><button type="button" class="auth-link" onclick="authView('forgot',{prefillEmail:$('#ae')?.value||''})">Reset password?</button></div>` : ''}
+     <div class="err" id="aerr"></div><button class="b" data-auth-submit="1" style="width:100%;padding:12px" onclick="doAuth('${mode}')">${mode === 'in' ? 'Log in' : 'Continue'}</button>
      <div id="pwa-auth-slot">${showAuthInst ? `<button type="button" class="b g" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border)" onclick="promptPwaInstall()">📲 Install Proanchat App</button>` : ''}</div>
-     <p style="margin:16px 0 0;color:var(--mute)">${mode === 'in' ? 'Need an account?' : 'Already registered?'} <a href="#" style="color:#ff6b78" onclick="authView('${mode === 'in' ? 'up' : 'in'}');return false">${mode === 'in' ? 'Register' : 'Log in'}</a></p></div></div>`;
+     <p style="margin:16px 0 0;color:var(--mute)">${mode === 'in' ? 'Need an account?' : 'Already registered?'} <a href="#" style="color:#ff6b78" onclick="authView('${mode === 'in' ? 'up' : 'in'}',{prefillEmail:$('#ae')?.value||''});return false">${mode === 'in' ? 'Register' : 'Log in'}</a></p></div></div>`;
       if (supabaseClient) {
         checkPlatformAccess(null).then(res => {
           if (res && !res.allowed) enforcePlatformLock(res);
@@ -6855,6 +7129,91 @@
           if (info.member_count != null) $('#auth-inv-sub').textContent = `${info.member_count} Member${info.member_count === 1 ? '' : 's'} · ${mode === 'in' ? 'Log in' : 'Sign up'} to join`;
         });
       }
+    }
+
+    async function requestPasswordReset() {
+      const email = ($('#ae')?.value || '').trim();
+      const err = $('#aerr');
+      const btn = $('#auth-reset-send');
+      if (err) { err.style.color = ''; err.textContent = ''; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (err) err.textContent = 'Enter a valid email address.';
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+      try {
+        const redirectTo = location.protocol.startsWith('http') ? `${location.origin}/?reset=1` : undefined;
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, redirectTo ? { redirectTo } : undefined);
+        if (error) {
+          if (err) err.textContent = error.message || 'Could not send reset email.';
+          if (btn) { btn.disabled = false; btn.textContent = 'Send Reset Link'; }
+          return;
+        }
+        pwResetLastEmail = email;
+        authView('forgot', { sentEmail: email });
+      } catch (e) {
+        if (err) err.textContent = e?.message || 'Could not send reset email.';
+        if (btn) { btn.disabled = false; btn.textContent = 'Send Reset Link'; }
+      }
+    }
+
+    async function finishPasswordReset() {
+      const p1 = $('#ap')?.value || '';
+      const p2 = $('#ap2')?.value || '';
+      const err = $('#aerr');
+      const btn = $('#auth-pw-save');
+      if (err) { err.style.color = ''; err.textContent = ''; }
+      if (p1.length < 6) {
+        if (err) err.textContent = 'Password must be at least 6 characters.';
+        return;
+      }
+      if (p1 !== p2) {
+        if (err) err.textContent = 'Passwords do not match.';
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Updating…'; }
+      try {
+        const { data, error } = await supabaseClient.auth.updateUser({ password: p1 });
+        if (error) {
+          if (err) err.textContent = error.message || 'Could not update password.';
+          if (btn) { btn.disabled = false; btn.textContent = 'Update Password'; }
+          return;
+        }
+        if (data?.user && pwRecoverySession) pwRecoverySession.user = data.user;
+        pwRecoveryDone = true;
+        cleanRecoveryUrl();
+        toast('Password updated!');
+        authView('reset');
+      } catch (e) {
+        if (err) err.textContent = e?.message || 'Could not update password.';
+        if (btn) { btn.disabled = false; btn.textContent = 'Update Password'; }
+      }
+    }
+
+    async function completeRecoveryToApp() {
+      pwRecoveryMode = false;
+      pwRecoveryDone = false;
+      pwRecoveryVerifying = false;
+      cleanRecoveryUrl();
+      let sess = pwRecoverySession;
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        if (data?.session) sess = data.session;
+      } catch {}
+      pwRecoverySession = null;
+      if (sess) start(sess);
+      else authView('in');
+    }
+
+    async function cancelPasswordReset() {
+      pwRecoveryMode = false;
+      pwRecoveryDone = false;
+      pwRecoveryVerifying = false;
+      pwRecoverySession = null;
+      pwRecoveryInitError = '';
+      cleanRecoveryUrl();
+      try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch {}
+      authView('in');
     }
 
     async function doAuth(mode) {
