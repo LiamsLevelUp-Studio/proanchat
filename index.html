@@ -799,6 +799,44 @@
       font-weight: 600;
     }
 
+    .mfa-qr-box {
+      background: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      width: 160px;
+      height: 160px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 4px 16px #00000040;
+    }
+
+    .mfa-qr-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .mfa-code-in {
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.35em;
+      padding: 12px 14px;
+    }
+
+    .mfa-secret-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 6px 0;
+    }
+
     /* Cookie consent bar & customize modal */
     #cookie-bar {
       position: fixed;
@@ -4600,7 +4638,7 @@
       const existing = getCookieConsent();
       const inApp = Boolean($('#app') && typeof me !== 'undefined' && me?.id);
       const inAuthRecovery = typeof pwRecoveryMode !== 'undefined' && pwRecoveryMode;
-      const isResetForgot = !!$('#auth-reset-send') || !!$('#auth-pw-save');
+      const isResetForgot = !!$('#auth-reset-send') || !!$('#auth-pw-save') || !!$('#auth-mfa-btn');
       if (!inApp || existing || inAuthRecovery || isResetForgot) {
         bar.classList.remove('on', 'in-app');
         bar.innerHTML = '';
@@ -6399,6 +6437,7 @@
     function closeM() {
       const m = $('#modal');
       if (m) m.classList.remove('on', 'sheet-mode');
+      if (typeof resolveMfaStepUp === 'function') resolveMfaStepUp(false);
     }
 
     function theme(t) {
@@ -6655,7 +6694,10 @@
     let pwRecoveryDone = false;
     let pwRecoveryInitError = '';
     let pwRecoveryVerifying = false;
+    let pwRecoveryMfa = null;
     let pwResetLastEmail = '';
+    let pendingMfaState = null;
+    let mfaStepUpResolve = null;
 
     function cleanRecoveryUrl() {
       try {
@@ -7522,12 +7564,31 @@
         me = null;
         meEmail = '';
         startingSessionUid = null;
+        pendingMfaState = null;
         if (activePlatformLock) return;
         return authView();
       }
       if ((me && me.id === session.user.id && $('#app')) || startingSessionUid === session.user.id)
         return;
       startingSessionUid = session.user.id;
+      const mfaGate = await getMfaGateStatus(session);
+      if (mfaGate.required) {
+        startingSessionUid = null;
+        const alreadyShown = pendingMfaState?.session?.user?.id === session.user.id && $('#auth-mfa-btn')?.dataset?.uid === session.user.id;
+        pendingMfaState = {
+          session,
+          factors: mfaGate.factors,
+          factorId: pendingMfaState?.session?.user?.id === session.user.id && pendingMfaState?.factorId
+            ? pendingMfaState.factorId
+            : mfaGate.factors[0].id,
+          email: session.user?.email || '',
+          busy: false,
+          lastFailedCode: pendingMfaState?.session?.user?.id === session.user.id ? (pendingMfaState?.lastFailedCode || '') : ''
+        };
+        if (!alreadyShown) authView('mfa');
+        return;
+      }
+      pendingMfaState = null;
       warmProfileSnapshot();
       loadRecentAlerts(session.user.id);
       meEmail = (session.user?.email || '').trim().toLowerCase();
@@ -7809,7 +7870,7 @@
         });
       }
     }
-    const APP_BUILD_ID = '2026-12-14-1210';
+    const APP_BUILD_ID = '2026-12-15-1445';
     (function checkForLiveAppUpdate() {
       if (!location.protocol.startsWith('http')) return;
       const bootAt = Date.now();
@@ -8314,11 +8375,35 @@
 
     function authView(mode = 'in', opts = {}) {
       if (pwRecoveryMode) mode = 'reset';
+      else if (pendingMfaState && mode !== 'forgot' && mode !== 'reset') mode = 'mfa';
       else if (mode === 'in' && pwRecoveryInitError) mode = 'forgot';
 
       const initErr = pwRecoveryInitError;
       if (mode === 'forgot' && initErr) pwRecoveryInitError = '';
       const preEmail = opts?.prefillEmail != null ? String(opts.prefillEmail).trim() : (pwResetLastEmail || '');
+
+      if (mode === 'mfa') {
+        const mfaEmail = pendingMfaState?.email || '';
+        const factors = pendingMfaState?.factors || [];
+        const facPicker = factors.length > 1
+          ? `<label class="f">Authenticator</label><select class="t" id="amfa-fac" onchange="if(pendingMfaState)pendingMfaState.factorId=this.value">${factors.map(f => `<option value="${escapeHtml(f.id)}" ${f.id === pendingMfaState?.factorId ? 'selected' : ''}>${escapeHtml(f.friendly_name || 'Authenticator App')}</option>`).join('')}</select>`
+          : '';
+        $('#root').innerHTML = `<div id="auth"><div class="card">
+          <svg class="logo" width="64" height="64"><use href="#logo"/></svg>
+          <h1>Two-Factor Authentication</h1>
+          <div class="sub">Enter the 6-digit code from your authenticator app to finish logging in.</div>
+          ${mfaEmail ? `<div style="text-align:center"><span class="auth-pill">${escapeHtml(mfaEmail)}</span></div>` : ''}
+          ${facPicker}
+          <label class="f">Authentication Code</label>
+          <input class="t mfa-code-in" id="amfa" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" oninput="onMfaLoginInput(this)">
+          <div class="err" id="aerr"></div>
+          <button class="b" id="auth-mfa-btn" data-uid="${escapeHtml(pendingMfaState?.session?.user?.id || '')}" data-auth-submit="1" style="width:100%;padding:12px" onclick="verifyMfaLogin()">Verify &amp; Log in</button>
+          <p style="margin:16px 0 0;color:var(--mute);text-align:center"><a href="#" style="color:#ff6b78" onclick="cancelMfaLogin();return false">Cancel &amp; use a different account</a></p>
+        </div></div>`;
+        renderCookieBanner();
+        setTimeout(() => { $('#amfa')?.focus(); }, 20);
+        return;
+      }
 
       if (mode === 'forgot') {
         const sent = Boolean(opts?.sentEmail);
@@ -8371,6 +8456,10 @@
             <div class="pw-wrap"><input class="t" id="ap" type="password" autocomplete="new-password" placeholder="At least 6 characters"><button type="button" class="pw-eye" onclick="toggleAuthPwVis('ap',this)">Show</button></div>
             <label class="f">Confirm New Password</label>
             <div class="pw-wrap"><input class="t" id="ap2" type="password" autocomplete="new-password" placeholder="Re-enter your new password"><button type="button" class="pw-eye" onclick="toggleAuthPwVis('ap2',this)">Show</button></div>
+            <div id="rec-mfa-wrap" style="display:${pwRecoveryMfa ? 'block' : 'none'}">
+              <label class="f">2FA Authenticator Code</label>
+              <input class="t mfa-code-in" id="rec-mfa-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" oninput="this.value=this.value.replace(/\\D+/g,'').slice(0,6)">
+            </div>
             <div class="err" id="aerr"></div>
             <button class="b" id="auth-pw-save" data-auth-submit="1" style="width:100%;padding:12px" onclick="finishPasswordReset()">Update Password</button>
             <p style="margin:16px 0 0;color:var(--mute)"><a href="#" style="color:#ff6b78" onclick="cancelPasswordReset();return false">Cancel &amp; return to Log in</a></p>`;
@@ -8448,6 +8537,34 @@
       }
       if (btn) { btn.disabled = true; btn.textContent = 'Updating…'; }
       try {
+        const mfaGate = await getMfaGateStatus(pwRecoverySession);
+        if (mfaGate.required) {
+          pwRecoveryMfa = mfaGate;
+          const wrap = $('#rec-mfa-wrap');
+          const codeEl = $('#rec-mfa-code');
+          if (wrap && wrap.style.display === 'none') {
+            wrap.style.display = 'block';
+            if (err) err.textContent = '2FA is enabled on this account. Enter your 6-digit authenticator code to continue.';
+            if (btn) { btn.disabled = false; btn.textContent = 'Verify 2FA & Update Password'; }
+            setTimeout(() => codeEl?.focus(), 20);
+            return;
+          }
+          const code = (codeEl?.value || '').replace(/\D+/g, '');
+          if (!/^\d{6}$/.test(code)) {
+            if (err) err.textContent = 'Enter your 6-digit authenticator code.';
+            if (btn) { btn.disabled = false; btn.textContent = 'Verify 2FA & Update Password'; }
+            codeEl?.focus();
+            return;
+          }
+          const fid = mfaGate.factors[0]?.id;
+          const { error: mfaErr } = await supabaseClient.auth.mfa.challengeAndVerify({ factorId: fid, code });
+          if (mfaErr) {
+            if (err) err.textContent = mfaErr.message || 'Invalid 2FA code.';
+            if (btn) { btn.disabled = false; btn.textContent = 'Verify 2FA & Update Password'; }
+            codeEl?.select();
+            return;
+          }
+        }
         const { data, error } = await supabaseClient.auth.updateUser({ password: p1 });
         if (error) {
           if (err) err.textContent = error.message || 'Could not update password.';
@@ -8455,6 +8572,7 @@
           return;
         }
         if (data?.user && pwRecoverySession) pwRecoverySession.user = data.user;
+        pwRecoveryMfa = null;
         pwRecoveryDone = true;
         cleanRecoveryUrl();
         toast('Password updated!');
@@ -8469,6 +8587,7 @@
       pwRecoveryMode = false;
       pwRecoveryDone = false;
       pwRecoveryVerifying = false;
+      pwRecoveryMfa = null;
       cleanRecoveryUrl();
       let sess = pwRecoverySession;
       try {
@@ -8485,8 +8604,74 @@
       pwRecoveryDone = false;
       pwRecoveryVerifying = false;
       pwRecoverySession = null;
+      pwRecoveryMfa = null;
       pwRecoveryInitError = '';
       cleanRecoveryUrl();
+      try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch {}
+      authView('in');
+    }
+
+    function onMfaLoginInput(inp) {
+      const clean = (inp.value || '').replace(/\D+/g, '').slice(0, 6);
+      if (inp.value !== clean) inp.value = clean;
+      const err = $('#aerr');
+      if (err) err.textContent = '';
+      if (clean.length === 6 && pendingMfaState && !pendingMfaState.busy && clean !== pendingMfaState.lastFailedCode) {
+        verifyMfaLogin();
+      }
+    }
+
+    async function verifyMfaLogin() {
+      if (!pendingMfaState || pendingMfaState.busy) return;
+      const inp = $('#amfa');
+      const err = $('#aerr');
+      const btn = $('#auth-mfa-btn');
+      const code = (inp?.value || '').replace(/\D+/g, '');
+      if (err) err.textContent = '';
+      if (!/^\d{6}$/.test(code)) {
+        if (err) err.textContent = 'Enter a 6-digit code from your authenticator app.';
+        inp?.focus();
+        return;
+      }
+      const fid = $('#amfa-fac')?.value || pendingMfaState.factorId || pendingMfaState.factors?.[0]?.id;
+      if (!fid) {
+        if (err) err.textContent = 'No verified authenticator factor found.';
+        return;
+      }
+      pendingMfaState.busy = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'Verifying…'; }
+      try {
+        const { error } = await supabaseClient.auth.mfa.challengeAndVerify({ factorId: fid, code });
+        if (error) {
+          pendingMfaState.busy = false;
+          pendingMfaState.lastFailedCode = code;
+          if (err) err.textContent = /invalid|expired|totp/i.test(error.message || '')
+            ? 'Invalid or expired 6-digit code. Check your authenticator app and try again.'
+            : (error.message || 'Verification failed.');
+          if (btn) { btn.disabled = false; btn.textContent = 'Verify & Log in'; }
+          setTimeout(() => { inp?.focus(); inp?.select(); }, 10);
+          return;
+        }
+        const { data: sessData } = await supabaseClient.auth.getSession();
+        pendingMfaState = null;
+        if (sessData?.session) {
+          await start(sessData.session);
+        }
+      } catch (e) {
+        if (pendingMfaState) {
+          pendingMfaState.busy = false;
+          pendingMfaState.lastFailedCode = code;
+        }
+        if (err) err.textContent = e?.message || 'Could not verify 2FA code.';
+        if (btn) { btn.disabled = false; btn.textContent = 'Verify & Log in'; }
+      }
+    }
+
+    async function cancelMfaLogin() {
+      pendingMfaState = null;
+      me = null;
+      meEmail = '';
+      startingSessionUid = null;
       try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch {}
       authView('in');
     }
@@ -19707,6 +19892,8 @@ GRANT EXECUTE ON FUNCTION public.delete_bug_report(bigint) TO authenticated;`;
       badgeUsers = []; badgeUsersLoaded = false; badgeTargetId = null; badgeUserQ = ''; badgeNeedsSql = false;
       mgrDash = null; mgrLoaded = false; mgrTargetId = null; mgrUserQ = ''; mgrManualEmail = ''; mgrManualIp = ''; mgrReason = '';
       activePlatformLock = null;
+      pendingMfaState = null;
+      __mfaEnroll = null;
       platformAccess = { allowed: true, status: 'ok', is_owner: false, is_manager: false, manager_id: null, current_ip: null, warning: null };
       updateTabBadge();
       if ($('#mob-tabs')) $('#mob-tabs').innerHTML = '';
@@ -21921,6 +22108,128 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
     }
 
     let __mfaEnroll = null;
+
+    function mfaQrImgSrc(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (s.startsWith('data:image/svg+xml')) {
+        const comma = s.indexOf(',');
+        if (comma !== -1) {
+          const meta = s.slice(0, comma);
+          const payload = s.slice(comma + 1);
+          if (!/;base64$/i.test(meta)) {
+            let svg = payload;
+            if (/%[0-9a-fA-F]{2}/.test(payload) && !payload.trim().startsWith('<')) {
+              try { svg = decodeURIComponent(payload); } catch {}
+            }
+            return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+          }
+        }
+        return s;
+      }
+      if (s.startsWith('<svg')) {
+        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(s)}`;
+      }
+      if (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(s)) return s;
+      return '';
+    }
+
+    async function getMfaGateStatus(session) {
+      if (!supabaseClient?.auth?.mfa || !session) return { required: false, currentLevel: null, nextLevel: null, factors: [] };
+      try {
+        const { data: aalData } = await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+        let currentLevel = aalData?.currentLevel || null;
+        let nextLevel = aalData?.nextLevel || null;
+        let verifiedTotp = (session?.user?.factors || []).filter(f => f.factor_type === 'totp' && f.status === 'verified');
+        if (nextLevel === 'aal2' || verifiedTotp.length > 0) {
+          const { data: facData } = await supabaseClient.auth.mfa.listFactors();
+          if (facData?.totp) verifiedTotp = facData.totp.filter(f => f.status === 'verified');
+          if (verifiedTotp.length > 0) nextLevel = 'aal2';
+        }
+        const required = nextLevel === 'aal2' && currentLevel !== 'aal2' && verifiedTotp.length > 0;
+        return { required, currentLevel, nextLevel, factors: verifiedTotp };
+      } catch (e) {
+        return { required: false, currentLevel: null, nextLevel: null, factors: [] };
+      }
+    }
+
+    let mfaStepUpFactorId = null;
+    function resolveMfaStepUp(ok) {
+      const r = mfaStepUpResolve;
+      mfaStepUpResolve = null;
+      mfaStepUpFactorId = null;
+      if (typeof r === 'function') r(Boolean(ok));
+    }
+
+    async function requireMfaStepUp(title, subtitle) {
+      try {
+        const { data } = await supabaseClient.auth.mfa.listFactors();
+        const verified = (data?.totp || []).filter(f => f.status === 'verified');
+        if (!verified.length) return true;
+        const fid = verified[0].id;
+        return await new Promise(resolve => {
+          resolveMfaStepUp(false);
+          mfaStepUpResolve = resolve;
+          mfaStepUpFactorId = fid;
+          modal(`
+            <h2>🔐 ${escapeHtml(title || 'Two-Factor Verification')}</h2>
+            <p class="ts" style="margin:6px 0 12px">${escapeHtml(subtitle || 'Enter the 6-digit code from your authenticator app to continue.')}</p>
+            <label class="f" style="margin-top:0">6-Digit Code</label>
+            <input class="t mfa-code-in" id="mfa-step-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000"
+              oninput="this.value=this.value.replace(/\\D+/g,'').slice(0,6);if($('#mfa-step-err'))$('#mfa-step-err').textContent=''"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();submitMfaStepUp();}">
+            <div class="err" id="mfa-step-err"></div>
+            <div class="row">
+              <button class="b g" onclick="closeM()">Cancel</button>
+              <button class="b" id="mfa-step-btn" onclick="submitMfaStepUp()">Verify</button>
+            </div>
+          `);
+          setTimeout(() => $('#mfa-step-code')?.focus(), 25);
+        });
+      } catch (e) {
+        return true;
+      }
+    }
+
+    async function submitMfaStepUp() {
+      const fid = mfaStepUpFactorId;
+      const inp = $('#mfa-step-code');
+      const err = $('#mfa-step-err');
+      const btn = $('#mfa-step-btn');
+      const code = (inp?.value || '').replace(/\D+/g, '');
+      if (err) err.textContent = '';
+      if (!fid) return resolveMfaStepUp(false);
+      if (!/^\d{6}$/.test(code)) {
+        if (err) err.textContent = 'Enter a 6-digit authenticator code.';
+        inp?.focus();
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Verifying…'; }
+      try {
+        const { error } = await supabaseClient.auth.mfa.challengeAndVerify({ factorId: fid, code });
+        if (error) {
+          if (err) err.textContent = error.message || 'Invalid 6-digit code.';
+          if (btn) { btn.disabled = false; btn.textContent = 'Verify'; }
+          inp?.select();
+          return;
+        }
+        const r = mfaStepUpResolve;
+        mfaStepUpResolve = null;
+        mfaStepUpFactorId = null;
+        closeM();
+        if (typeof r === 'function') r(true);
+      } catch (e) {
+        if (err) err.textContent = e?.message || 'Verification failed.';
+        if (btn) { btn.disabled = false; btn.textContent = 'Verify'; }
+      }
+    }
+
+    function copyMfaSecret() {
+      if (!__mfaEnroll?.totp?.secret) return;
+      copyText(__mfaEnroll.totp.secret);
+      toast('Setup key copied!');
+    }
+
     async function loadMfaSection() {
       const slot = $('#mfa-slot');
       if (!slot) return;
@@ -21929,18 +22238,33 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
         if (error) { slot.innerHTML = `<p class="ts">2FA unavailable: ${escapeHtml(error.message)}</p>`; return; }
         const totp = (data?.totp || []).filter(f => f.status === 'verified');
         if (totp.length) {
-          slot.innerHTML = `<div class="srow"><div><b style="color:var(--green)">✓ Two-Factor Authentication Enabled</b><small class="ts" style="display:block">Authenticator App (${escapeHtml(totp[0].friendly_name || 'TOTP')})</small></div><button class="b r" onclick="disableMfa('${totp[0].id}')">Disable 2FA</button></div>`;
+          __mfaEnroll = null;
+          slot.innerHTML = `<div class="srow"><div><b style="color:var(--green)">✓ Two-Factor Authentication Enabled</b><small class="ts" style="display:block">Authenticator App (${escapeHtml(totp[0].friendly_name || 'TOTP')}) · Required on login &amp; sensitive account actions</small></div><button class="b r" onclick="disableMfa('${totp[0].id}')">Disable 2FA</button></div>`;
         } else if (__mfaEnroll) {
-          slot.innerHTML = `<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-            <div style="background:#fff;padding:8px;border-radius:8px;width:148px;height:148px">${__mfaEnroll.totp.qr_code}</div>
-            <div style="flex:1;min-width:200px">
+          const qrSrc = mfaQrImgSrc(__mfaEnroll.totp?.qr_code);
+          slot.innerHTML = `<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+            <div class="mfa-qr-box">${qrSrc ? `<img src="${escapeHtml(qrSrc)}" alt="2FA QR Code">` : '<span style="color:#111;font-size:12px;text-align:center">Use key on right</span>'}</div>
+            <div style="flex:1;min-width:220px">
               <b>Scan QR Code in Authenticator App</b>
-              <p class="ts" style="margin:4px 0">Or enter secret: <code class="mono">${escapeHtml(__mfaEnroll.totp.secret)}</code></p>
-              <div style="display:flex;gap:8px;margin-top:8px"><input class="t" id="mfa-code" maxlength="6" placeholder="6-digit code"><button class="b" onclick="verifyMfaEnroll()">Verify & Enable</button></div>
+              <small class="ts" style="display:block;margin-top:2px">Use Google Authenticator, Authy, 1Password, or Apple Passwords.</small>
+              <div class="mfa-secret-row">
+                <span class="ts">Setup key:</span>
+                <code class="mono" style="user-select:all;padding:3px 7px;border-radius:6px;background:#ffffff10">${escapeHtml(__mfaEnroll.totp?.secret || '')}</code>
+                <button type="button" class="b g" style="padding:4px 10px;font-size:12px" onclick="copyMfaSecret()">Copy</button>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+                <input class="t" id="mfa-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" style="max-width:150px;font-family:ui-monospace,monospace;letter-spacing:0.2em;text-align:center;font-weight:700"
+                  oninput="this.value=this.value.replace(/\\D+/g,'').slice(0,6);if($('#mfa-err'))$('#mfa-err').textContent=''"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();verifyMfaEnroll();}">
+                <button class="b" id="mfa-verify-btn" onclick="verifyMfaEnroll()">Verify &amp; Enable</button>
+                <button class="b g" onclick="cancelMfaEnroll()">Cancel</button>
+              </div>
+              <div class="err" id="mfa-err" style="min-height:16px;margin-top:6px"></div>
             </div>
           </div>`;
+          setTimeout(() => $('#mfa-code')?.focus(), 20);
         } else {
-          slot.innerHTML = `<div class="srow"><div><b>Two-Factor Authentication (TOTP)</b><small class="ts" style="display:block">Protect your account with Google Authenticator, Authy, or 1Password.</small></div><button class="b" onclick="startMfaEnroll()">Enable 2FA</button></div>`;
+          slot.innerHTML = `<div class="srow"><div><b>Two-Factor Authentication (TOTP)</b><small class="ts" style="display:block">Protect your account with Google Authenticator, Authy, 1Password, or Apple Passwords.</small></div><button class="b" id="mfa-start-btn" onclick="startMfaEnroll()">Enable 2FA</button></div>`;
         }
       } catch (e) {
         slot.innerHTML = '<p class="ts">Two-Factor Authentication ready on Supabase Cloud projects.</p>';
@@ -21948,23 +22272,65 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
     }
 
     async function startMfaEnroll() {
-      const { data, error } = await supabaseClient.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Proanchat Authenticator' });
-      if (error) return toast(error.message);
-      __mfaEnroll = data;
+      const btn = $('#mfa-start-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Setting up…'; }
+      try {
+        const { data: existing } = await supabaseClient.auth.mfa.listFactors();
+        const stale = (existing?.totp || []).filter(f => f.status !== 'verified');
+        for (const f of stale) {
+          await supabaseClient.auth.mfa.unenroll({ factorId: f.id }).catch(() => {});
+        }
+        let res = await supabaseClient.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Proanchat Authenticator', issuer: 'Proanchat' });
+        if (res.error && /issuer/i.test(res.error.message || '')) {
+          res = await supabaseClient.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Proanchat Authenticator' });
+        }
+        if (res.error) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Enable 2FA'; }
+          return toast(res.error.message);
+        }
+        __mfaEnroll = res.data;
+        loadMfaSection();
+      } catch (e) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Enable 2FA'; }
+        toast(e?.message || 'Could not start 2FA setup');
+      }
+    }
+
+    async function cancelMfaEnroll() {
+      if (__mfaEnroll?.id) {
+        await supabaseClient.auth.mfa.unenroll({ factorId: __mfaEnroll.id }).catch(() => {});
+      }
+      __mfaEnroll = null;
       loadMfaSection();
     }
 
     async function verifyMfaEnroll() {
-      const code = ($('#mfa-code')?.value || '').trim();
-      if (!code || !__mfaEnroll) return;
+      const code = ($('#mfa-code')?.value || '').replace(/\D+/g, '');
+      const err = $('#mfa-err');
+      const btn = $('#mfa-verify-btn');
+      if (err) err.textContent = '';
+      if (!__mfaEnroll) return;
+      if (!/^\d{6}$/.test(code)) {
+        if (err) err.textContent = 'Enter the 6-digit code from your authenticator app.';
+        $('#mfa-code')?.focus();
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Verifying…'; }
       const { error } = await supabaseClient.auth.mfa.challengeAndVerify({ factorId: __mfaEnroll.id, code });
-      if (error) return toast(error.message);
+      if (error) {
+        if (err) err.textContent = error.message || 'Invalid 6-digit code.';
+        if (btn) { btn.disabled = false; btn.textContent = 'Verify & Enable'; }
+        $('#mfa-code')?.select();
+        return;
+      }
       __mfaEnroll = null;
       toast('Two-Factor Authentication enabled!');
       loadMfaSection();
     }
 
     async function disableMfa(fid) {
+      const ok = await requireMfaStepUp('Disable Two-Factor Authentication', 'Enter a 6-digit code from your authenticator app to confirm turning off 2FA.');
+      if (!ok) return;
       const { error } = await supabaseClient.auth.mfa.unenroll({ factorId: fid });
       if (error) return toast(error.message);
       toast('Two-Factor Authentication removed');
@@ -23029,7 +23395,11 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
 
     async function changePw() {
       const p = $('#np').value;
+      const err = $('#serr');
+      if (err) err.textContent = '';
       if (p.length < 6) return $('#serr').textContent = 'Password must be at least 6 characters.';
+      const ok = await requireMfaStepUp('Confirm Password Change', 'Enter a 6-digit code from your authenticator app before changing your password.');
+      if (!ok) return;
       const { error } = await supabaseClient.auth.updateUser({ password: p });
       if (error) return $('#serr').textContent = error.message;
       $('#np').value = ''; toast('Password updated');
@@ -23041,8 +23411,15 @@ GRANT EXECUTE ON FUNCTION public.set_my_badge_loadout(text[], text[]) TO authent
 
     async function deleteAccount() {
       if ($('#dc').value.trim() !== me.username) return $('#serr').textContent = 'That does not match your username.';
+      const ok = await requireMfaStepUp('Confirm Account Deletion', 'Enter a 6-digit code from your authenticator app to permanently delete your account.');
+      if (!ok) return;
       const { error } = await supabaseClient.rpc('delete_account');
-      if (error) return $('#serr').textContent = error.message + ' (Run update.sql in Supabase first.)';
+      if (error) {
+        const msg = error.message + ' (Run update.sql in Supabase first.)';
+        if ($('#serr')) $('#serr').textContent = msg;
+        else toast(msg);
+        return;
+      }
       closeM();
       await supabaseClient.auth.signOut({ scope: 'local' });
       toast('Your account was deleted');
